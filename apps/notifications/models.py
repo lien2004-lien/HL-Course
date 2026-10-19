@@ -9,6 +9,7 @@ class Notification(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="received_notifications",
+        verbose_name="người nhận",
     )
 
     sender = models.ForeignKey(
@@ -17,6 +18,7 @@ class Notification(models.Model):
         null=True,
         blank=True,
         related_name="sent_notifications",
+        verbose_name="người gửi",
     )
 
     class_group = models.ForeignKey(
@@ -25,19 +27,23 @@ class Notification(models.Model):
         null=True,
         blank=True,
         related_name="notifications",
+        verbose_name="lớp học",
     )
 
-    title = models.CharField(max_length=200)
+    title = models.CharField(max_length=200, verbose_name="tiêu đề")
 
-    message = models.TextField()
+    message = models.TextField(verbose_name="nội dung")
 
-    is_read = models.BooleanField(default=False)
+    is_read = models.BooleanField(default=False, verbose_name="đã đọc")
 
     created_at = models.DateTimeField(
-        auto_now_add=True
+        auto_now_add=True,
+        verbose_name="ngày tạo",
     )
 
     class Meta:
+        verbose_name = "thông báo"
+        verbose_name_plural = "thông báo"
         ordering = ["-created_at"]
 
     def __str__(self):

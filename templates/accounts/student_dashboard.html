@@ -1,4 +1,6 @@
 
+{% load dinh_dang_tien %}
+
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -272,7 +274,7 @@
                             </p>
 
                             <p class="price">
-                                {{ enrollment.course.price }} VNĐ
+                                {{ enrollment.course.price|vnd }} VNĐ
                             </p>
 
                             <p class="status">
@@ -325,7 +327,7 @@
                         </p>
 
                         <p class="price">
-                            {{ course.price }} VNĐ
+                            {{ course.price|vnd }} VNĐ
                         </p>
 
                         <form

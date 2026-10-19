@@ -13,16 +13,14 @@ def register_view(request):
         form = RegisterForm(request.POST)
 
         if form.is_valid():
-            user = form.save()
-
-            login(request, user)
+            form.save()
 
             messages.success(
                 request,
-                "Đăng ký tài khoản thành công."
+                "Đăng ký tài khoản thành công. Vui lòng đăng nhập để tiếp tục."
             )
 
-            return redirect("home")
+            return redirect("accounts:login")
     else:
         form = RegisterForm()
 

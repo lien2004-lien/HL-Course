@@ -1,4 +1,6 @@
+
 {% load static %}
+{% load dinh_dang_tien %}
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -9,6 +11,38 @@
     <title>HL-Course | Học lập trình trực tuyến</title>
 
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
+
+    <style>
+        /* Hiển thị ảnh khóa học trên trang chủ */
+        .course-cover {
+            position: relative;
+            width: 100%;
+            height: 190px;
+            overflow: hidden;
+        }
+
+        .course-cover .home-course-thumbnail {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .course-cover .course-symbol {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .course-cover .course-language {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+        }
+    </style>
 </head>
 
 <body>
@@ -44,7 +78,6 @@
                        class="btn btn-outline">
                         Quản lý
                     </a>
-
                 {% endif %}
 
                 <a href="{% url 'accounts:logout' %}"
@@ -73,7 +106,6 @@
 
 <!-- ================= HERO ================= -->
 <section class="hero">
-
     <div class="container hero-grid">
 
         <div class="hero-content">
@@ -127,7 +159,6 @@
                 </div>
 
             </div>
-
         </div>
 
 
@@ -142,7 +173,6 @@
                         <i></i>
                         <i></i>
                     </div>
-
                     <span>learning.py</span>
                 </div>
 
@@ -178,22 +208,16 @@
 
                     <div>
                         <span class="code-number">05</span>
-                        <span class="comment">
-                            # Keep learning...
-                        </span>
+                        <span class="comment"># Keep learning...</span>
                     </div>
 
                     <div>
                         <span class="code-number">06</span>
-                        <span class="comment">
-                            # Keep building...
-                        </span>
+                        <span class="comment"># Keep building...</span>
                     </div>
 
                 </div>
-
             </div>
-
 
             <div class="floating-card floating-course">
 
@@ -212,12 +236,9 @@
 
             </div>
 
-
             <div class="floating-card floating-user">
 
-                <div class="avatar-small">
-                    HL
-                </div>
+                <div class="avatar-small">HL</div>
 
                 <div>
                     <strong>Học tập mỗi ngày</strong>
@@ -227,9 +248,7 @@
             </div>
 
         </div>
-
     </div>
-
 </section>
 
 
@@ -249,7 +268,6 @@
             </a>
         </div>
 
-
         <div class="category-grid">
 
             <a href="{% url 'courses:course_list' %}"
@@ -265,9 +283,7 @@
                 </div>
 
                 <span>→</span>
-
             </a>
-
 
             <a href="{% url 'courses:course_list' %}"
                class="category-card">
@@ -282,9 +298,7 @@
                 </div>
 
                 <span>→</span>
-
             </a>
-
 
             <a href="{% url 'courses:course_list' %}"
                class="category-card">
@@ -299,9 +313,7 @@
                 </div>
 
                 <span>→</span>
-
             </a>
-
 
             <a href="{% url 'courses:course_list' %}"
                class="category-card">
@@ -316,13 +328,10 @@
                 </div>
 
                 <span>→</span>
-
             </a>
 
         </div>
-
     </div>
-
 </section>
 
 
@@ -344,95 +353,123 @@
 
         </div>
 
-
         <div class="course-grid">
 
             {% for course in courses %}
 
-            <article class="course-card">
+                <article class="course-card">
 
-                <div class="course-cover">
+                    <!-- ẢNH KHÓA HỌC TỪ ADMIN -->
+                    <div class="course-cover">
 
-                    <span class="course-language">
-                        CODE
-                    </span>
+                        {% if course.image %}
 
-                    <div class="course-symbol">
-                        &lt;/&gt;
+                            <img
+                                src="{{ course.image.url }}"
+                                alt="{{ course.title }}"
+                                class="home-course-thumbnail"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <span class="course-language">
+                                CODE
+                            </span>
+
+                            <div class="course-symbol">
+                                &lt;/&gt;
+                            </div>
+
+                        {% endif %}
+
                     </div>
 
-                </div>
 
+                    <div class="course-body">
 
-                <div class="course-body">
-
-                    <div class="course-meta">
-                        <span>Khóa học lập trình</span>
-                        <span>•</span>
-                        <span>Online</span>
-                    </div>
-
-                    <h3>
-                        {{ course.title }}
-                    </h3>
-
-                    <p>
-                        {{ course.description|truncatechars:100 }}
-                    </p>
-
-
-                    <div class="course-teacher">
-
-                        <div class="avatar">
-                            HL
+                        <div class="course-meta">
+                            <span>Khóa học lập trình</span>
+                            <span>•</span>
+                            <span>Online</span>
                         </div>
 
-                        <span>
-                            {% if course.teacher %}
-                                {{ course.teacher.get_full_name|default:course.teacher.username }}
-                            {% else %}
-                                HL-Course
-                            {% endif %}
-                        </span>
+                        <h3>
+                            {{ course.title }}
+                        </h3>
+
+                        <p>
+                            {{ course.description|truncatechars:100 }}
+                        </p>
+
+
+                        <!-- GIẢNG VIÊN -->
+                        <div class="course-teacher">
+
+                            <div class="avatar">
+                                HL
+                            </div>
+
+                            <span>
+
+                                {% if course.teacher %}
+
+                                    {{ course.teacher.get_full_name|default:course.teacher.username }}
+
+                                {% else %}
+
+                                    HL-Course
+
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- HỌC PHÍ VÀ XEM CHI TIẾT -->
+                        <div class="course-footer">
+
+                            <strong>
+
+                                {% if course.price == 0 %}
+
+                                    Miễn phí
+
+                                {% else %}
+
+                                    {{ course.price|vnd }} VNĐ
+
+                                {% endif %}
+
+                            </strong>
+
+                            <a href="{% url 'courses:course_detail' course.id %}">
+                                Xem khóa học →
+                            </a>
+
+                        </div>
 
                     </div>
 
-
-                    <div class="course-footer">
-
-                        <strong>
-                            {% if course.price == 0 %}
-                                Miễn phí
-                            {% else %}
-                                {{ course.price|floatformat:0 }} VNĐ
-                            {% endif %}
-                        </strong>
-
-                        <a href="{% url 'courses:enroll_course' course.id %}">
-                            Xem khóa học →
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </article>
+                </article>
 
             {% empty %}
 
-            <div class="empty-course">
-                <h3>Chưa có khóa học</h3>
-                <p>
-                    Các khóa học sẽ được cập nhật sớm.
-                </p>
-            </div>
+                <div class="empty-course">
+
+                    <h3>Chưa có khóa học</h3>
+
+                    <p>
+                        Các khóa học sẽ được cập nhật sớm.
+                    </p>
+
+                </div>
 
             {% endfor %}
 
         </div>
-
     </div>
-
 </section>
 
 
@@ -443,7 +480,9 @@
 
         <div class="center-heading">
 
-            <span class="section-label">CÁCH HOẠT ĐỘNG</span>
+            <span class="section-label">
+                CÁCH HOẠT ĐỘNG
+            </span>
 
             <h2>
                 Bắt đầu học chỉ với 4 bước
@@ -474,7 +513,6 @@
 
             </div>
 
-
             <div class="process-card">
 
                 <div class="process-number">
@@ -490,7 +528,6 @@
 
             </div>
 
-
             <div class="process-card">
 
                 <div class="process-number">
@@ -505,7 +542,6 @@
                 </p>
 
             </div>
-
 
             <div class="process-card">
 
@@ -523,9 +559,7 @@
             </div>
 
         </div>
-
     </div>
-
 </section>
 
 
@@ -556,7 +590,6 @@
 
                 </div>
 
-
                 <div class="lesson-list">
 
                     <div class="lesson done">
@@ -584,9 +617,7 @@
                     </div>
 
                 </div>
-
             </div>
-
         </div>
 
 
@@ -606,14 +637,11 @@
                 tập trung trong một nền tảng.
             </p>
 
-
             <div class="benefit-list">
 
                 <div class="benefit-item">
 
-                    <div class="benefit-icon">
-                        ✓
-                    </div>
+                    <div class="benefit-icon">✓</div>
 
                     <div>
                         <h3>Lộ trình rõ ràng</h3>
@@ -625,12 +653,9 @@
 
                 </div>
 
-
                 <div class="benefit-item">
 
-                    <div class="benefit-icon">
-                        ✓
-                    </div>
+                    <div class="benefit-icon">✓</div>
 
                     <div>
                         <h3>Giảng viên hỗ trợ</h3>
@@ -642,12 +667,9 @@
 
                 </div>
 
-
                 <div class="benefit-item">
 
-                    <div class="benefit-icon">
-                        ✓
-                    </div>
+                    <div class="benefit-icon">✓</div>
 
                     <div>
                         <h3>Quản lý học tập</h3>
@@ -660,11 +682,8 @@
                 </div>
 
             </div>
-
         </div>
-
     </div>
-
 </section>
 
 
@@ -674,7 +693,6 @@
     <div class="container">
 
         <div class="section-heading">
-
             <div>
                 <span class="section-label">
                     GIẢNG VIÊN
@@ -684,46 +702,42 @@
                     Đồng hành cùng bạn
                 </h2>
             </div>
-
         </div>
-
 
         <div class="teacher-grid">
 
             {% for teacher in teachers %}
 
-            <div class="teacher-card">
+                <div class="teacher-card">
 
-                <div class="teacher-avatar">
-                    {{ teacher.username|slice:":2"|upper }}
+                    <div class="teacher-avatar">
+                        {{ teacher.username|slice:":2"|upper }}
+                    </div>
+
+                    <h3>
+                        {{ teacher.get_full_name|default:teacher.username }}
+                    </h3>
+
+                    <p>
+                        Giảng viên lập trình
+                    </p>
+
+                    <div class="teacher-tag">
+                        HL-Course
+                    </div>
+
                 </div>
-
-                <h3>
-                    {{ teacher.get_full_name|default:teacher.username }}
-                </h3>
-
-                <p>
-                    Giảng viên lập trình
-                </p>
-
-                <div class="teacher-tag">
-                    HL-Course
-                </div>
-
-            </div>
 
             {% empty %}
 
-            <div class="empty-teacher">
-                Giảng viên sẽ được cập nhật.
-            </div>
+                <div class="empty-teacher">
+                    Giảng viên sẽ được cập nhật.
+                </div>
 
             {% endfor %}
 
         </div>
-
     </div>
-
 </section>
 
 
@@ -758,9 +772,7 @@
             </a>
 
         </div>
-
     </div>
-
 </section>
 
 
@@ -771,9 +783,12 @@
 
         <div>
 
-            <a href="{% url 'home' %}" class="logo footer-logo">
+            <a href="{% url 'home' %}"
+               class="logo footer-logo">
+
                 <span class="logo-mark">HL</span>
                 <span>HL-Course</span>
+
             </a>
 
             <p class="footer-description">
@@ -782,7 +797,6 @@
             </p>
 
         </div>
-
 
         <div>
 
@@ -802,7 +816,6 @@
 
         </div>
 
-
         <div>
 
             <h4>Tài khoản</h4>
@@ -817,16 +830,13 @@
 
         </div>
 
-
         <div>
 
             <h4>HL-Course</h4>
 
             <p>
-                Học lập trình
-                <br>
-                Thực hành mỗi ngày
-                <br>
+                Học lập trình<br>
+                Thực hành mỗi ngày<br>
                 Phát triển tương lai
             </p>
 
@@ -834,15 +844,10 @@
 
     </div>
 
-
     <div class="footer-bottom">
-
         <div class="container">
-
             © 2026 HL-Course. All rights reserved.
-
         </div>
-
     </div>
 
 </footer>

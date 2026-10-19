@@ -11,12 +11,14 @@ class Enrollment(models.Model):
         on_delete=models.CASCADE,
         related_name="enrollments",
         limit_choices_to={"role": "student"},
+        verbose_name="học viên",
     )
 
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
         related_name="enrollments",
+        verbose_name="khóa học",
     )
 
     class_group = models.ForeignKey(
@@ -25,13 +27,17 @@ class Enrollment(models.Model):
         null=True,
         blank=True,
         related_name="enrollments",
+        verbose_name="lớp học",
     )
 
     enrolled_at = models.DateTimeField(
         auto_now_add=True,
+        verbose_name="ngày đăng ký",
     )
 
     class Meta:
+        verbose_name = "đăng ký học"
+        verbose_name_plural = "đăng ký học"
         constraints = [
             models.UniqueConstraint(
                 fields=["student", "course"],

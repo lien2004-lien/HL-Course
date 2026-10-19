@@ -15,6 +15,7 @@ class EnrollmentAdmin(admin.ModelAdmin):
     )
 
     list_filter = (
+        "student",
         "course",
         "class_group",
         "enrolled_at",

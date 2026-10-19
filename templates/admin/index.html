@@ -1,0 +1,79 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Bảng điều khiển{% endblock %}
+
+{% block content %}
+<div class="hl-admin-dashboard">
+    <section class="hl-admin-hero">
+        <div>
+            <p class="hl-admin-section-kicker">Bảng điều khiển quản trị</p>
+            <h1>Xin chào, {{ user.get_short_name|default:user.username }}.</h1>
+            <p>
+                Đây là trung tâm điều hành của HL-Course. Bạn có thể quản lý khóa học,
+                lớp học, học viên, thanh toán và thông báo trong một giao diện thống nhất.
+            </p>
+        </div>
+
+        <div class="hl-admin-hero-stats">
+            <div class="hl-admin-stat">
+                <strong>{{ app_list|length }}</strong>
+                <span>Nhóm ứng dụng</span>
+            </div>
+            <div class="hl-admin-stat">
+                <strong>{{ available_apps|length }}</strong>
+                <span>Khu vực có quyền truy cập</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="hl-admin-section-title">
+            <div>
+                <h2>Ứng dụng quản trị</h2>
+                
+            </div>
+        </div>
+
+        <div class="hl-admin-app-grid">
+            {% for app in app_list %}
+                <article class="hl-admin-card">
+                    <div class="hl-admin-card-head">
+                        <div>
+                            <h3>{{ app.name }}</h3>
+                            <span>{{ app.models|length }} mục quản lý</span>
+                        </div>
+                        <a class="hl-admin-link" href="{{ app.app_url }}">Mở ứng dụng</a>
+                    </div>
+
+                    <ul class="hl-admin-model-list">
+                        {% for model in app.models %}
+                            <li class="hl-admin-model-item">
+                                <div>
+                                    <strong>{{ model.name }}</strong>
+                                    <span>
+                                        {% if model.perms.change %}
+                                            Có thể chỉnh sửa dữ liệu
+                                        {% else %}
+                                            Chỉ có quyền xem
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="hl-admin-model-actions">
+                                    {% if model.perms.add %}
+                                        <a class="hl-admin-link" href="{{ model.add_url }}">Thêm mới</a>
+                                    {% endif %}
+                                    <a class="hl-admin-link" href="{{ model.admin_url }}">Danh sách</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            {% empty %}
+                <p>Bạn chưa có quyền truy cập vào ứng dụng nào.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

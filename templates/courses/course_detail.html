@@ -1,19 +1,206 @@
+
 {% load static %}
+{% load dinh_dang_tien %}
 
 <!DOCTYPE html>
 <html lang="vi">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>{{ course.title }} | HL-Course</title>
 
-    <link rel="stylesheet" href="{% static 'css/course.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'css/course.css' %}">
+
+    <style>
+        /* ==========================================
+           BỐ CỤC CHI TIẾT KHÓA HỌC
+        ========================================== */
+
+        .detail-main,
+        .detail-sidebar {
+            min-width: 0;
+        }
+
+        /* ==========================================
+           ẢNH KHÓA HỌC
+        ========================================== */
+
+        .detail-course-cover {
+            width: 100%;
+            height: 340px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+        }
+
+        .detail-course-thumbnail {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .detail-course-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                #dbeafe,
+                #eff6ff
+            );
+            color: #2563eb;
+            font-size: 72px;
+            font-weight: 800;
+        }
+
+        /* ==========================================
+           HỌC PHÍ
+        ========================================== */
+
+        .price-box strong {
+            display: block;
+            color: #2563eb;
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        /* ==========================================
+           GIẢNG VIÊN
+        ========================================== */
+
+        .teacher-box h3 {
+            margin: 10px 0;
+            color: #1e40af;
+        }
+
+        /* ==========================================
+           LỘ TRÌNH ĐÀO TẠO
+        ========================================== */
+
+        .roadmap-section {
+            margin-top: 35px;
+            padding: 28px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+        }
+
+        .roadmap-section h2 {
+            margin: 0 0 12px;
+            color: #1e3a8a;
+        }
+
+        .roadmap-intro {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .roadmap-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .roadmap-item {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .roadmap-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .roadmap-number {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+        }
+
+        .roadmap-content {
+            flex: 1;
+            padding: 18px 20px;
+            background: #eff6ff;
+            border-radius: 10px;
+            border: 1px solid #dbeafe;
+        }
+
+        .roadmap-content h3 {
+            margin: 0 0 10px;
+            color: #1e40af;
+            font-size: 18px;
+        }
+
+        .roadmap-content p {
+            margin: 0;
+            line-height: 1.8;
+            color: #475569;
+        }
+
+        .roadmap-empty {
+            padding: 20px;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        /* ==========================================
+           RESPONSIVE
+        ========================================== */
+
+        @media (max-width: 768px) {
+
+            .detail-course-cover {
+                height: 220px;
+                border-radius: 12px;
+            }
+
+            .detail-course-placeholder {
+                font-size: 52px;
+            }
+
+            .roadmap-section {
+                padding: 18px;
+            }
+
+            .roadmap-item {
+                gap: 10px;
+            }
+
+            .roadmap-content {
+                padding: 15px;
+            }
+
+            .price-box strong {
+                font-size: 24px;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
 
+<!-- ================= HEADER ================= -->
 <header class="course-header">
 
     <div class="container header-inner">
@@ -35,9 +222,11 @@
             {% if user.is_authenticated %}
 
                 {% if user.role == "student" %}
+
                     <a href="{% url 'accounts:student_dashboard' %}">
                         Dashboard
                     </a>
+
                 {% endif %}
 
                 <a href="{% url 'accounts:logout' %}">
@@ -50,7 +239,8 @@
                     Đăng nhập
                 </a>
 
-                <a href="{% url 'accounts:register' %}" class="btn-register">
+                <a href="{% url 'accounts:register' %}"
+                   class="btn-register">
                     Đăng ký
                 </a>
 
@@ -63,40 +253,62 @@
 </header>
 
 
+<!-- ================= MAIN ================= -->
 <main>
 
     <section class="detail-section">
 
         <div class="container">
 
-            <a
-                href="{% url 'courses:course_list' %}"
-                class="back-link"
-            >
+            <!-- QUAY LẠI -->
+            <a href="{% url 'courses:course_list' %}"
+               class="back-link">
                 ← Quay lại danh sách khóa học
             </a>
 
 
             <div class="course-detail">
 
-                <!-- LEFT -->
+                <!-- =================================
+                     NỘI DUNG CHÍNH
+                ================================== -->
                 <div class="detail-main">
 
-                    <div class="detail-icon">
-                        &lt;/&gt;
+                    <!-- ẢNH KHÓA HỌC -->
+                    <div class="detail-course-cover">
+
+                        {% if course.image %}
+
+                            <img
+                                src="{{ course.image.url }}"
+                                alt="{{ course.title }}"
+                                class="detail-course-thumbnail"
+                            >
+
+                        {% else %}
+
+                            <div class="detail-course-placeholder">
+                                &lt;/&gt;
+                            </div>
+
+                        {% endif %}
+
                     </div>
 
 
+                    <!-- NHÃN KHÓA HỌC -->
                     <span class="detail-label">
                         KHÓA HỌC LẬP TRÌNH
                     </span>
 
 
+                    <!-- TÊN KHÓA HỌC -->
                     <h1>
                         {{ course.title }}
                     </h1>
 
 
+                    <!-- GIỚI THIỆU -->
                     <div class="detail-description">
 
                         <h2>
@@ -110,6 +322,69 @@
                     </div>
 
 
+                    <!-- =================================
+                         LỘ TRÌNH ĐÀO TẠO
+                    ================================== -->
+                    <section class="roadmap-section">
+
+                        <h2>
+                            🗺️ Lộ trình đào tạo
+                        </h2>
+
+                        <p class="roadmap-intro">
+                            Các giai đoạn học tập được
+                            sắp xếp theo thứ tự.
+                        </p>
+
+
+                        {% if roadmaps %}
+
+                            <ol class="roadmap-list">
+
+                                {% for roadmap in roadmaps %}
+
+                                    <li class="roadmap-item">
+
+                                        <div class="roadmap-number">
+                                            {{ forloop.counter }}
+                                        </div>
+
+                                        <div class="roadmap-content">
+
+                                            <h3>
+                                                {{ roadmap.title }}
+                                            </h3>
+
+                                            {% if roadmap.description %}
+
+                                                <p>
+                                                    {{ roadmap.description|linebreaksbr }}
+                                                </p>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </li>
+
+                                {% endfor %}
+
+                            </ol>
+
+                        {% else %}
+
+                            <p class="roadmap-empty">
+                                Lộ trình đào tạo đang được cập nhật.
+                            </p>
+
+                        {% endif %}
+
+                    </section>
+
+
+                    <!-- =================================
+                         NỘI DUNG NỔI BẬT
+                    ================================== -->
                     <div class="course-benefits">
 
                         <h2>
@@ -145,9 +420,12 @@
                 </div>
 
 
-                <!-- RIGHT -->
+                <!-- =================================
+                     THANH BÊN
+                ================================== -->
                 <aside class="detail-sidebar">
 
+                    <!-- HỌC PHÍ -->
                     <div class="price-box">
 
                         <span>
@@ -155,52 +433,83 @@
                         </span>
 
                         <strong>
-                            {{ course.price|floatformat:0 }} VNĐ
+
+                            {% if course.price == 0 %}
+
+                                Miễn phí
+
+                            {% else %}
+
+                                {{ course.price|vnd }} VNĐ
+
+                            {% endif %}
+
                         </strong>
 
                     </div>
 
 
+                    <!-- GIẢNG VIÊN -->
                     <div class="teacher-box">
 
                         <span class="box-label">
-                            Giảng viên
+                            👨‍🏫 Giảng viên phụ trách
                         </span>
 
                         {% if course.teacher %}
 
                             <h3>
-                                {{ course.teacher.get_full_name|default:course.teacher.username }}
+
+                                {% if course.teacher.get_full_name %}
+
+                                    {{ course.teacher.get_full_name }}
+
+                                {% else %}
+
+                                    {{ course.teacher.username }}
+
+                                {% endif %}
+
                             </h3>
 
                             <p>
-                                Giảng viên khóa học
+                                Giảng viên phụ trách khóa học
                             </p>
 
                         {% else %}
 
                             <h3>
-                                Đang cập nhật
+                                Chưa phân công
                             </h3>
+
+                            <p>
+                                Thông tin giảng viên đang cập nhật.
+                            </p>
 
                         {% endif %}
 
                     </div>
 
 
+                    <!-- TRẠNG THÁI -->
                     <div class="course-status">
 
                         <span class="status-dot"></span>
 
                         {% if course.is_active %}
+
                             Đang mở đăng ký
+
                         {% else %}
+
                             Đã đóng đăng ký
+
                         {% endif %}
 
                     </div>
 
 
+                    <!-- ĐĂNG KÝ KHÓA HỌC -->
                     {% if user.is_authenticated and user.role == "student" %}
 
                         {% if course.is_active %}
@@ -250,6 +559,7 @@
 </main>
 
 
+<!-- ================= FOOTER ================= -->
 <footer>
 
     <div class="container">
@@ -263,5 +573,4 @@
 </footer>
 
 </body>
-
 </html>

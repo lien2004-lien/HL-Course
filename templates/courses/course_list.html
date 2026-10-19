@@ -1,4 +1,6 @@
+
 {% load static %}
+{% load dinh_dang_tien %}
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -70,9 +72,7 @@
                 HL-COURSE
             </span>
 
-            <h1>
-                Khóa học lập trình
-            </h1>
+            <h1>Khóa học lập trình</h1>
 
             <p>
                 Học lập trình từ cơ bản đến nâng cao
@@ -98,9 +98,28 @@
 
                         <article class="course-card">
 
+                            <!-- ẢNH KHÓA HỌC -->
                             <div class="course-icon">
-                                &lt;/&gt;
+
+                                {% if course.image %}
+
+                                    <img
+                                        src="{{ course.image.url }}"
+                                        alt="{{ course.title }}"
+                                        class="course-thumbnail"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <div class="course-placeholder">
+                                        &lt;/&gt;
+                                    </div>
+
+                                {% endif %}
+
                             </div>
+
 
                             <div class="course-content">
 
@@ -115,7 +134,9 @@
 
                                 <div class="course-info">
 
+                                    <!-- GIẢNG VIÊN -->
                                     <div>
+
                                         <span class="info-label">
                                             Giảng viên
                                         </span>
@@ -127,25 +148,29 @@
                                                 Đang cập nhật
                                             {% endif %}
                                         </strong>
+
                                     </div>
 
 
+                                    <!-- HỌC PHÍ -->
                                     <div>
+
                                         <span class="info-label">
                                             Học phí
                                         </span>
 
                                         <strong class="price">
-                                            {{ course.price|floatformat:0 }} VNĐ
+                                            {{ course.price|vnd }} VNĐ
                                         </strong>
+
                                     </div>
 
                                 </div>
 
 
+                                <!-- CÁC NÚT CHỨC NĂNG -->
                                 <div class="course-actions">
 
-                                    <!-- CHI TIẾT -->
                                     <a
                                         href="{% url 'courses:course_detail' course.id %}"
                                         class="btn-detail"
@@ -154,7 +179,6 @@
                                     </a>
 
 
-                                    <!-- ĐĂNG KÝ -->
                                     {% if user.is_authenticated and user.role == "student" %}
 
                                         <form
@@ -193,9 +217,7 @@
                         📚
                     </div>
 
-                    <h2>
-                        Chưa có khóa học
-                    </h2>
+                    <h2>Chưa có khóa học</h2>
 
                     <p>
                         Hiện tại chưa có khóa học nào được mở.
@@ -213,15 +235,11 @@
 
 
 <footer>
-
     <div class="container">
-
         <p>
             © 2026 HL-Course. Nền tảng học lập trình.
         </p>
-
     </div>
-
 </footer>
 
 </body>

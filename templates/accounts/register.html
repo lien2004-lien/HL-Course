@@ -64,6 +64,13 @@
             margin-top: 5px;
         }
 
+        .help-text {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 6px;
+        }
+
         .login-link {
             text-align: center;
             margin-top: 20px;
@@ -115,12 +122,18 @@
 
         <label>Mật khẩu</label>
         {{ form.password1 }}
+        {% if form.password1.help_text %}
+            <div class="help-text">{{ form.password1.help_text }}</div>
+        {% endif %}
         {% for error in form.password1.errors %}
             <div class="error">{{ error }}</div>
         {% endfor %}
 
         <label>Xác nhận mật khẩu</label>
         {{ form.password2 }}
+        {% if form.password2.help_text %}
+            <div class="help-text">{{ form.password2.help_text }}</div>
+        {% endif %}
         {% for error in form.password2.errors %}
             <div class="error">{{ error }}</div>
         {% endfor %}

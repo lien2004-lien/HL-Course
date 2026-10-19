@@ -79,6 +79,62 @@
             border-color: #fcd34d;
         }
 
+        .filter-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+
+        .filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-field label {
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .filter-field select,
+        .filter-box button,
+        .filter-box a {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .filter-box button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filter-box a {
+            background: #f3f4f6;
+            color: #111827;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
         /* THỐNG KÊ */
         .statistics {
             display: grid;
@@ -328,6 +384,77 @@
             </div>
 
         </div>
+
+        <!-- BỘ LỌC HỌC VIÊN THEO KHÓA HỌC -->
+        <div class="filter-box">
+            <form method="get">
+                <div class="filter-grid">
+                    <div class="filter-field">
+                        <label for="course_id">Khóa học</label>
+                        <select id="course_id" name="course_id">
+                            <option value="">Tất cả khóa học</option>
+                            {% for course in courses %}
+                                <option value="{{ course.id }}" {% if course_id == course.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ course.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="student_id">Học viên</label>
+                        <select id="student_id" name="student_id">
+                            <option value="">Tất cả học viên</option>
+                            {% for student in students %}
+                                <option value="{{ student.id }}" {% if student_id == student.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ student.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit">Lọc</button>
+                        <a href="{% url 'accounts:teacher_dashboard' %}">Xóa lọc</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <h3>Danh sách học viên đăng ký khóa học</h3>
+
+        {% if filtered_enrollments %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Học viên</th>
+                            <th>Khóa học</th>
+                            <th>Lớp</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Thanh toán</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in filtered_enrollments %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</td>
+                                <td>{{ enrollment.course.title }}</td>
+                                <td>{{ enrollment.class_group.name|default:"Chưa phân lớp" }}</td>
+                                <td>{{ enrollment.enrolled_at|date:"d/m/Y H:i" }}</td>
+                                <td><span class="payment-paid">Đã thanh toán</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">
+                Không có học viên nào phù hợp với bộ lọc hiện tại.
+            </p>
+        {% endif %}
 
         <h2>Lớp học của tôi</h2>
 

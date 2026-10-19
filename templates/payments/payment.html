@@ -1,3 +1,5 @@
+{% load dinh_dang_tien %}
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -151,6 +153,42 @@
             line-height: 1.6;
         }
 
+        .upload-box {
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .upload-box label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .upload-box input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .checkbox-row input {
+            width: 18px;
+            height: 18px;
+        }
+
         @media (max-width: 800px) {
 
             .payment-box {
@@ -184,7 +222,7 @@
             </div>
 
             <img
-                src="data:image/png;base64,{{ qr_code }}"
+                src="{{ qr_image_url }}"
                 alt="QR thanh toán"
             >
 
@@ -298,7 +336,7 @@
                 </span>
 
                 <span class="value amount">
-                    {{ payment.amount }} VNĐ
+                    {{ payment.amount|vnd }} VNĐ
                 </span>
 
             </div>
@@ -339,15 +377,33 @@
                 </div>
 
 
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
 
                     {% csrf_token %}
+
+                    <div class="upload-box">
+                        <label for="payment-proof">
+                            Chụp ảnh / tải ảnh biên lai chuyển khoản
+                        </label>
+                        <input
+                            id="payment-proof"
+                            type="file"
+                            name="payment_proof"
+                            accept="image/*"
+                            required
+                        >
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="confirm_transfer" value="on" required>
+                        <span>Tôi xác nhận đã chuyển khoản thành công</span>
+                    </label>
 
                     <button
                         type="submit"
                         class="btn-pay"
                     >
-                        Tôi đã chuyển khoản
+                        Xác nhận thanh toán
                     </button>
 
                 </form>

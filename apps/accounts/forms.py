@@ -17,6 +17,15 @@ class RegisterForm(UserCreationForm):
             "password2",
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].help_text = (
+            "Mật khẩu phải có ít nhất 8 ký tự, không giống tên người dùng và không quá phổ biến."
+        )
+        self.fields["password2"].help_text = (
+            "Nhập lại mật khẩu giống như ở trên để xác nhận."
+        )
+
     def clean_role(self):
         role = self.cleaned_data["role"]
 
