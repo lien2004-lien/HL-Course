@@ -1,5 +1,7 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 
 from .models import Course
@@ -18,53 +20,83 @@ def enroll_course(request, course_id):
         )
         return redirect("courses:course_list")
 
-    # Lấy khóa học
+    # Chỉ cho phép đăng ký bằng POST
+    if request.method != "POST":
+        return redirect("accounts:student_dashboard")
+
+    # Chỉ đăng ký khóa học đang hoạt động
     course = get_object_or_404(
         Course,
         id=course_id,
         is_active=True,
     )
 
-    # Chỉ xử lý khi gửi POST
-    if request.method != "POST":
-        return redirect("accounts:student_dashboard")
+    with transaction.atomic():
 
-    # Tìm hoặc tạo đăng ký
-    enrollment, created = Enrollment.objects.get_or_create(
-        student=request.user,
-        course=course,
-    )
-
-    # Tìm Payment của Enrollment
-    try:
-        payment = enrollment.payment
-    except Payment.DoesNotExist:
-        payment = None
-
-    # Nếu đã thanh toán
-    if payment and payment.status == Payment.Status.PAID:
-        messages.warning(
-            request,
-            "Bạn đã thanh toán khóa học này rồi."
-        )
-        return redirect("accounts:student_dashboard")
-
-    # Nếu đã đăng ký nhưng chưa thanh toán
-    if payment and payment.status == Payment.Status.PENDING:
-        return redirect(
-            "payments:payment_detail",
-            payment_id=payment.id,
+        # Tìm hoặc tạo đăng ký học
+        enrollment, created = Enrollment.objects.get_or_create(
+            student=request.user,
+            course=course,
         )
 
-    # Nếu chưa có Payment thì tạo mới
-    payment = Payment.objects.create(
-        student=request.user,
-        course=course,
-        enrollment=enrollment,
-        amount=course.price,
-    )
+        # Khóa Enrollment để tránh hai yêu cầu
+        # cùng tạo hoặc cập nhật Payment.
+        enrollment = (
+            Enrollment.objects.select_for_update()
+            .get(pk=enrollment.pk)
+        )
 
-    # Chuyển sang trang thanh toán
+        # Mỗi Enrollment chỉ có tối đa một Payment
+        # vì Payment.enrollment là OneToOneField.
+        payment = Payment.objects.filter(
+            enrollment=enrollment
+        ).first()
+
+        # Trường hợp đã thanh toán
+        if payment and payment.status == Payment.Status.PAID:
+            messages.warning(
+                request,
+                "Bạn đã thanh toán khóa học này rồi."
+            )
+            return redirect("accounts:student_dashboard")
+
+        # Trường hợp đang chờ thanh toán
+        if payment and payment.status == Payment.Status.PENDING:
+            return redirect(
+                "payments:payment_detail",
+                payment_id=payment.id,
+            )
+
+        # Trường hợp giao dịch trước đã bị hủy:
+        # Sử dụng lại Payment để không vi phạm
+        # ràng buộc OneToOneField.
+        if payment and payment.status == Payment.Status.CANCELLED:
+
+            payment.status = Payment.Status.PENDING
+            payment.amount = course.price
+            payment.payment_proof = None
+            payment.paid_at = None
+
+            payment.save(
+                update_fields=[
+                    "status",
+                    "amount",
+                    "payment_proof",
+                    "paid_at",
+                ]
+            )
+
+        # Trường hợp đăng ký mới chưa có Payment
+        if payment is None:
+            payment = Payment.objects.create(
+                student=request.user,
+                course=course,
+                enrollment=enrollment,
+                amount=course.price,
+                status=Payment.Status.PENDING,
+            )
+
+    # Chuyển đến trang thanh toán
     return redirect(
         "payments:payment_detail",
         payment_id=payment.id,

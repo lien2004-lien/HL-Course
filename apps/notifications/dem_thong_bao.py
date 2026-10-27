@@ -9,11 +9,6 @@ def unread_notifications(request):
             "notification_unread_count": 0
         }
 
-    if request.user.role != "student":
-        return {
-            "notification_unread_count": 0
-        }
-
     unread_count = Notification.objects.filter(
         recipient=request.user,
         is_read=False,

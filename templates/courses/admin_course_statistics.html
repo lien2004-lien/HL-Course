@@ -1,0 +1,343 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Thống kê khóa học | HL-Course{% endblock %}
+
+{% block content %}
+<style>
+    .hl-report {
+        max-width: 1300px;
+        margin: 20px auto;
+        padding: 25px;
+        background: #f3f7fc;
+        color: #1e293b;
+        border-radius: 16px;
+    }
+
+    .hl-report h1 {
+        color: #15365c;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .hl-report p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .hl-report-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0;
+    }
+
+    .hl-report-nav a {
+        padding: 11px 18px;
+        background: white;
+        color: #2563eb !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .hl-report-nav a:hover {
+        background: #dbeafe;
+    }
+
+    .hl-report-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin: 25px 0;
+    }
+
+    .hl-report-card {
+        display: block;
+        background: white !important;
+        color: #475569 !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        text-decoration: none !important;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+        transition: 0.2s;
+    }
+
+    .hl-report-card:hover {
+        transform: translateY(-4px);
+        border-color: #93c5fd;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.12);
+    }
+
+    .hl-report-card strong {
+        display: block;
+        font-size: 32px;
+        margin-top: 14px;
+        color: #2563eb;
+    }
+
+    .hl-card-action {
+        display: block;
+        margin-top: 18px;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .hl-report-panel {
+        background: white !important;
+        color: #1e293b !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-top: 25px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+        overflow-x: auto;
+    }
+
+    .hl-report h2 {
+        color: #15365c;
+        margin-bottom: 18px;
+    }
+
+    .hl-report table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white !important;
+    }
+
+    .hl-report th {
+        background: #eff6ff !important;
+        color: #1e40af !important;
+        padding: 15px;
+        text-align: left;
+        border-bottom: 2px solid #dbeafe;
+    }
+
+    .hl-report td {
+        background: white !important;
+        color: #334155 !important;
+        padding: 14px 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .hl-report tbody tr:nth-child(even) td {
+        background: #f8fafc !important;
+    }
+
+    .hl-report tbody tr:hover td {
+        background: #eff6ff !important;
+    }
+
+    .hl-report td a {
+        color: #2563eb !important;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .hl-report td a:hover {
+        text-decoration: underline;
+    }
+
+    .hl-status-active {
+        color: #15803d;
+        font-weight: 600;
+    }
+
+    .hl-status-inactive {
+        color: #dc2626;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .hl-report {
+            padding: 15px;
+        }
+
+        .hl-report-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="hl-report">
+
+    <h1>Báo cáo thống kê khóa học</h1>
+
+    <p>
+        Nhấn vào các thẻ hoặc thông tin trong bảng
+        để xem chi tiết khóa học, giảng viên và lớp học.
+    </p>
+
+    <nav class="hl-report-nav">
+        <a href="{% url 'admin:index' %}">
+            ← Bảng điều khiển
+        </a>
+
+        <a href="{% url 'courses:admin_statistics' %}">
+            Tổng quan
+        </a>
+
+        <a href="{% url 'courses:admin_revenue_statistics' %}">
+            Doanh thu
+        </a>
+    </nav>
+
+
+    <!-- ====================================== -->
+    <!-- THỐNG KÊ TỔNG QUAN KHÓA HỌC -->
+    <!-- ====================================== -->
+
+    <div class="hl-report-grid">
+
+        <!-- TỔNG KHÓA HỌC -->
+        <a class="hl-report-card"
+           href="{% url 'admin:courses_course_changelist' %}">
+
+            <span>Tổng khóa học</span>
+
+            <strong>{{ total_courses }}</strong>
+
+            <span class="hl-card-action">
+                Xem danh sách khóa học →
+            </span>
+        </a>
+
+        <!-- KHÓA HỌC HOẠT ĐỘNG -->
+        <a class="hl-report-card"
+           href="{% url 'admin:courses_course_changelist' %}?is_active__exact=1">
+
+            <span>Khóa học hoạt động</span>
+
+            <strong>{{ active_courses }}</strong>
+
+            <span class="hl-card-action">
+                Xem khóa học hoạt động →
+            </span>
+        </a>
+
+        <!-- TỔNG LỚP HỌC -->
+        <a class="hl-report-card"
+           href="{% url 'admin:courses_courseclass_changelist' %}">
+
+            <span>Tổng lớp học</span>
+
+            <strong>{{ total_classes }}</strong>
+
+            <span class="hl-card-action">
+                Xem danh sách lớp học →
+            </span>
+        </a>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- BẢNG THỐNG KÊ THEO KHÓA HỌC -->
+    <!-- ====================================== -->
+
+    <section class="hl-report-panel">
+
+        <h2>Chi tiết từng khóa học</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Khóa học</th>
+                    <th>Giảng viên</th>
+                    <th>Học phí</th>
+                    <th>Đăng ký</th>
+                    <th>Đã thanh toán</th>
+                    <th>Số lớp</th>
+                    <th>Trạng thái</th>
+                    <th>Quản lý</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for course in course_statistics %}
+                <tr>
+
+                    <!-- TÊN KHÓA HỌC -->
+                    <td>
+                        <a href="{% url 'admin:courses_course_change' course.id %}">
+                            {{ course.title }}
+                        </a>
+                    </td>
+
+                    <!-- GIẢNG VIÊN -->
+                    <td>
+                        {% if course.teacher %}
+                            <a href="{% url 'admin:accounts_user_change' course.teacher.id %}">
+                                {{ course.teacher }}
+                            </a>
+                        {% else %}
+                            Chưa phân công
+                        {% endif %}
+                    </td>
+
+                    <!-- HỌC PHÍ -->
+                    <td>
+                        {{ course.price|floatformat:0 }} VNĐ
+                    </td>
+
+                    <!-- LƯỢT ĐĂNG KÝ -->
+                    <td>
+                        <a href="{% url 'admin:enrollments_enrollment_changelist' %}?course__id__exact={{ course.id }}">
+                            {{ course.total_registered }}
+                        </a>
+                    </td>
+
+                    <!-- HỌC VIÊN ĐÃ THANH TOÁN -->
+                    <td>
+                        <a href="{% url 'admin:enrollments_enrollment_changelist' %}?course__id__exact={{ course.id }}&amp;payment__status__exact=paid">
+                            {{ course.paid_students }}
+                        </a>
+                    </td>
+
+                    <!-- SỐ LỚP -->
+                    <td>
+                        <a href="{% url 'admin:courses_courseclass_changelist' %}?course__id__exact={{ course.id }}">
+                            {{ course.total_classes }}
+                        </a>
+                    </td>
+
+                    <!-- TRẠNG THÁI -->
+                    <td>
+                        {% if course.is_active %}
+                            <span class="hl-status-active">
+                                Đang hoạt động
+                            </span>
+                        {% else %}
+                            <span class="hl-status-inactive">
+                                Ngừng hoạt động
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- QUẢN LÝ -->
+                    <td>
+                        <a href="{% url 'admin:courses_course_change' course.id %}">
+                            Xem chi tiết →
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        Chưa có khóa học.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </section>
+
+</div>
+{% endblock %}

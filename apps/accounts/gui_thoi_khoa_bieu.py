@@ -28,8 +28,10 @@ def send_class_schedule(request, class_id):
     )
 
     schedules = list(
-        class_group.schedules.all().order_by(
-            "day_of_week",
+        class_group.schedules.exclude(
+            status="cancelled"
+        ).order_by(
+            "class_date",
             "start_time",
         )
     )
@@ -57,14 +59,21 @@ def send_class_schedule(request, class_id):
     schedule_lines = []
 
     for schedule in schedules:
+        if schedule.class_date:
+            day_text = schedule.class_date.strftime("%d/%m/%Y")
+        else:
+            day_text = schedule.day_of_week
+
         line = (
-            f"{schedule.day_of_week}: "
+            f"{day_text}: "
             f"{schedule.start_time.strftime('%H:%M')} - "
             f"{schedule.end_time.strftime('%H:%M')}"
         )
 
-        if schedule.room:
-            line += f" | Phòng: {schedule.room}"
+        if schedule.delivery_mode == "online" and schedule.meeting_link:
+            line += f" | Online: {schedule.meeting_link}"
+        elif schedule.location or schedule.room:
+            line += f" | Phòng: {schedule.location or schedule.room}"
 
         if schedule.note:
             line += f" | Ghi chú: {schedule.note}"

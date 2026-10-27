@@ -1,0 +1,357 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Thống kê doanh thu | HL-Course{% endblock %}
+
+{% block content %}
+<style>
+    .hl-report {
+        max-width: 1300px;
+        margin: 20px auto;
+        padding: 25px;
+        background: #f3f7fc;
+        color: #1e293b;
+        border-radius: 16px;
+    }
+
+    .hl-report h1 {
+        color: #15365c;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .hl-report p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .hl-report-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0;
+    }
+
+    .hl-report-nav a {
+        padding: 11px 18px;
+        background: white;
+        color: #2563eb !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .hl-report-nav a:hover {
+        background: #dbeafe;
+    }
+
+    .hl-report-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin: 25px 0;
+    }
+
+    .hl-report-card {
+        display: block;
+        background: white !important;
+        color: #475569 !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        text-decoration: none !important;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+        transition: 0.2s;
+    }
+
+    .hl-report-card:hover {
+        transform: translateY(-4px);
+        border-color: #93c5fd;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.12);
+    }
+
+    .hl-report-card strong {
+        display: block;
+        font-size: 30px;
+        margin-top: 14px;
+        color: #2563eb;
+    }
+
+    .hl-report-card:nth-child(2) strong {
+        color: #16a34a;
+    }
+
+    .hl-report-card:nth-child(3) strong {
+        color: #d97706;
+    }
+
+    .hl-card-action {
+        display: block;
+        margin-top: 18px;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .hl-report-panel {
+        background: white !important;
+        color: #1e293b !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-top: 25px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+        overflow-x: auto;
+    }
+
+    .hl-report h2 {
+        color: #15365c;
+        margin-bottom: 18px;
+    }
+
+    .hl-report table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white !important;
+    }
+
+    .hl-report th {
+        background: #eff6ff !important;
+        color: #1e40af !important;
+        padding: 15px;
+        text-align: left;
+        border-bottom: 2px solid #dbeafe;
+    }
+
+    .hl-report td {
+        background: white !important;
+        color: #334155 !important;
+        padding: 14px 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .hl-report tbody tr:nth-child(even) td {
+        background: #f8fafc !important;
+    }
+
+    .hl-report tbody tr:hover td {
+        background: #eff6ff !important;
+    }
+
+    .hl-report td a {
+        color: #2563eb !important;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .hl-report td a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .hl-report {
+            padding: 15px;
+        }
+
+        .hl-report-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="hl-report">
+
+    <h1>Báo cáo thống kê doanh thu</h1>
+
+    <p>
+        Nhấn vào các thẻ hoặc tên khóa học để xem
+        danh sách giao dịch và thông tin chi tiết.
+    </p>
+
+    <nav class="hl-report-nav">
+        <a href="{% url 'admin:index' %}">
+            ← Bảng điều khiển
+        </a>
+
+        <a href="{% url 'courses:admin_statistics' %}">
+            Tổng quan
+        </a>
+
+        <a href="{% url 'courses:admin_course_statistics' %}">
+            Khóa học
+        </a>
+    </nav>
+
+    <!-- ====================================== -->
+    <!-- THỐNG KÊ DOANH THU -->
+    <!-- ====================================== -->
+
+    <div class="hl-report-grid">
+
+        <!-- TỔNG DOANH THU -->
+        <a class="hl-report-card"
+           href="{% url 'admin:payments_payment_changelist' %}?status__exact=paid">
+
+            <span>Tổng doanh thu</span>
+
+            <strong>
+                {{ total_revenue|floatformat:0 }} VNĐ
+            </strong>
+
+            <span class="hl-card-action">
+                Xem các giao dịch tạo doanh thu →
+            </span>
+        </a>
+
+        <!-- ĐÃ THANH TOÁN -->
+        <a class="hl-report-card"
+           href="{% url 'admin:payments_payment_changelist' %}?status__exact=paid">
+
+            <span>Giao dịch đã thanh toán</span>
+
+            <strong>{{ paid_count }}</strong>
+
+            <span class="hl-card-action">
+                Xem danh sách đã thanh toán →
+            </span>
+        </a>
+
+        <!-- CHỜ THANH TOÁN -->
+        <a class="hl-report-card"
+           href="{% url 'admin:payments_payment_changelist' %}?status__exact=pending">
+
+            <span>Giao dịch chờ thanh toán</span>
+
+            <strong>{{ pending_count }}</strong>
+
+            <span class="hl-card-action">
+                Xem danh sách đang chờ →
+            </span>
+        </a>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- DOANH THU THEO KHÓA HỌC -->
+    <!-- ====================================== -->
+
+    <section class="hl-report-panel">
+
+        <h2>Doanh thu theo khóa học</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Khóa học</th>
+                    <th>Số giao dịch</th>
+                    <th>Doanh thu</th>
+                    <th>Chi tiết</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in revenue_by_course %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin:courses_course_change' item.course_id %}">
+                            {{ item.course__title }}
+                        </a>
+                    </td>
+
+                    <td>{{ item.total_payments }}</td>
+
+                    <td>
+                        {{ item.total_revenue|floatformat:0 }} VNĐ
+                    </td>
+
+                    <td>
+                        <a href="{% url 'admin:payments_payment_changelist' %}?course__id__exact={{ item.course_id }}&amp;status__exact=paid">
+                            Xem giao dịch →
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        Chưa có giao dịch đã thanh toán.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </section>
+
+
+    <!-- ====================================== -->
+    <!-- GIAO DỊCH GẦN ĐÂY -->
+    <!-- ====================================== -->
+
+    <section class="hl-report-panel">
+
+        <h2>10 giao dịch gần đây</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Học viên</th>
+                    <th>Khóa học</th>
+                    <th>Số tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Chi tiết</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in recent_payments %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin:accounts_user_change' payment.student_id %}">
+                            {{ payment.student.username }}
+                        </a>
+                    </td>
+
+                    <td>
+                        <a href="{% url 'admin:courses_course_change' payment.course_id %}">
+                            {{ payment.course.title }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ payment.amount|floatformat:0 }} VNĐ
+                    </td>
+
+                    <td>
+                        {{ payment.get_status_display }}
+                    </td>
+
+                    <td>
+                        {{ payment.created_at|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'admin:payments_payment_change' payment.id %}">
+                            Xem giao dịch →
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        Chưa có giao dịch.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </section>
+
+</div>
+{% endblock %}

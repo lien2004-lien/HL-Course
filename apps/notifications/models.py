@@ -2,6 +2,8 @@
 from django.conf import settings
 from django.db import models
 
+import uuid
+
 
 class Notification(models.Model):
 
@@ -29,6 +31,14 @@ class Notification(models.Model):
         related_name="notifications",
         verbose_name="lớp học",
     )
+
+    batch_id = models.UUIDField(
+    null=True,
+    blank=True,
+    db_index=True,
+    editable=False,
+    verbose_name="Mã đợt gửi",
+)
 
     title = models.CharField(max_length=200, verbose_name="tiêu đề")
 

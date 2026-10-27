@@ -9,9 +9,9 @@ from .models import Notification
 @login_required
 def student_notifications(request):
 
-    if request.user.role != "student":
+    if request.user.role not in {"student", "teacher"} and not request.user.is_superuser:
         raise PermissionDenied(
-            "Chỉ học viên được xem thông báo."
+            "Bạn không có quyền xem thông báo."
         )
 
     notifications = (
@@ -34,5 +34,6 @@ def student_notifications(request):
         {
             "notifications": notifications,
             "unread_count": unread_count,
+            "is_teacher": request.user.role == "teacher",
         },
     )

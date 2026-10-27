@@ -175,7 +175,14 @@
 <body>
 
     <div class="header">
-        <h1>HL Course - Thông báo học viên</h1>
+        <h1>
+            HL Course -
+            {% if is_teacher %}
+                Thông báo giảng viên
+            {% else %}
+                Thông báo học viên
+            {% endif %}
+        </h1>
     </div>
 
     <div class="container">

@@ -1,0 +1,270 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}
+    Tạo lịch học định kỳ | HL Course
+{% endblock %}
+
+{% block breadcrumbs %}
+
+<div class="breadcrumbs">
+
+    <a href="{% url 'admin:index' %}">
+        Trang quản trị
+    </a>
+
+    &rsaquo;
+
+    <a href="{% url 'admin:app_list' app_label='courses' %}">
+        Khóa học
+    </a>
+
+    &rsaquo;
+
+    <a href="{% url 'admin:courses_schedule_changelist' %}">
+        Lịch học
+    </a>
+
+    &rsaquo;
+
+    Tạo lịch học định kỳ
+
+</div>
+
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .hl-recurring-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .hl-recurring-header {
+        margin-bottom: 24px;
+    }
+
+    .hl-recurring-header h1 {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .hl-recurring-header p {
+        color: var(--body-quiet-color);
+        line-height: 1.6;
+    }
+
+    .hl-recurring-form {
+        background: var(--body-bg);
+        border: 1px solid var(--hairline-color);
+        border-radius: 10px;
+        padding: 24px;
+    }
+
+    .hl-form-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+    }
+
+    .hl-field {
+        padding: 14px;
+        border: 1px solid var(--hairline-color);
+        border-radius: 8px;
+    }
+
+    .hl-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .hl-field input:not([type="checkbox"]),
+    .hl-field select,
+    .hl-field textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+    }
+
+    .hl-field input[type="checkbox"] {
+        margin-right: 8px;
+    }
+
+    .hl-field ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .hl-field li {
+        margin-bottom: 10px;
+    }
+
+    .hl-field li label {
+        display: inline-flex;
+        align-items: center;
+        font-weight: normal;
+    }
+
+    .hl-help-text {
+        font-size: 12px;
+        color: var(--body-quiet-color);
+        margin-top: 8px;
+    }
+
+    .hl-errors {
+        color: #dc2626;
+        margin-top: 8px;
+        font-size: 13px;
+    }
+
+    .hl-alert {
+        padding: 15px;
+        margin-bottom: 22px;
+        background: var(--darkened-bg);
+        border-left: 4px solid var(--link-fg);
+        border-radius: 6px;
+        line-height: 1.6;
+    }
+
+    .hl-actions {
+        margin-top: 25px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .hl-submit {
+        padding: 12px 24px;
+        cursor: pointer;
+    }
+
+    .hl-back {
+        color: var(--link-fg);
+        text-decoration: none;
+    }
+
+    .hl-back:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="hl-recurring-container">
+
+    <div class="hl-recurring-header">
+
+        <h1>Tạo lịch học định kỳ</h1>
+
+        <p>
+            Thiết lập lịch học cho một lớp
+            theo các thứ trong tuần.
+            Hệ thống sẽ tạo các buổi học
+            có ngày cụ thể trong khoảng
+            thời gian đã chọn.
+        </p>
+
+    </div>
+
+    <div class="hl-alert">
+
+        <strong>Hướng dẫn:</strong>
+
+        <p>
+            Chọn lớp học, giảng viên,
+            ngày bắt đầu, ngày kết thúc,
+            các thứ học, giờ học và
+            hình thức giảng dạy.
+        </p>
+
+        <p>
+            Trước khi lưu, hãy kiểm tra
+            thông tin để tránh tạo lịch
+            trùng với các buổi đã có.
+        </p>
+
+    </div>
+
+    <form
+        method="post"
+        class="hl-recurring-form"
+    >
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+
+            <div class="hl-errors">
+                {{ form.non_field_errors }}
+            </div>
+
+        {% endif %}
+
+        <div class="hl-form-grid">
+
+            {% for field in form %}
+
+                <div class="hl-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span style="color:#dc2626;">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                        <div class="hl-help-text">
+                            {{ field.help_text }}
+                        </div>
+
+                    {% endif %}
+
+                    {% if field.errors %}
+
+                        <div class="hl-errors">
+                            {{ field.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="hl-actions">
+
+            <button
+                type="submit"
+                class="button default hl-submit"
+            >
+                Tạo lịch học định kỳ
+            </button>
+
+            <a
+                class="hl-back"
+                href="{% url 'admin:courses_schedule_changelist' %}"
+            >
+                Quay lại danh sách lịch học
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

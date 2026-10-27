@@ -54,6 +54,15 @@
             white-space: nowrap;
         }
 
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            background: #1d4ed8;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
         .logout:hover {
             text-decoration: underline;
         }
@@ -216,6 +225,13 @@
 
             <!-- CHUÔNG THÔNG BÁO -->
             {% include "notifications/chuong_thong_bao.html" %}
+
+            <a
+                href="{% url 'courses:student_schedule_list' %}"
+                class="nav-link"
+            >
+                Thời khóa biểu của tôi
+            </a>
 
             <!-- ĐĂNG XUẤT -->
             <a

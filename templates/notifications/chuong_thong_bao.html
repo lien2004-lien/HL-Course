@@ -41,7 +41,7 @@
 
 {% if request.user.is_authenticated %}
 
-    {% if request.user.role == "student" %}
+    {% if request.user.role == "student" or request.user.role == "teacher" %}
 
         <a
             href="{% url 'notifications:student_notifications' %}"
