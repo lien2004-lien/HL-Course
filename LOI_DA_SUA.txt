@@ -1,0 +1,1 @@
+Nguyên nhân: thiếu dấu } đóng @media (max-width:700px) trong admin_style.css, khiến toàn bộ CSS sidebar chỉ có hiệu lực ở màn hình nhỏ. Đã thêm dấu } và tăng phiên bản CSS để xóa cache. Copy đè 4 file trong ZIP theo đúng đường dẫn. Không thay đổi Python/database.

@@ -1,5 +1,6 @@
 
 {% extends "admin/base_site.html" %}
+{% load dinh_dang_tien %}
 
 {% block title %}Thống kê doanh thu | HL-Course{% endblock %}
 
@@ -44,6 +45,13 @@
 
     .hl-report-nav a:hover {
         background: #dbeafe;
+    }
+
+    .hl-report-nav a.is-active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
     }
 
     .hl-report-grid {
@@ -175,11 +183,15 @@
             ← Bảng điều khiển
         </a>
 
-        <a href="{% url 'courses:admin_statistics' %}">
+        <a class="{% if request.path == '/courses/admin/statistics/' %}is-active{% endif %}" href="{% url 'courses:admin_statistics' %}">
             Tổng quan
         </a>
 
-        <a href="{% url 'courses:admin_course_statistics' %}">
+        <a class="{% if request.path == '/courses/admin/statistics/revenue/' %}is-active{% endif %}" href="{% url 'courses:admin_revenue_statistics' %}">
+            Doanh thu
+        </a>
+
+        <a class="{% if request.path == '/courses/admin/statistics/courses/' %}is-active{% endif %}" href="{% url 'courses:admin_course_statistics' %}">
             Khóa học
         </a>
     </nav>
@@ -197,7 +209,7 @@
             <span>Tổng doanh thu</span>
 
             <strong>
-                {{ total_revenue|floatformat:0 }} VNĐ
+                {{ total_revenue|vnd }} vnđ
             </strong>
 
             <span class="hl-card-action">
@@ -264,7 +276,7 @@
                     <td>{{ item.total_payments }}</td>
 
                     <td>
-                        {{ item.total_revenue|floatformat:0 }} VNĐ
+                        {{ item.total_revenue|vnd }} vnđ
                     </td>
 
                     <td>
@@ -323,7 +335,7 @@
                     </td>
 
                     <td>
-                        {{ payment.amount|floatformat:0 }} VNĐ
+                        {{ payment.amount|vnd }} vnđ
                     </td>
 
                     <td>

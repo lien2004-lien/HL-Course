@@ -1,51 +1,128 @@
-
 {% extends "admin/base.html" %}
 {% load static %}
 
-{% block title %}
-    {{ title }} | HL-Course Admin
-{% endblock %}
+{% block title %}{{ title|default:"Quản trị" }} | HL-Course{% endblock %}
 
 {% block branding %}
-<div class="hl-admin-brand">
-    <a class="hl-admin-logo"
-       href="{% url 'admin:index' %}">
-        HL
-    </a>
-
-    <div class="hl-admin-brand-text">
-        <a href="{% url 'admin:index' %}">
-            HL-Course
-        </a>
-        <span>Quản trị hệ thống học tập</span>
-    </div>
+<div class="hl-admin-heading">
+    <strong>{{ title|default:"Bảng điều khiển quản trị" }}</strong>
+    <span>HL-Course · Quản trị hệ thống</span>
 </div>
 {% endblock %}
 
 {% block userlinks %}
 {% if has_permission %}
 <div class="hl-admin-userlinks">
-
-    <span>
-        Xin chào,
-        <strong>{{ user.get_username }}</strong>
-    </span>
-
-    <form method="post"
-          action="{% url 'admin:logout' %}"
-          class="hl-admin-logout-form">
+    <span class="hl-admin-greeting">Xin chào, <strong>{{ user.get_full_name|default:user.get_username }}</strong></span>
+    {% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}">Đổi mật khẩu</a>
+    {% endif %}
+    <form method="post" action="{% url 'admin:logout' %}" class="hl-admin-logout-form">
         {% csrf_token %}
         <button type="submit">Đăng xuất</button>
     </form>
-
 </div>
 {% endif %}
 {% endblock %}
 
+{% block nav-sidebar %}
+    {% if has_permission %}
+        {% include "admin/nav_sidebar.html" %}
+    {% endif %}
+{% endblock %}
+
 {% block extrastyle %}
-    {{ block.super }}
-    <link
-        rel="stylesheet"
-        href="{% static 'admin_custom/css/admin_style.css' %}?v=4"
-    >
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_custom/css/admin_style.css' %}?v=20261110-polished-1">
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sidebar = document.getElementById("nav-sidebar");
+    if (!sidebar) return;
+
+    const storageKey = "hl_course_admin_tree_v2";
+    const details = Array.from(sidebar.querySelectorAll("details[data-menu-key]"));
+    const path = window.location.pathname;
+    const query = new URLSearchParams(window.location.search);
+    const indexPath = "{% url 'admin:index' %}";
+    const reportBasePath = "/courses/admin/statistics";
+    const isDashboard = path === indexPath;
+    const isReportPage = path === reportBasePath || path.startsWith(reportBasePath + "/");
+    const section = isDashboard ? (query.get("section") || "overview") : null;
+
+    // Restore only expanded branches, never mark them as selected.
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+        details.forEach(function (item) {
+            item.open = saved.includes(item.dataset.menuKey);
+        });
+    } catch (e) { /* storage unavailable */ }
+
+    function saveOpenMenus() {
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify(
+                details.filter(item => item.open).map(item => item.dataset.menuKey)
+            ));
+        } catch (e) { /* storage unavailable */ }
+    }
+
+    details.forEach(function (item) {
+        item.addEventListener("toggle", saveOpenMenus);
+    });
+
+    function setActive(link) {
+        sidebar.querySelectorAll(".hl-nav-active").forEach(function (item) {
+            item.classList.remove("hl-nav-active");
+            item.removeAttribute("aria-current");
+        });
+        if (!link) return;
+        link.classList.add("hl-nav-active");
+        link.setAttribute("aria-current", "page");
+    }
+
+    if (isDashboard) {
+        const active = sidebar.querySelector('[data-admin-section="' +
+            CSS.escape(section) + '"]');
+        setActive(active || sidebar.querySelector('[data-admin-section="overview"]'));
+    } else if (isReportPage) {
+        setActive(sidebar.querySelector('[data-admin-section="reports"]'));
+    } else {
+        // Match admin model URLs, not generic dashboard links.
+        const links = Array.from(sidebar.querySelectorAll(".hl-model-actions a[href]"));
+        const matches = links.filter(function (link) {
+            const linkPath = new URL(link.href, location.origin).pathname;
+            if (linkPath === path) return true;
+            if (link.dataset.action === "list") {
+                return path.startsWith(linkPath);
+            }
+            return false;
+        });
+        matches.sort(function (a, b) {
+            return new URL(b.href).pathname.length - new URL(a.href).pathname.length;
+        });
+        const active = matches[0];
+        if (active) {
+            setActive(active);
+            let parent = active.parentElement;
+            while (parent && parent !== sidebar) {
+                if (parent.tagName === "DETAILS") parent.open = true;
+                parent = parent.parentElement;
+            }
+            saveOpenMenus();
+        } else if (path.startsWith("/courses/admin/")) {
+            setActive(sidebar.querySelector('[data-admin-section="reports"]'));
+        }
+    }
+
+    // Dashboard switches panels without a full reload.
+    sidebar.querySelectorAll("[data-admin-section]").forEach(function (link) {
+        link.addEventListener("click", function () {
+            if (isDashboard) setActive(link);
+        });
+    });
+});
+</script>
 {% endblock %}

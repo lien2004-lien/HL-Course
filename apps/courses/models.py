@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from apps.accounts.models import User
 
+from django.utils import timezone
 
 # ==========================================
 # 1. KHÓA HỌC
@@ -268,11 +269,37 @@ class Schedule(models.Model):
         )
 
     @property
+    def display_weekday(self):
+        """Trả về thứ trong tuần bằng tiếng Việt."""
+        if not self.class_date:
+            return self.day_of_week or "Chưa xác định"
+
+        weekdays = {
+            0: "Thứ Hai",
+            1: "Thứ Ba",
+            2: "Thứ Tư",
+            3: "Thứ Năm",
+            4: "Thứ Sáu",
+            5: "Thứ Bảy",
+            6: "Chủ Nhật",
+        }
+
+        return weekdays[self.class_date.weekday()]
+
+    @property
     def display_status(self):
+        """Tự động xác định trạng thái theo ngày học."""
+
         if self.status == self.Status.CANCELLED:
             return "Đã hủy"
 
-        return self.get_status_display()
+        if self.status == self.Status.COMPLETED:
+            return "Đã hoàn thành"
+
+        if self.class_date and self.class_date < timezone.localdate():
+            return "Đã hoàn thành"
+
+        return "Sắp diễn ra"
 
     def clean(self):
 

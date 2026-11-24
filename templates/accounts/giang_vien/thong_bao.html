@@ -1,0 +1,4 @@
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+{% block content %}
+<div class="panel"><h2>Gửi thông báo cho lớp</h2>{% for c in classes %}<a class="btn" href="{% url 'accounts:send_class_notification' c.id %}">Gửi tới {{ c.name }}</a>{% empty %}<p>Chưa có lớp.</p>{% endfor %}<p><a href="{% url 'accounts:teacher_notification_history' %}">Xem lịch sử gửi thông báo đầy đủ</a></p></div><div class="panel"><h2>Thông báo đã gửi gần đây</h2><div class="tablewrap"><table><tr><th>Thời gian</th><th>Lớp</th><th>Tiêu đề</th><th>Nội dung</th></tr>{% for n in notifications %}<tr><td>{{ n.created_at|date:"H:i d/m/Y" }}</td><td>{{ n.class_group.name }}</td><td>{{ n.title }}</td><td>{{ n.message|truncatechars:100 }}</td></tr>{% empty %}<tr><td colspan="4">Chưa có thông báo đã gửi.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

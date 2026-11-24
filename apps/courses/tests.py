@@ -5,6 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.courses.models import Course, CourseClass, Schedule
+from apps.courses.templatetags.dinh_dang_tien import format_vnd
 from apps.enrollments.models import Enrollment
 from apps.notifications.models import Notification
 from apps.payments.models import Payment
@@ -116,6 +117,10 @@ class ScheduleManagementTests(TestCase):
 		}
 		payload.update(overrides)
 		return payload
+
+	def test_vnd_filter_formats_thousands(self):
+		self.assertEqual(format_vnd(1000), "1.000")
+		self.assertEqual(format_vnd("2500000"), "2.500.000")
 
 	def test_admin_can_create_schedule(self):
 		self.client.force_login(self.admin)

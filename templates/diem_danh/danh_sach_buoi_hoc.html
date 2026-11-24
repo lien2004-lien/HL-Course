@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách buổi học</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header, .session-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #263b63;
+        }
+
+        .session-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .session-info p {
+            margin: 8px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            background: #2563eb;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            color: #777;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back"
+   href="{% url 'accounts:teacher_dashboard' %}">
+    ← Quay lại Dashboard giảng viên
+</a>
+
+    <div class="header">
+        <h1>Danh sách buổi học</h1>
+
+        <p>
+            <strong>Lớp học:</strong>
+            {{ lop_hoc.name }}
+        </p>
+
+        <p>
+            <strong>Khóa học:</strong>
+            {{ lop_hoc.course.title }}
+        </p>
+
+        <p>
+            <strong>Giảng viên:</strong>
+            {{ lop_hoc.teacher.get_full_name|default:lop_hoc.teacher.username }}
+        </p>
+    </div>
+
+    {% for buoi_hoc in danh_sach_buoi_hoc %}
+        <div class="session-card">
+            <div class="session-info">
+                <h3>
+                    {{ buoi_hoc.title|default:"Buổi học" }}
+                </h3>
+
+                <p>
+                    <strong>Ngày học:</strong>
+                    {{ buoi_hoc.class_date|date:"d/m/Y" }}
+                </p>
+
+                <p>
+                    <strong>Thời gian:</strong>
+                    {{ buoi_hoc.start_time|time:"H:i" }}
+                    -
+                    {{ buoi_hoc.end_time|time:"H:i" }}
+                </p>
+
+                <p>
+                    <strong>Địa điểm:</strong>
+                    {{ buoi_hoc.location|default:buoi_hoc.room|default:"Chưa cập nhật" }}
+                </p>
+
+                <p>
+                     <strong>Trạng thái:</strong>
+                    {{ buoi_hoc.dashboard_status }}
+                </p>
+            </div>
+
+            <div>
+                {% if buoi_hoc.status == "cancelled" %}
+                    <span class="btn btn-disabled">
+                        Buổi học đã hủy
+                    </span>
+                {% else %}
+                    <a class="btn"
+                       href="{% url 'diem_danh:diem_danh_buoi_hoc' buoi_hoc.id %}">
+                        Điểm danh
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+    {% empty %}
+        <div class="empty">
+            <p>Lớp học này chưa có buổi học nào.</p>
+        </div>
+    {% endfor %}
+
+</div>
+</body>
+</html>

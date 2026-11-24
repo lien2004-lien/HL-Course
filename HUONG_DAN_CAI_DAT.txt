@@ -1,0 +1,27 @@
+HL-COURSE — DASHBOARD GIẢNG VIÊN (8 TRANG, TÊN FILE TIẾNG VIỆT KHÔNG DẤU)
+
+THAY ĐỔI
+- Backend mới: apps/accounts/cong_giang_vien.py (thay teacher_portal.py)
+- Giao diện: templates/accounts/giang_vien/
+  khung_giang_vien.html, tong_quan.html, khoa_hoc_cua_toi.html,
+  quan_ly_hoc_vien.html, quan_ly_bai_tap.html, cham_bai.html,
+  thoi_khoa_bieu.html, thong_bao.html, thong_ke.html.
+- apps/accounts/urls.py được cập nhật import sang cong_giang_vien.
+- apps/accounts/giang_vien.py được giữ nguyên nội dung của bản vá trước.
+- Tên URL Django và các đường dẫn /accounts/teacher/... KHÔNG thay đổi.
+
+CÀI ĐẶT
+1. Sao lưu dự án trước khi chỉnh sửa.
+2. Giải nén ZIP này vào thư mục gốc HL-Course, ghi đè các file tương ứng.
+3. NẾU đã cài bản ZIP 8 trang cũ: XÓA file apps/accounts/teacher_portal.py
+   và XÓA thư mục templates/accounts/teacher/ (chỉ sau khi đã sao lưu).
+   Không xóa các template khác ngoài thư mục đó.
+4. Chạy: python manage.py check
+5. Chạy: python manage.py runserver
+6. Đăng nhập tài khoản giảng viên tại /accounts/teacher/.
+
+LƯU Ý
+- Không đổi model hoặc bảng MySQL, không cần migration.
+- Không đổi URL name (teacher_dashboard, teacher_courses, ...), tránh hỏng liên kết.
+- Các trang thao tác chi tiết khác trong dự án vẫn giữ nguyên giao diện hiện tại.
+- Đã kiểm tra cú pháp Python và đối chiếu tất cả tham chiếu template trong bản vá.

@@ -1,4 +1,5 @@
 
+from django.contrib import admin
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
@@ -64,6 +65,9 @@ def admin_statistics(request):
         ).count(),
     }
 
+    # Cung cấp context Django Admin để giữ sidebar trên trang báo cáo.
+    context.update(admin.site.each_context(request))
+
     return render(
         request,
         "courses/admin_statistics.html",
@@ -114,6 +118,9 @@ def admin_revenue_statistics(request):
         "revenue_by_course": revenue_by_course,
         "recent_payments": recent_payments,
     }
+
+    # Cung cấp context Django Admin để giữ sidebar trên trang báo cáo.
+    context.update(admin.site.each_context(request))
 
     return render(
         request,
@@ -190,6 +197,9 @@ def admin_course_statistics(request):
         "total_classes": CourseClass.objects.count(),
         "course_statistics": course_statistics,
     }
+
+    # Cung cấp context Django Admin để giữ sidebar trên trang báo cáo.
+    context.update(admin.site.each_context(request))
 
     return render(
         request,

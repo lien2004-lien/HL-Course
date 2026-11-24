@@ -1,0 +1,166 @@
+
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
+{% block content %}
+
+<style>
+    .password-container {
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .password-description {
+        color: #64748b;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .password-field {
+        margin-bottom: 22px;
+    }
+
+    .password-field label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .password-field input {
+        display: block;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .password-field input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+    }
+
+    .password-error {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+
+    .password-help {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-top: 8px;
+    }
+
+    .password-help ul {
+        padding-left: 20px;
+    }
+
+    .password-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 26px;
+    }
+
+    .password-actions button {
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        padding: 12px 18px;
+    }
+</style>
+
+<div class="password-container">
+
+    <section class="panel">
+
+        <h2>🔐 Đổi mật khẩu</h2>
+
+        <p class="password-description">
+            Để bảo vệ tài khoản giảng viên,
+            vui lòng nhập mật khẩu hiện tại
+            và mật khẩu mới của bạn.
+        </p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="password-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="password-field">
+                <label for="{{ form.old_password.id_for_label }}">
+                    Mật khẩu hiện tại
+                </label>
+
+                {{ form.old_password }}
+
+                {% for error in form.old_password.errors %}
+                    <div class="password-error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="password-field">
+                <label for="{{ form.new_password1.id_for_label }}">
+                    Mật khẩu mới
+                </label>
+
+                {{ form.new_password1 }}
+
+                {% if form.new_password1.help_text %}
+                    <div class="password-help">
+                        {{ form.new_password1.help_text }}
+                    </div>
+                {% endif %}
+
+                {% for error in form.new_password1.errors %}
+                    <div class="password-error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="password-field">
+                <label for="{{ form.new_password2.id_for_label }}">
+                    Xác nhận mật khẩu mới
+                </label>
+
+                {{ form.new_password2 }}
+
+                {% for error in form.new_password2.errors %}
+                    <div class="password-error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="password-actions">
+
+                <button type="submit" class="btn">
+                    🔑 Đổi mật khẩu
+                </button>
+
+                <a
+                    href="{% url 'accounts:teacher_profile' %}"
+                    class="btn btn-outline">
+                    Quay lại trang cá nhân
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

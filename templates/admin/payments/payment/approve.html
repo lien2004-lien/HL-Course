@@ -1,0 +1,537 @@
+{% extends "admin/base_site.html" %}
+{% load dinh_dang_tien %}
+
+{% block content %}
+
+<style>
+    .payment-container {
+        max-width: 850px;
+        margin: 20px auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .payment-title {
+        font-size: 25px;
+        color: #1e293b;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 15px;
+    }
+
+    .payment-info {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .payment-info p {
+        margin: 12px 0;
+        font-size: 15px;
+    }
+
+    .payment-proof {
+        margin: 25px 0;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+    }
+
+    .payment-proof img {
+        max-width: 100%;
+        max-height: 450px;
+        object-fit: contain;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .payment-warning {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 15px;
+        border-left: 4px solid #f59e0b;
+        border-radius: 6px;
+        margin: 20px 0;
+        line-height: 1.6;
+    }
+
+    .payment-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .action-box {
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 20px;
+        background: #ffffff;
+    }
+
+    .approve-box {
+        border-top: 4px solid #16a34a;
+    }
+
+    .reject-box {
+        border-top: 4px solid #dc2626;
+    }
+
+    .action-box h3 {
+        margin-top: 0;
+        font-size: 19px;
+    }
+
+    .approve-box h3 {
+        color: #15803d;
+    }
+
+    .reject-box h3 {
+        color: #dc2626;
+    }
+
+    .checkbox-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 20px 0;
+        line-height: 1.6;
+    }
+
+    .checkbox-row input {
+        margin-top: 5px;
+    }
+
+    .rejection-textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 120px;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        resize: vertical;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    .btn-approve,
+    .btn-reject {
+        width: 100%;
+        padding: 13px 18px;
+        border: none;
+        border-radius: 7px;
+        color: white;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+    .btn-approve {
+        background: #16a34a;
+    }
+
+    .btn-approve:hover {
+        background: #15803d;
+    }
+
+    .btn-reject {
+        background: #dc2626;
+    }
+
+    .btn-reject:hover {
+        background: #b91c1c;
+    }
+
+    .status-message {
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .status-paid {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 30px;
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .payment-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-container {
+            padding: 18px;
+        }
+    }
+</style>
+
+
+<div class="payment-container">
+
+    <!-- ==========================================
+         TIÊU ĐỀ
+    =========================================== -->
+
+    <h2 class="payment-title">
+        Xử lý thanh toán thủ công #{{ payment.pk }}
+    </h2>
+
+
+    <!-- ==========================================
+         THÔNG TIN THANH TOÁN
+    =========================================== -->
+
+    <div class="payment-info">
+
+        <h3>Thông tin giao dịch</h3>
+
+        <p>
+            <strong>Học viên:</strong>
+            {{ payment.student.username }}
+        </p>
+
+        <p>
+            <strong>Khóa học:</strong>
+            {{ payment.course.title }}
+        </p>
+
+        <p>
+            <strong>Số tiền cần thanh toán:</strong>
+            {{ payment.amount|vnd }} vnđ
+        </p>
+
+        <p>
+            <strong>Ngày đăng ký:</strong>
+            {{ payment.created_at|date:"d/m/Y H:i" }}
+        </p>
+
+        <p>
+            <strong>Trạng thái:</strong>
+            {{ payment.get_status_display }}
+        </p>
+
+    </div>
+
+
+    <!-- ==========================================
+         ẢNH BIÊN LAI
+    =========================================== -->
+
+    <div class="payment-proof">
+
+        <h3>Ảnh biên lai chuyển khoản</h3>
+
+        {% if payment.payment_proof %}
+
+            <p>
+                <a
+                    href="{{ payment.payment_proof.url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Xem ảnh biên lai gốc
+                </a>
+            </p>
+
+            <a
+                href="{{ payment.payment_proof.url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <img
+                    src="{{ payment.payment_proof.url }}"
+                    alt="Ảnh biên lai chuyển khoản"
+                >
+            </a>
+
+        {% else %}
+
+            <p style="color:#dc2626">
+                Học viên chưa gửi ảnh biên lai.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ==========================================
+         CẢNH BÁO THANH TOÁN THỦ CÔNG
+    =========================================== -->
+
+    <div class="payment-warning">
+
+        <strong>Lưu ý quan trọng:</strong>
+
+        <p>
+            Hệ thống hiện sử dụng hình thức thanh toán
+            và duyệt thanh toán thủ công.
+        </p>
+
+        <p>
+            Admin phải kiểm tra giao dịch thực tế
+            trên tài khoản ngân hàng trước khi duyệt.
+        </p>
+
+        <p>
+            Nếu học viên chuyển khoản thiếu tiền,
+            sai thông tin hoặc gửi biên lai không hợp lệ,
+            Admin phải từ chối và ghi rõ lý do.
+        </p>
+
+    </div>
+
+
+    <!-- ==========================================
+         XỬ LÝ THANH TOÁN ĐANG CHỜ DUYỆT
+    =========================================== -->
+
+    {% if payment.status == "pending" and payment.payment_proof %}
+
+        <div class="payment-actions">
+
+            <!-- ==================================
+                 DUYỆT THANH TOÁN
+            =================================== -->
+
+            <div class="action-box approve-box">
+
+                <h3>Duyệt thanh toán</h3>
+
+                <p>
+                    Chỉ duyệt khi đã xác nhận
+                    nhận đủ học phí.
+                </p>
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="action"
+                        value="approve"
+                    >
+
+                    <label class="checkbox-row">
+
+                        <input
+                            type="checkbox"
+                            name="verified_bank"
+                            value="yes"
+                            required
+                        >
+
+                        <span>
+                            Tôi xác nhận đã kiểm tra
+                            giao dịch ngân hàng,
+                            nhận đủ số tiền
+                            và thông tin chuyển khoản
+                            là hợp lệ.
+                        </span>
+
+                    </label>
+
+                    <button
+                        type="submit"
+                        class="btn-approve"
+                        onclick="return confirm(
+                            'Bạn đã kiểm tra và nhận đủ học phí? Xác nhận duyệt thanh toán và phân lớp học viên?'
+                        )"
+                    >
+                        Duyệt thanh toán và phân lớp
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- ==================================
+                 TỪ CHỐI THANH TOÁN
+            =================================== -->
+
+            <div class="action-box reject-box">
+
+                <h3>Từ chối thanh toán</h3>
+
+                <p>
+                    Sử dụng khi học viên chuyển thiếu tiền,
+                    sai nội dung hoặc biên lai không hợp lệ.
+                </p>
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="action"
+                        value="reject"
+                    >
+
+                    <label for="rejection_reason">
+                        <strong>Lý do từ chối:</strong>
+                    </label>
+
+                    <textarea
+                        id="rejection_reason"
+                        name="rejection_reason"
+                        class="rejection-textarea"
+                        placeholder="Ví dụ: Học phí 1.500.000 vnđ nhưng học viên mới chuyển 1.000.000 vnđ. Vui lòng chuyển bổ sung 500.000 vnđ và gửi lại biên lai."
+                        required
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="btn-reject"
+                        onclick="return confirm(
+                            'Bạn có chắc chắn muốn từ chối thanh toán này?'
+                        )"
+                    >
+                        Từ chối thanh toán
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+    <!-- ==========================================
+         GIAO DỊCH ĐÃ DUYỆT
+    =========================================== -->
+
+    {% elif payment.status == "paid" %}
+
+        <div class="status-message status-paid">
+
+            <strong>Thanh toán đã được duyệt.</strong>
+
+            <p>
+                Học viên đã được xác nhận thanh toán
+                và hệ thống đã thực hiện phân lớp.
+            </p>
+
+            {% if payment.paid_at %}
+
+                <p>
+                    <strong>Ngày duyệt:</strong>
+                    {{ payment.paid_at|date:"d/m/Y H:i" }}
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+    <!-- ==========================================
+         GIAO DỊCH BỊ TỪ CHỐI
+    =========================================== -->
+
+    {% elif payment.status == "rejected" %}
+
+        <div class="status-message status-rejected">
+
+            <strong>Thanh toán đã bị từ chối.</strong>
+
+            <p>
+                <strong>Lý do:</strong>
+                {{ payment.rejection_reason }}
+            </p>
+
+            {% if payment.rejected_at %}
+
+                <p>
+                    <strong>Ngày từ chối:</strong>
+                    {{ payment.rejected_at|date:"d/m/Y H:i" }}
+                </p>
+
+            {% endif %}
+
+            <p>
+                Học viên có thể gửi lại ảnh biên lai
+                sau khi đã kiểm tra hoặc chuyển khoản bổ sung.
+            </p>
+
+        </div>
+
+
+    <!-- ==========================================
+         CHƯA GỬI BIÊN LAI
+    =========================================== -->
+
+    {% elif payment.status == "pending" %}
+
+        <div class="status-message status-pending">
+
+            <strong>Chưa có biên lai thanh toán.</strong>
+
+            <p>
+                Học viên chưa gửi ảnh xác nhận chuyển khoản.
+                Admin chưa thể duyệt hoặc từ chối giao dịch.
+            </p>
+
+        </div>
+
+
+    <!-- ==========================================
+         TRẠNG THÁI KHÁC
+    =========================================== -->
+
+    {% else %}
+
+        <div class="status-message status-pending">
+
+            <strong>
+                Giao dịch không ở trạng thái chờ duyệt.
+            </strong>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ==========================================
+         QUAY LẠI
+    =========================================== -->
+
+    <a
+        href="{% url 'admin:payments_payment_changelist' %}"
+        class="back-link"
+    >
+        ← Quay lại danh sách thanh toán
+    </a>
+
+</div>
+
+{% endblock %}

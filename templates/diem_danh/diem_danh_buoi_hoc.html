@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh buổi học | HL-Course</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #174ea6;
+        }
+
+        .thong-tin {
+            margin-bottom: 22px;
+            padding: 16px;
+            background: #eef5ff;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+
+        .thong-bao {
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .loi {
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .bang {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .bang th,
+        .bang td {
+            padding: 13px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+        }
+
+        .bang th {
+            background: #174ea6;
+            color: white;
+        }
+
+        .bang tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        select,
+        input[type="text"] {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+
+        .nut-luu {
+            display: block;
+            margin: 25px 0 0 auto;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            background: #198754;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .nut-luu:hover {
+            background: #146c43;
+        }
+
+        .nut-quay-lai {
+            display: inline-block;
+            margin-top: 20px;
+            color: #174ea6;
+            text-decoration: none;
+        }
+
+        .rong {
+            padding: 25px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+                overflow-x: auto;
+            }
+
+            .bang {
+                min-width: 750px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Điểm danh buổi học</h1>
+
+    <div class="thong-tin">
+        <div>
+            <strong>Khóa học:</strong>
+            {{ lop_hoc.course.title }}
+        </div>
+
+        <div>
+            <strong>Lớp học:</strong>
+            {{ lop_hoc.name }}
+        </div>
+
+        <div>
+            <strong>Buổi học:</strong>
+            {{ buoi_hoc.title }}
+        </div>
+
+        <div>
+            <strong>Ngày học:</strong>
+            {{ buoi_hoc.class_date|date:"d/m/Y" }}
+        </div>
+
+        <div>
+            <strong>Thời gian:</strong>
+            {{ buoi_hoc.start_time|time:"H:i" }}
+            -
+            {{ buoi_hoc.end_time|time:"H:i" }}
+        </div>
+
+        <div>
+            <strong>Số học viên:</strong>
+            {{ danh_sach_hoc_vien|length }}
+        </div>
+    </div>
+
+    {% if loi %}
+        <div class="loi">{{ loi }}</div>
+    {% endif %}
+
+    {% if thong_bao %}
+        <div class="thong-bao">{{ thong_bao }}</div>
+    {% endif %}
+
+    {% if danh_sach_hoc_vien %}
+        <form method="post">
+            {% csrf_token %}
+
+            <table class="bang">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Học viên</th>
+                        <th>Email</th>
+                        <th>Trạng thái điểm danh</th>
+                        <th>Ghi chú</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for dong in danh_sach_hoc_vien %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {{ dong.hoc_vien.get_full_name|default:dong.hoc_vien.username }}
+                            </td>
+
+                            <td>{{ dong.hoc_vien.email }}</td>
+
+                            <td>
+                                <select name="trang_thai_{{ dong.hoc_vien.id }}" required>
+                                    {% for ma, ten in cac_trang_thai %}
+                                        <option
+                                            value="{{ ma }}"
+                                            {% if dong.trang_thai_hien_tai == ma %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            {{ ten }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+
+                            <td>
+                                <input
+                                    type="text"
+                                    name="ghi_chu_{{ dong.hoc_vien.id }}"
+                                    value="{{ dong.ghi_chu_hien_tai }}"
+                                    placeholder="Nhập ghi chú..."
+                                >
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <button type="submit" class="nut-luu">
+                Lưu điểm danh
+            </button>
+        </form>
+    {% else %}
+        <div class="rong">
+            Chưa có học viên đủ điều kiện trong lớp học này.
+        </div>
+    {% endif %}
+
+  <a href="{% url 'accounts:teacher_dashboard' %}"
+   class="nut-quay-lai">
+    ← Quay lại Dashboard giảng viên
+</a>
+
+</div>
+</body>
+</html>

@@ -520,6 +520,16 @@
                        href="{% url 'accounts:send_class_notification' class_group.id %}">
                         Gửi thông báo
                     </a>
+
+                    <a class="btn btn-blue"
+                        href="{% url 'diem_danh:danh_sach_buoi_hoc' class_group.id %}">
+                        Điểm danh
+                    </a>
+
+                    <a class="btn btn-purple"
+                        href="{% url 'bai_tap:giao_bai_tap' class_group.id %}">
+                        Quản lý bài tập
+                    </a>
                 </div>
 
                 <!-- Chỉ mở khi giảng viên muốn xem -->
@@ -627,7 +637,7 @@
 
                                 <div>
                                     Trạng thái:
-                                    {{ schedule.get_status_display }}
+                                    {{ schedule.dashboard_status }}
                                 </div>
 
                                 {% if schedule.cancelled_reason %}

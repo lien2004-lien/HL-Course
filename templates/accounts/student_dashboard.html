@@ -3,11 +3,9 @@
 
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Trang học viên - HL Course</title>
 
     <style>
@@ -44,7 +42,8 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .logout {
@@ -54,17 +53,34 @@
             white-space: nowrap;
         }
 
+        .logout:hover {
+            text-decoration: underline;
+        }
+
+        /* MENU */
         .nav-link {
+            display: inline-block;
             color: white;
             text-decoration: none;
             font-weight: bold;
             background: #1d4ed8;
-            padding: 10px 14px;
+            padding: 11px 15px;
             border-radius: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+            font-size: 14px;
         }
 
-        .logout:hover {
-            text-decoration: underline;
+        .nav-link:hover {
+            background: #1e40af;
+        }
+
+        .payment-history-link {
+            background: #059669;
+        }
+
+        .payment-history-link:hover {
+            background: #047857;
         }
 
         /* CONTAINER */
@@ -74,7 +90,7 @@
             padding: 0 20px;
         }
 
-        /* THÔNG BÁO HỆ THỐNG */
+        /* THÔNG BÁO */
         .alert {
             padding: 14px 18px;
             margin-bottom: 20px;
@@ -115,7 +131,7 @@
             margin-top: 0;
         }
 
-        /* COURSE GRID */
+        /* KHÓA HỌC */
         .course-grid {
             display: grid;
             grid-template-columns: repeat(
@@ -125,7 +141,6 @@
             gap: 20px;
         }
 
-        /* COURSE CARD */
         .course-card {
             border: 1px solid #ddd;
             border-radius: 10px;
@@ -147,16 +162,18 @@
             line-height: 1.6;
         }
 
-        /* PRICE */
         .price {
             font-weight: bold;
             color: #2563eb;
         }
 
-        /* PAYMENT STATUS */
         .status {
             color: #16a34a;
             font-weight: bold;
+        }
+
+        .empty {
+            color: #777;
         }
 
         /* BUTTON */
@@ -178,8 +195,176 @@
             background: #1d4ed8;
         }
 
-        .empty {
+        /* NÚT MỞ / ĐÓNG BÀI TẬP */
+        .assignment-toggle {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: left;
+            transition: 0.2s;
+        }
+
+        .assignment-toggle:hover {
+            background: #dbeafe;
+        }
+
+        .assignment-arrow {
+            transition: transform 0.2s;
+        }
+
+        .assignment-toggle[aria-expanded="true"] .assignment-arrow {
+            transform: rotate(180deg);
+        }
+
+        .assignment-list {
+            margin-top: 15px;
+        }
+
+        .assignment-list[hidden] {
+            display: none;
+        }
+
+        .assignment-card {
+            background: #f8fafc;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .assignment-card h4 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+
+        /* NHẬN XÉT CỦA GIẢNG VIÊN */
+        .teacher-feedback {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 12px 15px;
+            margin-top: 12px;
+            border-radius: 6px;
+        }
+
+        .teacher-feedback strong {
+            color: #1e40af;
+        }
+
+        .teacher-feedback p {
+            margin-bottom: 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* TRAO ĐỔI BÀI TẬP */
+        .assignment-discussion {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .assignment-discussion h4 {
+            margin: 0 0 12px;
+        }
+
+        .discussion-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .discussion-message {
+            max-width: 95%;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .discussion-message.from-student {
+            background: #eff6ff;
+            align-self: flex-end;
+            border-right: 3px solid #2563eb;
+        }
+
+        .discussion-message.from-teacher {
+            background: #f1f5f9;
+            align-self: flex-start;
+            border-left: 3px solid #64748b;
+        }
+
+        .discussion-message p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .discussion-message small {
+            color: #64748b;
+        }
+
+        .discussion-empty {
             color: #777;
+            font-size: 14px;
+        }
+
+        .assignment-discussion label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .assignment-discussion textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+            resize: vertical;
+        }
+
+        .assignment-discussion textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* LỊCH SỬ ĐIỂM DANH */
+        #lich-su-diem-danh {
+            display: none;
+        }
+
+        .attendance-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .attendance-table th {
+            background: #2563eb;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .attendance-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .attendance-table tbody tr:hover {
+            background: #f8fafc;
         }
 
         /* RESPONSIVE */
@@ -193,6 +378,12 @@
             .header-actions {
                 width: 100%;
                 justify-content: flex-start;
+                gap: 10px;
+            }
+
+            .nav-link {
+                font-size: 13px;
+                padding: 10px 12px;
             }
 
             .section {
@@ -201,6 +392,19 @@
 
             .course-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .attendance-table {
+                font-size: 13px;
+            }
+
+            .attendance-table th,
+            .attendance-table td {
+                padding: 8px;
+            }
+
+            .discussion-message {
+                max-width: 100%;
             }
         }
     </style>
@@ -212,13 +416,10 @@
     <div class="header">
 
         <div class="header-info">
-
             <h1>Trang học viên</h1>
-
             <p>
-                Xin chào, {{ request.user.username }}
+                Xin chào, {{ request.user.get_full_name|default:request.user.username }}
             </p>
-
         </div>
 
         <div class="header-actions">
@@ -226,11 +427,29 @@
             <!-- CHUÔNG THÔNG BÁO -->
             {% include "notifications/chuong_thong_bao.html" %}
 
+            <!-- THỜI KHÓA BIỂU -->
             <a
                 href="{% url 'courses:student_schedule_list' %}"
                 class="nav-link"
             >
-                Thời khóa biểu của tôi
+                📅 Thời khóa biểu
+            </a>
+
+            <!-- LỊCH SỬ ĐIỂM DANH -->
+            <a
+                href="#lich-su-diem-danh"
+                class="nav-link"
+                onclick="hienLichSuDiemDanh(event)"
+            >
+                📋 Lịch sử điểm danh
+            </a>
+
+            <!-- LỊCH SỬ THANH TOÁN -->
+            <a
+                href="{% url 'payments:payment_history' %}"
+                class="nav-link payment-history-link"
+            >
+                💳 Lịch sử thanh toán
             </a>
 
             <!-- ĐĂNG XUẤT -->
@@ -242,7 +461,6 @@
             </a>
 
         </div>
-
     </div>
 
     <!-- CONTAINER -->
@@ -250,21 +468,16 @@
 
         <!-- THÔNG BÁO HỆ THỐNG -->
         {% if messages %}
-
             {% for message in messages %}
-
                 <div class="alert {{ message.tags }}">
                     {{ message }}
                 </div>
-
             {% endfor %}
-
         {% endif %}
 
-        <!-- ========================= -->
-        <!-- KHÓA HỌC CỦA TÔI -->
-        <!-- ========================= -->
-
+        <!-- ==========================================
+             KHÓA HỌC CỦA TÔI
+        ========================================== -->
         <div class="section">
 
             <h2>📚 Khóa học của tôi</h2>
@@ -290,7 +503,7 @@
                             </p>
 
                             <p class="price">
-                                {{ enrollment.course.price|vnd }} VNĐ
+                                {{ enrollment.course.price|vnd }} vnđ
                             </p>
 
                             <p class="status">
@@ -303,6 +516,227 @@
                             >
                                 Vào khóa học
                             </a>
+
+                            <!-- BÀI TẬP CỦA LỚP -->
+                            {% if enrollment.class_group %}
+
+                                <hr>
+
+                                <button
+                                    type="button"
+                                    class="assignment-toggle"
+                                    onclick="toggleBaiTap('bai-tap-{{ enrollment.id }}', this)"
+                                    aria-expanded="false"
+                                    aria-controls="bai-tap-{{ enrollment.id }}"
+                                >
+                                    <span>📝 Bài tập của lớp</span>
+                                    <span class="assignment-arrow">▼</span>
+                                </button>
+
+                                <!-- MẶC ĐỊNH ẨN DANH SÁCH BÀI TẬP -->
+                                <div
+                                    id="bai-tap-{{ enrollment.id }}"
+                                    class="assignment-list"
+                                    hidden
+                                >
+
+                                    {% for bai_tap in enrollment.class_group.bai_tap_hien_thi %}
+
+                                        <div class="assignment-card">
+
+                                            <h4>
+                                                {{ bai_tap.tieu_de }}
+                                            </h4>
+
+                                            <p>
+                                                {{ bai_tap.mo_ta }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Hạn nộp:</strong>
+                                                {{ bai_tap.han_nop|date:"H:i d/m/Y" }}
+                                            </p>
+
+                                            {% if bai_tap.bai_nop_cua_hoc_vien %}
+
+                                                {% with bai_nop=bai_tap.bai_nop_cua_hoc_vien.0 %}
+
+                                                    <p class="status">
+                                                        ✓ Bạn đã nộp bài
+                                                    </p>
+
+                                                    <!-- KẾT QUẢ CHẤM BÀI -->
+                                                    {% if bai_nop.diem != None or bai_nop.thoi_gian_cham %}
+
+                                                        <p>
+                                                            <strong>Điểm:</strong>
+                                                            {{ bai_nop.diem|default_if_none:"Chưa có điểm" }}
+                                                        </p>
+
+                                                        <!-- NHẬN XÉT GIẢNG VIÊN -->
+                                                        <div class="teacher-feedback">
+
+                                                            <strong>
+                                                                💬 Nhận xét của giảng viên:
+                                                            </strong>
+
+                                                            {% if bai_nop.nhan_xet %}
+
+                                                                <p>
+                                                                    {{ bai_nop.nhan_xet|linebreaksbr }}
+                                                                </p>
+
+                                                            {% else %}
+
+                                                                <p class="empty">
+                                                                    Giảng viên chưa có nhận xét.
+                                                                </p>
+
+                                                            {% endif %}
+
+                                                        </div>
+
+                                                        <p class="status">
+                                                            ✓ Bài đã được chấm, không thể nộp lại.
+                                                        </p>
+
+                                                    {% else %}
+
+                                                        <a
+                                                            href="{% url 'bai_tap:nop_bai' bai_tap.id %}"
+                                                            class="btn"
+                                                        >
+                                                            Nộp lại bài
+                                                        </a>
+
+                                                    {% endif %}
+
+                                                    <!-- ==========================================
+                                                         TRAO ĐỔI VỚI GIẢNG VIÊN
+                                                    ========================================== -->
+                                                    <div class="assignment-discussion">
+
+                                                        <h4>
+                                                            💬 Trao đổi với giảng viên
+                                                        </h4>
+
+                                                        <div class="discussion-messages">
+
+                                                            {% for phan_hoi in bai_nop.cac_phan_hoi.all %}
+
+                                                                {% if phan_hoi.nguoi_gui_id == request.user.id %}
+
+                                                                    <!-- TIN NHẮN HỌC VIÊN -->
+                                                                    <div class="discussion-message from-student">
+
+                                                                        <strong>
+                                                                            👨‍🎓 Bạn
+                                                                        </strong>
+
+                                                                        <p>
+                                                                            {{ phan_hoi.noi_dung|linebreaksbr }}
+                                                                        </p>
+
+                                                                        <small>
+                                                                            {{ phan_hoi.thoi_gian_gui|date:"H:i d/m/Y" }}
+                                                                        </small>
+
+                                                                    </div>
+
+                                                                {% else %}
+
+                                                                    <!-- TIN NHẮN GIẢNG VIÊN -->
+                                                                    <div class="discussion-message from-teacher">
+
+                                                                        <strong>
+                                                                            👨‍🏫 Giảng viên
+                                                                        </strong>
+
+                                                                        <p>
+                                                                            {{ phan_hoi.noi_dung|linebreaksbr }}
+                                                                        </p>
+
+                                                                        <small>
+                                                                            {{ phan_hoi.thoi_gian_gui|date:"H:i d/m/Y" }}
+                                                                        </small>
+
+                                                                    </div>
+
+                                                                {% endif %}
+
+                                                            {% empty %}
+
+                                                                <p class="discussion-empty">
+                                                                    Chưa có phản hồi nào.
+                                                                </p>
+
+                                                            {% endfor %}
+
+                                                        </div>
+
+                                                        <!-- FORM GỬI PHẢN HỒI -->
+                                                        <form
+                                                            method="post"
+                                                            action="{% url 'bai_tap:gui_phan_hoi_bai_tap' bai_nop.id %}"
+                                                        >
+                                                            {% csrf_token %}
+
+                                                            <label for="phan-hoi-{{ bai_nop.id }}">
+                                                                Trả lời giảng viên
+                                                            </label>
+
+                                                            <textarea
+                                                                id="phan-hoi-{{ bai_nop.id }}"
+                                                                name="noi_dung"
+                                                                rows="3"
+                                                                maxlength="5000"
+                                                                required
+                                                                placeholder="Nhập nội dung phản hồi..."
+                                                            ></textarea>
+
+                                                            <button
+                                                                type="submit"
+                                                                class="btn"
+                                                            >
+                                                                Gửi phản hồi
+                                                            </button>
+
+                                                        </form>
+
+                                                    </div>
+
+                                                {% endwith %}
+
+                                            {% else %}
+
+                                                <a
+                                                    href="{% url 'bai_tap:nop_bai' bai_tap.id %}"
+                                                    class="btn"
+                                                >
+                                                    Nộp bài tập
+                                                </a>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        <p class="empty">
+                                            Lớp học hiện chưa có bài tập.
+                                        </p>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% else %}
+
+                                <p class="empty">
+                                    Bạn chưa được phân vào lớp học.
+                                </p>
+
+                            {% endif %}
 
                         </div>
 
@@ -320,10 +754,9 @@
 
         </div>
 
-        <!-- ========================= -->
-        <!-- KHÓA HỌC CÓ THỂ ĐĂNG KÝ -->
-        <!-- ========================= -->
-
+        <!-- ==========================================
+             KHÓA HỌC CÓ THỂ ĐĂNG KÝ
+        ========================================== -->
         <div class="section">
 
             <h2>📖 Khóa học có thể đăng ký</h2>
@@ -375,7 +808,209 @@
 
         </div>
 
+        <!-- ==========================================
+             LỊCH SỬ ĐIỂM DANH
+        ========================================== -->
+        <div
+            class="section"
+            id="lich-su-diem-danh"
+            style="display:none;"
+        >
+
+            <button
+                type="button"
+                class="btn"
+                onclick="anLichSuDiemDanh()"
+            >
+                ← Quay lại trang Học viên
+            </button>
+
+            <h2 style="margin-top:20px;">
+                📋 Lịch sử điểm danh của tôi
+            </h2>
+
+            <!-- THỐNG KÊ ĐIỂM DANH -->
+            <div class="course-grid">
+
+                <div class="course-card">
+                    <h3>Tổng số buổi</h3>
+                    <p>{{ tong_so_buoi }}</p>
+                </div>
+
+                <div class="course-card">
+                    <h3>Có mặt</h3>
+                    <p>{{ so_buoi_co_mat }}</p>
+                </div>
+
+                <div class="course-card">
+                    <h3>Vắng mặt</h3>
+                    <p>{{ so_buoi_vang }}</p>
+                </div>
+
+                <div class="course-card">
+                    <h3>Đi muộn</h3>
+                    <p>{{ so_buoi_di_muon }}</p>
+                </div>
+
+                <div class="course-card">
+                    <h3>Vắng có phép</h3>
+                    <p>{{ so_buoi_co_phep }}</p>
+                </div>
+
+                <div class="course-card">
+                    <h3>Tỷ lệ tham dự</h3>
+                    <p>{{ ty_le_tham_du }}%</p>
+                </div>
+
+            </div>
+
+            <!-- CHI TIẾT ĐIỂM DANH -->
+            <h3>Chi tiết từng buổi học</h3>
+
+            {% if danh_sach_diem_danh %}
+
+                <div class="attendance-table-wrapper">
+
+                    <table class="attendance-table">
+
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Lớp học</th>
+                                <th>Buổi học</th>
+                                <th>Ngày học</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in danh_sach_diem_danh %}
+
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>
+                                        {{ item.lop_hoc.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.buoi_hoc.title }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.buoi_hoc.class_date|date:"d/m/Y" }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.buoi_hoc.start_time|time:"H:i" }}
+                                        -
+                                        {{ item.buoi_hoc.end_time|time:"H:i" }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.get_trang_thai_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.ghi_chu|default:"—" }}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="empty">
+                    Bạn chưa có dữ liệu điểm danh.
+                </p>
+
+            {% endif %}
+
+        </div>
+
     </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+    ========================================== -->
+    <script>
+
+        // MỞ / ĐÓNG BÀI TẬP CỦA LỚP
+        function toggleBaiTap(id, button) {
+            const danhSach = document.getElementById(id);
+
+            if (!danhSach) {
+                return;
+            }
+
+            const dangMo = !danhSach.hidden;
+
+            danhSach.hidden = dangMo;
+
+            button.setAttribute(
+                "aria-expanded",
+                String(!dangMo)
+            );
+        }
+
+        // HIỂN THỊ LỊCH SỬ ĐIỂM DANH
+        function hienLichSuDiemDanh(event) {
+            if (event) {
+                event.preventDefault();
+            }
+
+            document.querySelectorAll(
+                ".container > .section"
+            ).forEach(function(section) {
+                section.style.display = "none";
+            });
+
+            const lichSu = document.getElementById(
+                "lich-su-diem-danh"
+            );
+
+            if (lichSu) {
+                lichSu.style.display = "block";
+
+                lichSu.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        }
+
+        // QUAY LẠI TRANG HỌC VIÊN
+        function anLichSuDiemDanh() {
+            document.querySelectorAll(
+                ".container > .section"
+            ).forEach(function(section) {
+                section.style.display = "block";
+            });
+
+            const lichSu = document.getElementById(
+                "lich-su-diem-danh"
+            );
+
+            if (lichSu) {
+                lichSu.style.display = "none";
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+    </script>
 
 </body>
 </html>

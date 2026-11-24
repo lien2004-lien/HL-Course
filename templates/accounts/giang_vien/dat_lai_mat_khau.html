@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đặt lại mật khẩu | HL-Course</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #f3f6fb;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+        .card {
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px #0f172a14;
+        }
+        .brand {
+            text-align: center;
+            color: #1d4ed8;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 25px;
+        }
+        h1 { font-size: 23px; }
+        p { color: #64748b; line-height: 1.7; }
+        label {
+            display: block;
+            font-weight: 700;
+            margin: 20px 0 9px;
+        }
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+        }
+        .helptext {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .helptext ul { padding-left: 20px; }
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        a { color: #2563eb; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="brand">🎓 HL-COURSE</div>
+
+        {% if validlink %}
+            <h1>🔐 Đặt mật khẩu mới</h1>
+
+            <p>
+                Nhập mật khẩu mới cho tài khoản
+                giảng viên của bạn.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <label for="{{ form.new_password1.id_for_label }}">
+                    Mật khẩu mới
+                </label>
+                {{ form.new_password1 }}
+
+                {% if form.new_password1.help_text %}
+                    <div class="helptext">
+                        {{ form.new_password1.help_text }}
+                    </div>
+                {% endif %}
+
+                {% for error in form.new_password1.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+
+                <label for="{{ form.new_password2.id_for_label }}">
+                    Xác nhận mật khẩu mới
+                </label>
+                {{ form.new_password2 }}
+
+                {% for error in form.new_password2.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+
+                <button type="submit">
+                    Lưu mật khẩu mới
+                </button>
+            </form>
+
+        {% else %}
+            <h1>Liên kết không hợp lệ</h1>
+
+            <p>
+                Liên kết đã hết hạn hoặc đã được sử dụng.
+                Vui lòng yêu cầu một liên kết mới.
+            </p>
+
+            <a href="{% url 'accounts:teacher_forgot_password' %}">
+                Yêu cầu đặt lại mật khẩu
+            </a>
+        {% endif %}
+    </div>
+</body>
+</html>

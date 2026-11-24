@@ -1,43 +1,63 @@
-
 {% load dinh_dang_tien %}
+
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Thanh toán khóa học - HL Course</title>
+
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
             background: #f4f7fb;
             color: #1f2937;
         }
+
         .header {
             background: #2563eb;
             color: white;
             padding: 18px 40px;
         }
-        .header h2 { margin: 0; }
+
+        .header h2 {
+            margin: 0;
+        }
+
         .container {
             max-width: 1100px;
             margin: 40px auto;
             padding: 0 20px;
         }
+
         .payment-box {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 30px;
         }
+
         .card {
             background: white;
             border-radius: 14px;
             padding: 30px;
-            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
         }
-        .card h2 { margin-top: 0; }
-        .qr-section { text-align: center; }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .qr-section {
+            text-align: center;
+        }
+
         .qr-section img {
             width: 100%;
             max-width: 280px;
@@ -46,11 +66,13 @@
             padding: 10px;
             border-radius: 10px;
         }
+
         .qr-title {
             font-size: 20px;
             font-weight: bold;
             margin-bottom: 20px;
         }
+
         .info-row {
             display: flex;
             justify-content: space-between;
@@ -58,37 +80,62 @@
             padding: 13px 0;
             border-bottom: 1px solid #e5e7eb;
         }
-        .label { color: #6b7280; }
+
+        .label {
+            color: #6b7280;
+        }
+
         .value {
             font-weight: bold;
             text-align: right;
             overflow-wrap: anywhere;
         }
+
         .amount {
             color: #dc2626;
             font-size: 22px;
         }
+
         .transfer-content {
             background: #eff6ff;
             color: #1d4ed8;
             padding: 10px;
             border-radius: 8px;
         }
+
         .status {
             margin-top: 20px;
-            padding: 15px;
+            padding: 18px;
             border-radius: 8px;
             text-align: center;
-            font-weight: bold;
+            line-height: 1.6;
         }
+
+        .status h3 {
+            margin-top: 0;
+        }
+
         .pending {
             background: #fff7ed;
             color: #c2410c;
         }
+
         .paid {
             background: #ecfdf5;
             color: #047857;
         }
+
+        .rejected {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .cancelled {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
         .btn-pay {
             width: 100%;
             border: none;
@@ -101,7 +148,19 @@
             cursor: pointer;
             margin-top: 20px;
         }
-        .btn-pay:hover { background: #15803d; }
+
+        .btn-pay:hover {
+            background: #15803d;
+        }
+
+        .btn-resubmit {
+            background: #2563eb;
+        }
+
+        .btn-resubmit:hover {
+            background: #1d4ed8;
+        }
+
         .note {
             margin-top: 20px;
             background: #f9fafb;
@@ -110,6 +169,7 @@
             color: #6b7280;
             line-height: 1.6;
         }
+
         .upload-box {
             margin-top: 18px;
             padding: 18px;
@@ -117,26 +177,95 @@
             border-radius: 10px;
             background: #f8fafc;
         }
+
         .upload-box label {
             display: block;
             margin-bottom: 10px;
             font-weight: bold;
         }
+
         .upload-box input {
             width: 100%;
             padding: 10px;
         }
+
         .checkbox-row {
             display: flex;
             gap: 10px;
             margin-top: 14px;
             align-items: center;
+            line-height: 1.5;
         }
+
+        .rejection-reason {
+            background: white;
+            border-left: 4px solid #dc2626;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        .rejection-reason p {
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .proof-preview {
+            margin-top: 18px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .proof-preview img {
+            display: block;
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            margin: 12px auto;
+            border-radius: 8px;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .alert.error {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .alert.success {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .alert.warning {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
         @media (max-width: 800px) {
-            .payment-box { grid-template-columns: 1fr; }
+            .payment-box {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 18px 20px;
+            }
+
+            .card {
+                padding: 22px;
+            }
         }
     </style>
 </head>
+
 <body>
 
 <header class="header">
@@ -144,27 +273,79 @@
 </header>
 
 <main class="container">
+
+    <!-- ======================================
+         THÔNG BÁO TỪ DJANGO
+    ======================================= -->
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <div class="payment-box">
 
-        <section class="card qr-section">
-            <div class="qr-title">Quét QR để thanh toán</div>
-            <img src="{{ qr_image_url }}" alt="Mã QR chuyển khoản">
+        <!-- ======================================
+             CỘT TRÁI: THÔNG TIN CHUYỂN KHOẢN
+        ======================================= -->
 
-            <div class="note">
-                Vui lòng kiểm tra số tài khoản, số tiền và
-                nội dung chuyển khoản trước khi thanh toán.
-                <p>
-                    Sau khi chuyển khoản, tải ảnh biên lai
-                    để Admin kiểm tra giao dịch.
-                </p>
-                <strong>
-                    Gửi biên lai không đồng nghĩa với
-                    thanh toán đã được xác nhận.
-                </strong>
+        <section class="card qr-section">
+
+            <div class="qr-title">
+                Thông tin chuyển khoản
             </div>
+
+            {% if payment.status != "paid" and payment.status != "cancelled" %}
+
+                <img
+                    src="{{ qr_image_url }}"
+                    alt="Mã QR chuyển khoản"
+                >
+
+                <div class="note">
+                    Vui lòng kiểm tra số tài khoản,
+                    số tiền và nội dung chuyển khoản
+                    trước khi thực hiện giao dịch.
+
+                    <p>
+                        Sau khi chuyển khoản, hãy tải ảnh
+                        biên lai để Admin kiểm tra.
+                    </p>
+
+                    <strong>
+                        Gửi biên lai không đồng nghĩa
+                        với thanh toán đã được xác nhận.
+                    </strong>
+                </div>
+
+            {% elif payment.status == "paid" %}
+
+                <div class="status paid">
+                    <h3>✓ Thanh toán thành công</h3>
+                    <p>
+                        Giao dịch đã được Admin xác nhận.
+                    </p>
+                </div>
+
+            {% else %}
+
+                <div class="status cancelled">
+                    Giao dịch đã bị hủy.
+                </div>
+
+            {% endif %}
+
         </section>
 
+        <!-- ======================================
+             CỘT PHẢI: CHI TIẾT THANH TOÁN
+        ======================================= -->
+
         <section class="card">
+
             <h2>Thông tin thanh toán</h2>
 
             <div class="info-row">
@@ -173,13 +354,24 @@
             </div>
 
             <div class="info-row">
+                <span class="label">Ngày đăng ký</span>
+                <span class="value">
+                    {{ payment.created_at|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+
+            <div class="info-row">
                 <span class="label">Học viên</span>
-                <span class="value">{{ payment.student.username }}</span>
+                <span class="value">
+                    {{ payment.student.username }}
+                </span>
             </div>
 
             <div class="info-row">
                 <span class="label">Khóa học</span>
-                <span class="value">{{ payment.course.title }}</span>
+                <span class="value">
+                    {{ payment.course.title }}
+                </span>
             </div>
 
             <div class="info-row">
@@ -200,7 +392,7 @@
             <div class="info-row">
                 <span class="label">Số tiền</span>
                 <span class="value amount">
-                    {{ payment.amount|vnd }} VNĐ
+                    {{ payment.amount|vnd }} vnđ
                 </span>
             </div>
 
@@ -211,32 +403,135 @@
                 </span>
             </div>
 
+            <!-- ======================================
+                 TRẠNG THÁI ĐÃ THANH TOÁN
+            ======================================= -->
+
             {% if payment.status == "paid" %}
+
                 <div class="status paid">
-                    ✓ Thanh toán thành công
+                    <h3>✓ Thanh toán thành công</h3>
+
                     <p>
-                        Giao dịch đã được xác nhận.
+                        Admin đã xác nhận thanh toán.
+                        Bạn có thể xem khóa học và
+                        lịch học được phân công.
+                    </p>
+
+                    {% if payment.paid_at %}
+                        <p>
+                            <strong>Ngày duyệt:</strong>
+                            {{ payment.paid_at|date:"d/m/Y H:i" }}
+                        </p>
+                    {% endif %}
+                </div>
+
+            <!-- ======================================
+                 TRẠNG THÁI ĐÃ HỦY
+            ======================================= -->
+
+            {% elif payment.status == "cancelled" %}
+
+                <div class="status cancelled">
+                    <h3>Giao dịch đã bị hủy</h3>
+                    <p>
+                        Bạn không thể gửi biên lai
+                        cho giao dịch này.
                     </p>
                 </div>
-            {% else %}
-                <div class="status pending">
-                    Đang chờ Admin xác minh giao dịch ngân hàng
+
+            <!-- ======================================
+                 TRẠNG THÁI BỊ TỪ CHỐI
+            ======================================= -->
+
+            {% elif payment.status == "rejected" %}
+
+                <div class="status rejected">
+
+                    <h3>✕ Thanh toán bị từ chối</h3>
+
+                    <p>
+                        Admin đã kiểm tra và từ chối
+                        xác nhận thanh toán của bạn.
+                    </p>
+
+                    <div class="rejection-reason">
+                        <strong>Lý do từ chối:</strong>
+
+                        <p>
+                            {{ payment.rejection_reason|default:"Chưa có lý do cụ thể." }}
+                        </p>
+                    </div>
+
+                    {% if payment.rejected_at %}
+                        <p>
+                            <strong>Thời gian từ chối:</strong>
+                            {{ payment.rejected_at|date:"d/m/Y H:i" }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <div class="note">
+                    <strong>Hướng dẫn xử lý:</strong>
+
+                    <p>
+                        1. Đọc kỹ lý do từ chối.
+                    </p>
+
+                    <p>
+                        2. Kiểm tra lại số tiền
+                        đã chuyển khoản.
+                    </p>
+
+                    <p>
+                        3. Nếu chuyển thiếu tiền,
+                        hãy chuyển khoản bổ sung
+                        theo hướng dẫn của Admin.
+                    </p>
+
+                    <p>
+                        4. Tải lại ảnh biên lai
+                        để Admin kiểm tra.
+                    </p>
+
+                    <strong>
+                        Lưu ý: Không chuyển lại toàn bộ
+                        học phí nếu bạn chỉ cần bổ sung
+                        phần còn thiếu.
+                    </strong>
                 </div>
 
                 {% if payment.payment_proof %}
-                    <div class="note">
-                        Bạn đã gửi biên lai.
-                        Có thể tải biên lai mới nếu cần.
+                    <div class="proof-preview">
+                        <strong>Biên lai đã gửi trước đó:</strong>
+
+                        <a
+                            href="{{ payment.payment_proof.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img
+                                src="{{ payment.payment_proof.url }}"
+                                alt="Biên lai trước đó"
+                            >
+                        </a>
                     </div>
                 {% endif %}
 
-                <form method="post" enctype="multipart/form-data">
+                <!-- FORM GỬI LẠI BIÊN LAI -->
+
+                <form
+                    method="post"
+                    enctype="multipart/form-data"
+                >
                     {% csrf_token %}
 
                     <div class="upload-box">
                         <label for="payment-proof">
-                            Ảnh biên lai chuyển khoản
+                            Gửi lại ảnh biên lai chuyển khoản
                         </label>
+
                         <input
                             id="payment-proof"
                             type="file"
@@ -244,6 +539,11 @@
                             accept="image/jpeg,image/png,image/webp"
                             required
                         >
+
+                        <small>
+                            Chấp nhận JPG, PNG, WebP.
+                            Dung lượng tối đa 5 MB.
+                        </small>
                     </div>
 
                     <label class="checkbox-row">
@@ -253,16 +553,142 @@
                             value="on"
                             required
                         >
-                        <span>Tôi xác nhận đã chuyển khoản</span>
+
+                        <span>
+                            Tôi xác nhận đã kiểm tra
+                            và thực hiện chuyển khoản
+                            theo yêu cầu.
+                        </span>
+                    </label>
+
+                    <button
+                        type="submit"
+                        class="btn-pay btn-resubmit"
+                    >
+                        Gửi lại biên lai để Admin duyệt
+                    </button>
+
+                </form>
+
+            <!-- ======================================
+                 TRẠNG THÁI CHỜ DUYỆT
+            ======================================= -->
+
+            {% elif payment.status == "pending" %}
+
+                {% if payment.payment_proof %}
+
+                    <div class="status pending">
+                        <h3>🔴 Đang chờ Admin duyệt</h3>
+
+                        <p>
+                            Bạn đã gửi biên lai thành công.
+                            Admin đang kiểm tra giao dịch
+                            trên tài khoản ngân hàng.
+                        </p>
+
+                        <p>
+                            Bạn chưa được cấp quyền học
+                            cho đến khi thanh toán được duyệt.
+                        </p>
+                    </div>
+
+                    <div class="proof-preview">
+                        <strong>Biên lai đã gửi:</strong>
+
+                        <a
+                            href="{{ payment.payment_proof.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img
+                                src="{{ payment.payment_proof.url }}"
+                                alt="Biên lai đã gửi"
+                            >
+                        </a>
+                    </div>
+
+                    <div class="note">
+                        Nếu gửi nhầm ảnh biên lai,
+                        bạn có thể tải ảnh mới để thay thế
+                        trong khi giao dịch chưa được duyệt.
+                    </div>
+
+                {% else %}
+
+                    <div class="status pending">
+                        <h3>Chưa gửi biên lai</h3>
+
+                        <p>
+                            Vui lòng chuyển khoản và
+                            gửi ảnh biên lai để Admin
+                            kiểm tra thanh toán.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                <!-- FORM GỬI BIÊN LAI -->
+
+                <form
+                    method="post"
+                    enctype="multipart/form-data"
+                >
+                    {% csrf_token %}
+
+                    <div class="upload-box">
+                        <label for="payment-proof">
+                            {% if payment.payment_proof %}
+                                Thay thế ảnh biên lai
+                            {% else %}
+                                Ảnh biên lai chuyển khoản
+                            {% endif %}
+                        </label>
+
+                        <input
+                            id="payment-proof"
+                            type="file"
+                            name="payment_proof"
+                            accept="image/jpeg,image/png,image/webp"
+                            required
+                        >
+
+                        <small>
+                            Chấp nhận JPG, PNG, WebP.
+                            Dung lượng tối đa 5 MB.
+                        </small>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input
+                            type="checkbox"
+                            name="confirm_transfer"
+                            value="on"
+                            required
+                        >
+
+                        <span>
+                            Tôi xác nhận đã chuyển khoản
+                            và thông tin biên lai là chính xác.
+                        </span>
                     </label>
 
                     <button type="submit" class="btn-pay">
-                        Gửi biên lai để xác minh
+                        {% if payment.payment_proof %}
+                            Cập nhật biên lai
+                        {% else %}
+                            Gửi biên lai để xác minh
+                        {% endif %}
                     </button>
+
                 </form>
+
             {% endif %}
+
         </section>
+
     </div>
+
 </main>
 
 </body>

@@ -8,6 +8,19 @@
 
 <div class="hl-dashboard">
 
+    <section id="panel-overview" class="hl-dashboard-section" data-section="overview">
+    {% if admin_pending_payment_count or admin_new_registration_count %}
+    <div style="background:#fee2e2;color:#991b1b;border:2px solid #ef4444;border-radius:12px;padding:20px;margin-bottom:22px;font-weight:bold">
+        🔴 CẦN XỬ LÝ:
+        {{ admin_pending_payment_count }} thanh toán có biên lai đang chờ duyệt;
+        {{ admin_new_registration_count }} đăng ký khóa học mới chưa đọc.
+        <div style="margin-top:12px">
+            <a href="{% url 'admin:payments_payment_changelist' %}" style="color:#991b1b;text-decoration:underline;margin-right:20px">Duyệt thanh toán →</a>
+            <a href="{% url 'admin:notifications_notification_changelist' %}" style="color:#991b1b;text-decoration:underline">Xem thông báo →</a>
+        </div>
+    </div>
+    {% endif %}
+
     <section class="hl-hero">
         <div>
             <span class="hl-eyebrow">TRUNG TÂM QUẢN TRỊ</span>
@@ -21,81 +34,17 @@
         <div class="hl-hero-symbol" aria-hidden="true">HL</div>
     </section>
 
-    <div class="hl-section-heading">
-        <div>
-            <h2>Danh mục quản lý</h2>
-            <p>Chọn một nhóm chức năng để bắt đầu.</p>
-        </div>
-    </div>
+    </section>
 
-    <div class="hl-menu-grid">
-
-        {% if user.is_superuser or user.role == "admin" %}
-        <button
-            class="hl-menu-card"
-            type="button"
-            data-panel="panel-reports"
-            aria-controls="panel-reports"
-            aria-expanded="false"
-        >
-            <span class="hl-menu-icon hl-blue">▥</span>
-            <span class="hl-menu-title">Báo cáo và thống kê</span>
-            <span class="hl-menu-description">
-                Tổng quan, doanh thu và khóa học
-            </span>
-            <span class="hl-menu-footer">
-                Xem chức năng <span>→</span>
-            </span>
-        </button>
-        {% endif %}
-
-        {% if perms.courses.view_schedule or perms.courses.add_schedule %}
-        <button
-            class="hl-menu-card"
-            type="button"
-            data-panel="panel-schedules"
-            aria-controls="panel-schedules"
-            aria-expanded="false"
-        >
-            <span class="hl-menu-icon hl-purple">▦</span>
-            <span class="hl-menu-title">Quản lý lịch học</span>
-            <span class="hl-menu-description">
-                Danh sách, tạo lịch và lịch định kỳ
-            </span>
-            <span class="hl-menu-footer">
-                Xem chức năng <span>→</span>
-            </span>
-        </button>
-        {% endif %}
-
-        <button
-            class="hl-menu-card"
-            type="button"
-            data-panel="panel-system"
-            aria-controls="panel-system"
-            aria-expanded="false"
-        >
-            <span class="hl-menu-icon hl-green">⚙</span>
-            <span class="hl-menu-title">Quản lý hệ thống</span>
-            <span class="hl-menu-description">
-                Tài khoản, lớp học, thanh toán và dữ liệu
-            </span>
-            <span class="hl-menu-footer">
-                Xem chức năng <span>→</span>
-            </span>
-        </button>
-
-    </div>
 
     {% if user.is_superuser or user.role == "admin" %}
-    <section id="panel-reports" class="hl-panel" hidden>
+    <section id="panel-reports" class="hl-panel hl-dashboard-section" data-section="reports" hidden>
 
         <div class="hl-panel-header">
             <div>
                 <h2>Báo cáo và thống kê</h2>
                 <p>Theo dõi hoạt động đào tạo của hệ thống.</p>
             </div>
-            <button class="hl-collapse" type="button">Thu gọn ×</button>
         </div>
 
         <div class="hl-feature-grid">
@@ -126,14 +75,13 @@
     {% endif %}
 
     {% if perms.courses.view_schedule or perms.courses.add_schedule %}
-    <section id="panel-schedules" class="hl-panel" hidden>
+    <section id="panel-schedules" class="hl-panel hl-dashboard-section" data-section="schedules" hidden>
 
         <div class="hl-panel-header">
             <div>
                 <h2>Quản lý lịch học</h2>
                 <p>Quản lý các buổi học và thời khóa biểu.</p>
             </div>
-            <button class="hl-collapse" type="button">Thu gọn ×</button>
         </div>
 
         <div class="hl-feature-grid">
@@ -170,14 +118,13 @@
     </section>
     {% endif %}
 
-    <section id="panel-system" class="hl-panel" hidden>
+    <section id="panel-system" class="hl-panel hl-dashboard-section" data-section="system" hidden>
 
         <div class="hl-panel-header">
             <div>
                 <h2>Quản lý hệ thống</h2>
                 <p>Truy cập các chức năng quản lý dữ liệu.</p>
             </div>
-            <button class="hl-collapse" type="button">Thu gọn ×</button>
         </div>
 
         {% if app_list %}
@@ -255,82 +202,68 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const buttons = document.querySelectorAll(".hl-menu-card");
-    const panels = document.querySelectorAll(".hl-panel");
+    const sections = document.querySelectorAll(".hl-dashboard-section");
+    const navLinks = document.querySelectorAll("#nav-sidebar [data-admin-section]");
+    const valid = ["overview", "reports", "schedules", "system"];
 
-    function closeAll() {
-        panels.forEach(panel => {
-            panel.hidden = true;
-        });
+    function showSection(name, updateUrl) {
+        const selected = valid.includes(name) &&
+            document.querySelector('.hl-dashboard-section[data-section="' + name + '"]')
+            ? name : "overview";
 
-        buttons.forEach(button => {
-            button.classList.remove("is-active");
-            button.setAttribute("aria-expanded", "false");
+        sections.forEach(function (section) {
+            section.hidden = section.dataset.section !== selected;
         });
+        navLinks.forEach(function (link) {
+            const active = link.dataset.adminSection === selected;
+            link.classList.toggle("hl-nav-active", active);
+            if (active) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+        });
+        if (updateUrl) {
+            const url = new URL(window.location.href);
+            if (selected === "overview") url.searchParams.delete("section");
+            else url.searchParams.set("section", selected);
+            window.history.pushState({ section: selected }, "", url);
+        }
+        window.scrollTo({ top: 0, behavior: "auto" });
     }
 
-    buttons.forEach(button => {
-        button.addEventListener("click", function () {
-            const panel = document.getElementById(
-                button.dataset.panel
-            );
-
-            if (!panel) return;
-
-            const alreadyOpen = !panel.hidden;
-            closeAll();
-
-            if (!alreadyOpen) {
-                panel.hidden = false;
-                button.classList.add("is-active");
-                button.setAttribute("aria-expanded", "true");
-            }
+    navLinks.forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            showSection(link.dataset.adminSection, true);
         });
     });
 
-    document.querySelectorAll(".hl-collapse").forEach(button => {
-        button.addEventListener("click", closeAll);
+    window.addEventListener("popstate", function () {
+        showSection(new URLSearchParams(window.location.search).get("section") || "overview", false);
     });
+    showSection(new URLSearchParams(window.location.search).get("section") || "overview", false);
 
     const search = document.getElementById("hl-model-search");
-
     if (search) {
         search.addEventListener("input", function () {
             const keyword = search.value.trim().toLocaleLowerCase();
             let total = 0;
-
-            document.querySelectorAll(".hl-app").forEach(app => {
-                const appName = app.querySelector(
-                    ".hl-app-heading h3"
-                ).textContent.toLocaleLowerCase();
-
+            document.querySelectorAll(".hl-app").forEach(function (app) {
+                const heading = app.querySelector(".hl-app-heading h3");
+                const appName = heading ? heading.textContent.toLocaleLowerCase() : "";
                 let visible = 0;
-
-                app.querySelectorAll(".hl-model").forEach(model => {
-                    const name = model.querySelector(
-                        ".hl-model-name"
-                    ).textContent.toLocaleLowerCase();
-
-                    const matched = !keyword ||
-                        name.includes(keyword) ||
-                        appName.includes(keyword);
-
+                app.querySelectorAll(".hl-model").forEach(function (model) {
+                    const label = model.querySelector(".hl-model-name");
+                    const name = label ? label.textContent.toLocaleLowerCase() : "";
+                    const matched = !keyword || name.includes(keyword) || appName.includes(keyword);
                     model.hidden = !matched;
-
-                    if (matched) {
-                        visible++;
-                        total++;
-                    }
+                    if (matched) { visible++; total++; }
                 });
-
                 app.hidden = visible === 0;
             });
-
             const empty = document.getElementById("hl-no-results");
             if (empty) empty.hidden = total !== 0;
         });
     }
 });
 </script>
-
 {% endblock %}

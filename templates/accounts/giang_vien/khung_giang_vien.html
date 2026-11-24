@@ -1,0 +1,433 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ page_title }} | HL-Course</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+            background: #f3f6fb;
+        }
+
+        a {
+            text-decoration: none;
+            color: #2563eb;
+        }
+
+        .shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #142849;
+            color: white;
+            padding: 22px 14px;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 8px 12px 32px;
+            color: white;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .menu a {
+            color: #dbeafe;
+            padding: 13px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .menu-divider {
+            border-top: 1px solid rgba(255, 255, 255, .18);
+            margin: 12px 8px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 30px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .profile-link {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .profile-link:hover {
+            color: #2563eb;
+        }
+
+        .content {
+            padding: 26px 30px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 10px #0f172a08;
+        }
+
+        .panel h2 {
+            margin: 0 0 16px;
+            font-size: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(205px, 1fr)
+            );
+            gap: 16px;
+        }
+
+        .metric {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            background: white;
+        }
+
+        .metric strong {
+            font-size: 30px;
+            color: #1d4ed8;
+            display: block;
+            margin-top: 9px;
+        }
+
+        .tablewrap {
+            overflow: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-size: 13px;
+        }
+
+        tr:hover td {
+            background: #fafcff;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-outline {
+            background: #e8eefb;
+            color: #1d4ed8;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        select,
+        input {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .week {
+            display: grid;
+            grid-template-columns:
+                95px repeat(7, minmax(125px, 1fr));
+            overflow: auto;
+            min-width: 970px;
+        }
+
+        .week > div {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .dayhead {
+            background: #eff6ff;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .session {
+            background: #eaf2ff;
+            border-left: 3px solid #2563eb;
+            padding: 9px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .session.cancelled {
+            background: #fee2e2;
+            border-color: #dc2626;
+        }
+
+        .session strong {
+            display: block;
+            margin: 4px 0;
+        }
+
+        .weekscroll {
+            overflow-x: auto;
+        }
+
+        .small {
+            font-size: 12px;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 16px 0;
+        }
+
+        @media (max-width: 850px) {
+            .shell {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .brand {
+                margin: 5px;
+            }
+
+            .menu {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+
+            .menu a {
+                white-space: nowrap;
+                font-size: 12px;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .topbar {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            🎓 HL-COURSE
+        </div>
+
+        <nav class="menu">
+
+            <a
+                href="{% url 'accounts:teacher_dashboard' %}"
+                class="{% if active_page == 'overview' %}active{% endif %}">
+                🏠 Tổng quan
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_courses' %}"
+                class="{% if active_page == 'courses' %}active{% endif %}">
+                📚 Khóa học của tôi
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_students' %}"
+                class="{% if active_page == 'students' %}active{% endif %}">
+                👥 Quản lý học viên
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_assignments' %}"
+                class="{% if active_page == 'assignments' %}active{% endif %}">
+                📝 Quản lý bài tập
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_grading' %}"
+                class="{% if active_page == 'grading' %}active{% endif %}">
+                ✍️ Chấm bài
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_timetable' %}"
+                class="{% if active_page == 'timetable' %}active{% endif %}">
+                📅 Thời khóa biểu
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_notifications' %}"
+                class="{% if active_page == 'notifications' %}active{% endif %}">
+                🔔 Thông báo
+            </a>
+
+            <a
+                href="{% url 'accounts:teacher_statistics' %}"
+                class="{% if active_page == 'statistics' %}active{% endif %}">
+                📊 Thống kê
+            </a>
+
+            <div class="menu-divider"></div>
+
+            <!-- MỤC CÁ NHÂN MỚI -->
+            <a
+                href="{% url 'accounts:teacher_profile' %}"
+                class="{% if active_page == 'profile' %}active{% endif %}">
+                👤 Cá nhân
+            </a>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <h1>{{ page_title }}</h1>
+
+            <div class="top-actions">
+
+                <!-- NHẤN VÀO TÊN ĐỂ XEM CÁ NHÂN -->
+                <a
+                    href="{% url 'accounts:teacher_profile' %}"
+                    class="profile-link">
+
+                    👤 Xin chào,
+
+                    {% if request.user.get_full_name %}
+                        {{ request.user.get_full_name }}
+                    {% else %}
+                        {{ request.user.username }}
+                    {% endif %}
+
+                </a>
+
+                <span>
+                    🔔 {{ unread_count|default:"0" }}
+                </span>
+
+                <a href="{% url 'accounts:logout' %}">
+                    Đăng xuất
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- CONTENT -->
+        <main class="content">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="panel">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+</body>
+</html>

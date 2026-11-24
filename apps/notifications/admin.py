@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils.html import format_html
+from django.utils import timezone
 from .models import Notification
 
 
@@ -9,9 +11,9 @@ class NotificationAdmin(admin.ModelAdmin):
         "recipient",
         "sender",
         "class_group",
-        "title",
+        "title_highlight",
         "is_read",
-        "created_at",
+        "created_date",
     )
 
     list_filter = (
@@ -28,3 +30,12 @@ class NotificationAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ("created_at",)
+    @admin.display(description="Thông báo")
+    def title_highlight(self, obj):
+        if not obj.is_read:
+            return format_html('<strong style="color:#b91c1c">🔴 {}</strong>', obj.title)
+        return obj.title
+
+    @admin.display(description="Ngày tạo", ordering="created_at")
+    def created_date(self, obj):
+        return timezone.localtime(obj.created_at).strftime("%d/%m/%Y %H:%M")

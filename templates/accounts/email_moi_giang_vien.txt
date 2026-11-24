@@ -1,0 +1,26 @@
+
+Kính gửi Thầy/Cô {{ ho_ten }},
+
+Ban quản trị HL-Course đã tạo tài khoản giảng viên cho Thầy/Cô.
+
+THÔNG TIN TÀI KHOẢN
+------------------------------------
+Họ và tên: {{ ho_ten }}
+Email đăng nhập: {{ email }}
+Vai trò: Giảng viên
+------------------------------------
+
+Để kích hoạt tài khoản, Thầy/Cô vui lòng nhấn vào liên kết dưới đây để thiết lập mật khẩu:
+
+{{ link_dat_mat_khau }}
+
+LƯU Ý:
+- Liên kết có hiệu lực trong 24 giờ.
+- Sau khi thiết lập mật khẩu thành công, liên kết cũ sẽ không còn hiệu lực.
+- Không chia sẻ liên kết này với người khác.
+- Nếu không yêu cầu tạo tài khoản, vui lòng liên hệ quản trị viên HL-Course.
+
+Sau khi thiết lập mật khẩu, Thầy/Cô có thể đăng nhập bằng Gmail và mật khẩu vừa tạo.
+
+Trân trọng,
+BAN QUẢN TRỊ HL-COURSE

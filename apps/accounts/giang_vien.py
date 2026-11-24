@@ -15,7 +15,7 @@ from apps.payments.models import Payment
 # ==========================================================
 
 @login_required
-def teacher_dashboard(request):
+def teacher_legacy_dashboard(request):
 
     # ======================================================
     # 1. KIỂM TRA QUYỀN TRUY CẬP
@@ -182,15 +182,47 @@ def teacher_dashboard(request):
 
     class_list = list(classes)
 
+    today = timezone.localdate()
+    current_time = timezone.localtime().time()
+
+    for class_group in class_list:
+        for schedule in class_group.schedules.all():
+
+            if schedule.status == Schedule.Status.CANCELLED:
+                display_status = "Đã hủy"
+
+            elif not schedule.class_date:
+                display_status = schedule.get_status_display()
+
+            elif schedule.status == Schedule.Status.COMPLETED:
+                display_status = "Đã hoàn thành"
+
+            elif schedule.class_date < today:
+                display_status = "Đã hoàn thành"
+
+            elif schedule.class_date == today:
+                if current_time < schedule.start_time:
+                    display_status = "Sắp diễn ra"
+                elif current_time < schedule.end_time:
+                    display_status = "Đang diễn ra"
+                else:
+                    display_status = "Đã hoàn thành"
+
+            else:
+                display_status = "Sắp diễn ra"
+
+            # Lưu trạng thái hiển thị bằng thuộc tính riêng
+            schedule.__dict__["dashboard_status"] = display_status
+
     total_classes = len(class_list)
 
-    # Số học viên duy nhất
+        # Số học viên duy nhất
     total_students = (
-        filtered_enrollments
-        .values("student_id")
-        .distinct()
-        .count()
-    )
+            filtered_enrollments
+            .values("student_id")
+            .distinct()
+            .count()
+        )
 
     # Tổng lượt ghi danh
     total_enrollments = (

@@ -1,49 +1,84 @@
+
 from django.contrib import admin
 from django.urls import include, path
+from django.conf import settings
+from django.conf.urls.static import static
 
 from .trang_chu import home_view
 
-from django.conf import settings
-from django.conf.urls.static import static
+
+# ==========================================
+# CẤU HÌNH TRANG QUẢN TRỊ
+# ==========================================
 
 admin.site.site_header = "HL-Course | Quản trị hệ thống"
 admin.site.site_title = "HL-Course Admin"
 admin.site.index_title = "Bảng điều khiển quản trị"
-admin.site.enable_nav_sidebar = False
+admin.site.enable_nav_sidebar = True
 
+
+# ==========================================
+# ĐƯỜNG DẪN CHÍNH CỦA HL-COURSE
+# ==========================================
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
 
+    # Trang quản trị
+    path(
+        "admin/",
+        admin.site.urls,
+    ),
+
+    # Tài khoản: đăng nhập, đăng ký, giảng viên
     path(
         "accounts/",
-        include("apps.accounts.urls")
+        include("apps.accounts.urls"),
     ),
 
+    # Khóa học
     path(
         "courses/",
-        include("apps.courses.urls")
+        include("apps.courses.urls"),
     ),
 
+    # Thanh toán
     path(
         "payments/",
-        include("apps.payments.urls")
+        include("apps.payments.urls"),
     ),
 
+    # Điểm danh
+    path(
+        "diem-danh/",
+        include("apps.diem_danh.urls"),
+    ),
+
+    # Thông báo
+    path(
+        "notifications/",
+        include("apps.notifications.urls"),
+    ),
+
+    # Bài tập
+    path(
+        "bai-tap/",
+        include("apps.bai_tap.urls"),
+    ),
+
+    # Trang chủ
     path(
         "",
         home_view,
-        name="home"
+        name="home",
     ),
 
-    path(
-    "notifications/",
-    include("apps.notifications.urls"),
-),
-
-
-
 ]
+
+
+# ==========================================
+# HIỂN THỊ ẢNH ĐẠI DIỆN
+# CHỈ SỬ DỤNG KHI DEBUG = TRUE
+# ==========================================
 
 if settings.DEBUG:
     urlpatterns += static(

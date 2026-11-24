@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch sử điểm danh</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 6px #00000010;
+        }
+
+        .card h2 {
+            color: #2563eb;
+            margin-bottom: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .present { color: #16a34a; font-weight: bold; }
+        .absent { color: #dc2626; font-weight: bold; }
+        .late { color: #d97706; font-weight: bold; }
+        .excused { color: #2563eb; font-weight: bold; }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 12px; }
+            table { font-size: 13px; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Lịch sử điểm danh của tôi</h1>
+
+    <div class="statistics">
+        <div class="card">
+            Tổng số buổi
+            <h2>{{ tong_so_buoi }}</h2>
+        </div>
+
+        <div class="card">
+            Có mặt
+            <h2>{{ so_buoi_co_mat }}</h2>
+        </div>
+
+        <div class="card">
+            Vắng mặt
+            <h2>{{ so_buoi_vang }}</h2>
+        </div>
+
+        <div class="card">
+            Đi muộn
+            <h2>{{ so_buoi_di_muon }}</h2>
+        </div>
+
+        <div class="card">
+            Có phép
+            <h2>{{ so_buoi_co_phep }}</h2>
+        </div>
+
+        <div class="card">
+            Tỷ lệ tham dự
+            <h2>{{ ty_le_tham_du }}%</h2>
+        </div>
+    </div>
+
+    <h2>Chi tiết từng buổi học</h2>
+
+    {% if danh_sach_diem_danh %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Lớp học</th>
+                <th>Buổi học</th>
+                <th>Ngày học</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in danh_sach_diem_danh %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.lop_hoc.name }}</td>
+                <td>{{ item.buoi_hoc.title }}</td>
+
+                <td>
+                    {% if item.buoi_hoc.class_date %}
+                        {{ item.buoi_hoc.class_date|date:"d/m/Y" }}
+                    {% else %}
+                        Chưa xác định
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ item.buoi_hoc.start_time|time:"H:i" }}
+                    -
+                    {{ item.buoi_hoc.end_time|time:"H:i" }}
+                </td>
+
+                <td class="{{ item.trang_thai }}">
+                    {{ item.get_trang_thai_display }}
+                </td>
+
+                <td>{{ item.ghi_chu|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <div class="empty">
+        Bạn chưa có dữ liệu điểm danh.
+    </div>
+
+    {% endif %}
+
+</div>
+</body>
+</html>

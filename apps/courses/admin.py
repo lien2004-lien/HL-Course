@@ -108,7 +108,7 @@ class CourseAdmin(admin.ModelAdmin):
 
         amount = f"{int(obj.price):,}".replace(",", ".")
 
-        return f"{amount} VNĐ"
+        return f"{amount} vnđ"
 
     @admin.display(description="Giảng viên")
     def teacher_display(self, obj):

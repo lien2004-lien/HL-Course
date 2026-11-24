@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách lớp điểm danh | HL-Course</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .class-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5eaf2;
+            transition: 0.2s;
+        }
+
+        .class-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+        }
+
+        .course-name {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .class-name {
+            color: #1e3a8a;
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #64748b;
+        }
+
+        .info-value {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 55px 20px;
+            text-align: center;
+            border-radius: 12px;
+            border: 1px solid #e5eaf2;
+        }
+
+        .empty-state h3 {
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin-top: 25px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Danh sách lớp điểm danh</h1>
+            <p>Quản lý các lớp học và theo dõi sĩ số học viên.</p>
+        </div>
+
+        <div class="badge">
+            GIẢNG VIÊN
+        </div>
+    </div>
+
+    {% if danh_sach_lop %}
+
+        <div class="class-grid">
+
+            {% for lop in danh_sach_lop %}
+
+                <div class="class-card">
+
+                    <div class="course-name">
+                        {{ lop.course.title }}
+                    </div>
+
+                    <h2 class="class-name">
+                        {{ lop.name }}
+                    </h2>
+
+                    <div class="info-row">
+                        <span class="info-label">Giảng viên</span>
+                        <span class="info-value">
+                            {{ lop.teacher.get_full_name|default:lop.teacher.username|default:"Chưa phân công" }}
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Học viên đủ điều kiện</span>
+                        <span class="info-value">
+                            {{ lop.so_hoc_vien_diem_danh }}
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Số buổi học</span>
+                        <span class="info-value">
+                            {{ lop.so_buoi_hoc }}
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Sĩ số tối đa</span>
+                        <span class="info-value">
+                            {{ lop.max_students }}
+                        </span>
+                    </div>
+
+                    {% if lop.is_active %}
+    <span class="status">Đang hoạt động</span>
+{% else %}
+    <span class="status" style="background:#fee2e2;color:#b91c1c;">
+        Ngừng hoạt động
+    </span>
+{% endif %}
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'diem_danh:danh_sach_buoi_hoc' lop.id %}"
+       style="
+           display: block;
+           text-align: center;
+           padding: 12px;
+           background: #2563eb;
+           color: white;
+           text-decoration: none;
+           border-radius: 7px;
+           font-weight: bold;
+       ">
+        Xem buổi học và điểm danh
+    </a>
+</div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <h3>Chưa có lớp học nào</h3>
+            <p>
+                Hiện tại bạn chưa được phân công phụ trách lớp học nào.
+                Vui lòng liên hệ quản trị viên.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

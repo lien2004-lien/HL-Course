@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nộp bài tập</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #263b80;
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: #333;
+        }
+
+        .info {
+            background: #f1f5ff;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .status {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .success {
+            background: #e6f7ed;
+            color: #18743b;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #b42318;
+        }
+
+        .warning {
+            background: #fff4dc;
+            color: #946200;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .help-text {
+            color: #777;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .field-error {
+            color: #b42318;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #3156b3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #24438f;
+        }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        .file-link {
+            color: #3156b3;
+            word-break: break-word;
+        }
+
+        .locked {
+            background: #f3f4f6;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .message-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .message-list li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ bai_tap.tieu_de }}</h1>
+
+    <div class="info">
+        <p>
+            <strong>Lớp học:</strong>
+            {{ bai_tap.lop_hoc.name }}
+        </p>
+
+        <p>
+            <strong>Mô tả:</strong>
+            {{ bai_tap.mo_ta|linebreaksbr }}
+        </p>
+
+        <p>
+            <strong>Hạn nộp:</strong>
+            {{ bai_tap.han_nop|date:"H:i d/m/Y" }}
+        </p>
+
+        {% if bai_tap.tep_dinh_kem %}
+            <p>
+                <strong>Đề bài đính kèm:</strong>
+                <a class="file-link"
+                   href="{{ bai_tap.tep_dinh_kem.url }}"
+                   target="_blank">
+                    Tải đề bài
+                </a>
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Thông báo -->
+    {% if messages %}
+        <ul class="message-list">
+            {% for message in messages %}
+                <li class="status
+                    {% if message.tags == 'success' %}success
+                    {% elif message.tags == 'error' %}error
+                    {% else %}warning{% endif %}">
+                    {{ message }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <!-- Thông tin bài đã nộp -->
+    {% if bai_nop %}
+
+        <h2>Bài làm hiện tại</h2>
+
+        <div class="info">
+            <p>
+                <strong>File bài làm:</strong>
+                <a class="file-link"
+                   href="{{ bai_nop.tep_bai_lam.url }}"
+                   target="_blank">
+                    {{ bai_nop.tep_bai_lam.name }}
+                </a>
+            </p>
+
+            <p>
+                <strong>Thời gian nộp:</strong>
+                {{ bai_nop.thoi_gian_nop|date:"H:i d/m/Y" }}
+            </p>
+
+            {% if nop_muon %}
+                <p class="status error">
+                    Trạng thái: Nộp muộn
+                </p>
+            {% else %}
+                <p class="status success">
+                    Trạng thái: Nộp đúng hạn
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- Kết quả chấm bài -->
+        {% if da_cham %}
+
+            <div class="locked">
+                <h2>Bài tập đã được chấm</h2>
+
+                <p>
+                    <strong>Điểm:</strong>
+                    {% if bai_nop.diem != None %}
+                        {{ bai_nop.diem }}/10
+                    {% else %}
+                        Chưa có điểm
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Nhận xét của giảng viên:</strong>
+                </p>
+
+                {% if bai_nop.nhan_xet %}
+                    <p>{{ bai_nop.nhan_xet|linebreaksbr }}</p>
+                {% else %}
+                    <p>Giảng viên chưa có nhận xét.</p>
+                {% endif %}
+
+                <p>
+                    Bạn không thể sửa hoặc nộp lại bài tập này
+                    vì giảng viên đã chấm bài.
+                </p>
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    <!-- Form nộp bài -->
+    {% if not da_cham %}
+
+        <h2>
+            {% if bai_nop %}
+                Nộp lại bài tập
+            {% else %}
+                Nộp bài tập
+            {% endif %}
+        </h2>
+
+        <p>
+            {% if bai_nop %}
+                Bạn có thể chọn file mới để thay thế file đã nộp.
+                File cũ sẽ được xóa sau khi file mới được lưu thành công.
+            {% else %}
+                Chọn file bài làm để gửi cho giảng viên.
+            {% endif %}
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+                <label for="{{ form.tep_bai_lam.id_for_label }}">
+                    File bài làm
+                </label>
+
+                {{ form.tep_bai_lam }}
+
+                {% for error in form.tep_bai_lam.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+                <p class="help-text">
+                    Bạn cần chọn file mới mỗi khi nộp bài hoặc nộp lại.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.ghi_chu.id_for_label }}">
+                    Ghi chú cho giảng viên
+                </label>
+
+                {{ form.ghi_chu }}
+
+                {% for error in form.ghi_chu.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                {% if bai_nop %}
+                    Nộp lại bài
+                {% else %}
+                    Nộp bài
+                {% endif %}
+            </button>
+        </form>
+
+    {% endif %}
+
+    <a href="javascript:history.back()" class="btn btn-back">
+        Quay lại
+    </a>
+
+</div>
+
+</body>
+</html>

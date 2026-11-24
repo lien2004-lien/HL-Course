@@ -1,0 +1,3 @@
+Chỉ thay file apps/courses/bao_cao_thong_ke.py trong dự án HL-Course.
+Giữ nguyên toàn bộ HTML, CSS, URL và các file khác.
+Khởi động lại Django, Ctrl+F5, kiểm tra ba trang thống kê.

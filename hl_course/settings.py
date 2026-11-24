@@ -10,10 +10,13 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -44,6 +47,9 @@ INSTALLED_APPS = [
     "apps.enrollments",
     "apps.payments",
     "apps.notifications",
+
+     "apps.diem_danh",
+     "apps.bai_tap",
    
 ]
 
@@ -71,6 +77,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
 
                 "apps.notifications.dem_thong_bao.unread_notifications",
+                "apps.notifications.admin_dashboard_context.admin_payment_alerts",
             ],
         },
     },
@@ -147,4 +154,51 @@ AUTH_USER_MODEL = "accounts.User"
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# Hiển thị ngày theo định dạng Việt Nam (không thay đổi dữ liệu trong MySQL).
+DATE_FORMAT = "d/m/Y"
+DATETIME_FORMAT = "d/m/Y H:i"
+SHORT_DATE_FORMAT = "d/m/Y"
+SHORT_DATETIME_FORMAT = "d/m/Y H:i"
+
+
+
+
+# ==========================================
+# XÁC THỰC CHỈ BẰNG GMAIL
+# ==========================================
+
+AUTHENTICATION_BACKENDS = [
+    "apps.accounts.backends.EmailBackend",
+]
+
+
+
+# ==========================================
+# GỬI EMAIL HL-COURSE QUA GMAIL
+# ==========================================
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+
+EMAIL_HOST_USER = os.getenv("HL_COURSE_EMAIL", "")
+EMAIL_HOST_PASSWORD = os.getenv(
+    "HL_COURSE_EMAIL_APP_PASSWORD", ""
+)
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+EMAIL_TIMEOUT = 20
+
+# Link đặt mật khẩu có hiệu lực 24 giờ
+PASSWORD_RESET_TIMEOUT = 86400
+
+
+
 

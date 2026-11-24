@@ -1,5 +1,6 @@
 
 {% extends "admin/base_site.html" %}
+{% load dinh_dang_tien %}
 
 {% block title %}Thống kê khóa học | HL-Course{% endblock %}
 
@@ -44,6 +45,13 @@
 
     .hl-report-nav a:hover {
         background: #dbeafe;
+    }
+
+    .hl-report-nav a.is-active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
     }
 
     .hl-report-grid {
@@ -177,12 +185,16 @@
             ← Bảng điều khiển
         </a>
 
-        <a href="{% url 'courses:admin_statistics' %}">
+        <a class="{% if request.path == '/courses/admin/statistics/' %}is-active{% endif %}" href="{% url 'courses:admin_statistics' %}">
             Tổng quan
         </a>
 
-        <a href="{% url 'courses:admin_revenue_statistics' %}">
+        <a class="{% if request.path == '/courses/admin/statistics/revenue/' %}is-active{% endif %}" href="{% url 'courses:admin_revenue_statistics' %}">
             Doanh thu
+        </a>
+
+        <a class="{% if request.path == '/courses/admin/statistics/courses/' %}is-active{% endif %}" href="{% url 'courses:admin_course_statistics' %}">
+            Khóa học
         </a>
     </nav>
 
@@ -281,7 +293,7 @@
 
                     <!-- HỌC PHÍ -->
                     <td>
-                        {{ course.price|floatformat:0 }} VNĐ
+                        {{ course.price|vnd }} vnđ
                     </td>
 
                     <!-- LƯỢT ĐĂNG KÝ -->

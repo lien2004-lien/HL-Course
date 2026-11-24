@@ -1,0 +1,48 @@
+<nav id="nav-sidebar" aria-label="Menu quản trị HL-Course">
+    <div class="hl-sidebar-brand">
+        <a href="{% url 'admin:index' %}"><span class="hl-brand-mark">HL</span><span>HL-COURSE<small>ADMIN PANEL</small></span></a>
+    </div>
+    <div class="hl-sidebar-menu">
+        <div class="hl-sidebar-label">ĐIỀU HƯỚNG</div>
+        <a data-admin-section="overview" href="{% url 'admin:index' %}">⌂ &nbsp; Tổng quan</a>
+        {% if user.is_superuser or user.role == "admin" %}
+        <a data-admin-section="reports" href="{% url 'admin:index' %}?section=reports">▥ &nbsp; Báo cáo và thống kê</a>
+        {% endif %}
+        {% if perms.courses.view_schedule or perms.courses.add_schedule %}
+        <a data-admin-section="schedules" href="{% url 'admin:index' %}?section=schedules">▦ &nbsp; Quản lý lịch học</a>
+        {% endif %}
+
+        <div class="hl-sidebar-divider"></div>
+        <div class="hl-sidebar-label">DANH MỤC</div>
+        <details class="hl-system-menu" data-menu-key="system">
+            <summary><span>⚙ &nbsp; Quản lý hệ thống</span><span class="hl-menu-arrow">⌄</span></summary>
+            <div class="hl-system-submenu">
+                {% for app in available_apps %}
+                <details class="hl-sidebar-app" data-menu-key="app-{{ app.app_label }}">
+                    <summary><span>▣ &nbsp; {{ app.name }}</span><span class="hl-menu-arrow">⌄</span></summary>
+                    <div class="hl-model-submenu">
+                        {% for model in app.models %}
+                        {% if model.admin_url or model.add_url %}
+                        <details class="hl-sidebar-model" data-menu-key="model-{{ app.app_label }}-{{ model.object_name }}">
+                            <summary><span>{{ model.name }}</span><span class="hl-menu-arrow">⌄</span></summary>
+                            <div class="hl-model-actions">
+                                {% if model.admin_url %}
+                                <a data-action="list" href="{{ model.admin_url }}">Danh sách</a>
+                                {% endif %}
+                                {% if model.add_url %}
+                                <a data-action="add" href="{{ model.add_url }}">+ Thêm mới</a>
+                                {% endif %}
+                            </div>
+                        </details>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </details>
+                {% empty %}
+                <p class="hl-menu-empty">Không có danh mục hoặc trang này chưa cung cấp danh sách ứng dụng.</p>
+                {% endfor %}
+                <a class="hl-system-overview-link" href="{% url 'admin:index' %}?section=system">Xem tổng quan hệ thống</a>
+            </div>
+        </details>
+    </div>
+</nav>

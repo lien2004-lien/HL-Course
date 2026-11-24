@@ -1,0 +1,20 @@
+# Database backups
+*.sql
+*.sqlite3
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Virtual environment
+.venv/
+venv/
+
+# User uploads
+media/
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc

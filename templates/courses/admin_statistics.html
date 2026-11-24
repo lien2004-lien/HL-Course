@@ -47,6 +47,13 @@
         background: #dbeafe;
     }
 
+    .hl-report-nav a.is-active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+    }
+
     .hl-report-grid {
         display: grid;
         grid-template-columns:
@@ -118,11 +125,15 @@
             ← Bảng điều khiển
         </a>
 
-        <a href="{% url 'courses:admin_revenue_statistics' %}">
+        <a class="{% if request.path == '/courses/admin/statistics/' %}is-active{% endif %}" href="{% url 'courses:admin_statistics' %}">
+            Tổng quan
+        </a>
+
+        <a class="{% if request.path == '/courses/admin/statistics/revenue/' %}is-active{% endif %}" href="{% url 'courses:admin_revenue_statistics' %}">
             Doanh thu
         </a>
 
-        <a href="{% url 'courses:admin_course_statistics' %}">
+        <a class="{% if request.path == '/courses/admin/statistics/courses/' %}is-active{% endif %}" href="{% url 'courses:admin_course_statistics' %}">
             Khóa học
         </a>
     </nav>

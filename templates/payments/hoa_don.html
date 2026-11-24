@@ -1,0 +1,590 @@
+{% load dinh_dang_tien %}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Phiếu xác nhận thanh toán #{{ payment.id }} - HL Course</title>
+
+    <style>
+        /* =====================================
+           1. THIẾT LẬP CHUNG
+        ===================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* =====================================
+           2. KHUNG PHIẾU THANH TOÁN
+        ===================================== */
+
+        .invoice {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 45px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        /* =====================================
+           3. HEADER
+        ===================================== */
+
+        .invoice-header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #2563eb;
+        }
+
+        .brand {
+            color: #2563eb;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .invoice-title {
+            margin-top: 28px;
+            margin-bottom: 5px;
+            font-size: 23px;
+            text-transform: uppercase;
+            color: #1e293b;
+        }
+
+        .invoice-code {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* =====================================
+           4. THÔNG TIN PHIẾU
+        ===================================== */
+
+        .section {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #1d4ed8;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .label {
+            color: #64748b;
+        }
+
+        .value {
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        /* =====================================
+           5. BẢNG HỌC PHÍ
+        ===================================== */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .invoice-table th {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 14px;
+            text-align: left;
+            border: 1px solid #dbeafe;
+        }
+
+        .invoice-table td {
+            padding: 14px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .total-row {
+            background: #f8fafc;
+            font-weight: bold;
+        }
+
+        .total-amount {
+            color: #dc2626;
+            font-size: 20px;
+        }
+
+        /* =====================================
+           6. TRẠNG THÁI THANH TOÁN
+        ===================================== */
+
+        .payment-status {
+            margin-top: 30px;
+            padding: 20px;
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .payment-status h3 {
+            color: #15803d;
+            font-size: 20px;
+            margin: 0 0 8px;
+        }
+
+        .payment-status p {
+            color: #166534;
+            margin: 0;
+        }
+
+        /* =====================================
+           7. GHI CHÚ
+        ===================================== */
+
+        .invoice-note {
+            margin-top: 30px;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.8;
+        }
+
+        /* =====================================
+           8. FOOTER
+        ===================================== */
+
+        .invoice-footer {
+            text-align: center;
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* =====================================
+           9. NÚT THAO TÁC
+        ===================================== */
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-print {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #15803d;
+        }
+
+        .btn-back {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #1d4ed8;
+        }
+
+        /* =====================================
+           10. RESPONSIVE
+        ===================================== */
+
+        @media (max-width: 600px) {
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .invoice {
+                padding: 22px;
+            }
+
+            .brand {
+                font-size: 26px;
+            }
+
+            .invoice-title {
+                font-size: 19px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .value {
+                text-align: left;
+            }
+
+            .invoice-table th,
+            .invoice-table td {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+
+        /* =====================================
+           11. IN PHIẾU A4
+        ===================================== */
+
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        @media print {
+
+            body {
+                background: white;
+                color: black;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .invoice {
+                padding: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .actions {
+                display: none !important;
+            }
+
+            .invoice-header,
+            .section,
+            .payment-status,
+            .invoice-footer {
+                break-inside: avoid;
+            }
+
+            .invoice-table {
+                break-inside: avoid;
+            }
+
+            .payment-status {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <!-- =====================================
+         PHIẾU XÁC NHẬN THANH TOÁN
+    ====================================== -->
+
+    <article class="invoice">
+
+        <!-- HEADER -->
+        <header class="invoice-header">
+
+            <h1 class="brand">
+                HL COURSE
+            </h1>
+
+            <p class="subtitle">
+                Hệ thống quản lý đăng ký khóa học
+            </p>
+
+            <h2 class="invoice-title">
+                PHIẾU XÁC NHẬN THANH TOÁN
+            </h2>
+
+            <p class="invoice-code">
+                Mã phiếu: HL-PAY-{{ payment.id }}
+            </p>
+
+        </header>
+
+        <!-- =====================================
+             THÔNG TIN GIAO DỊCH
+        ====================================== -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                I. Thông tin giao dịch
+            </h3>
+
+            <div class="info-row">
+                <span class="label">Mã thanh toán</span>
+
+                <span class="value">
+                    #{{ payment.id }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Ngày tạo giao dịch</span>
+
+                <span class="value">
+                    {{ payment.created_at|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Ngày xác nhận thanh toán</span>
+
+                <span class="value">
+                    {% if payment.paid_at %}
+                        {{ payment.paid_at|date:"d/m/Y H:i" }}
+                    {% else %}
+                        Chưa cập nhật
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Phương thức thanh toán</span>
+
+                <span class="value">
+                    Chuyển khoản ngân hàng
+                </span>
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             THÔNG TIN HỌC VIÊN
+        ====================================== -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                II. Thông tin học viên
+            </h3>
+
+            <div class="info-row">
+                <span class="label">Tên tài khoản</span>
+
+                <span class="value">
+                    {{ payment.student.username }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">Email</span>
+
+                <span class="value">
+                    {{ payment.student.email|default:"Chưa cập nhật" }}
+                </span>
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             CHI TIẾT HỌC PHÍ
+        ====================================== -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                III. Chi tiết thanh toán
+            </h3>
+
+            <div class="table-wrapper">
+
+                <table class="invoice-table">
+
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Khóa học</th>
+                            <th class="text-right">Học phí</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+
+                            <td>
+                                {{ payment.course.title }}
+                            </td>
+
+                            <td class="text-right">
+                                {{ payment.amount|vnd }} vnđ
+                            </td>
+                        </tr>
+
+                        <tr class="total-row">
+                            <td colspan="2">
+                                Tổng số tiền đã xác nhận
+                            </td>
+
+                            <td class="text-right total-amount">
+                                {{ payment.amount|vnd }} vnđ
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             XÁC NHẬN THANH TOÁN
+        ====================================== -->
+
+        <div class="payment-status">
+
+            <h3>
+                ✓ ĐÃ THANH TOÁN
+            </h3>
+
+            <p>
+                Giao dịch đã được quản trị viên HL Course
+                kiểm tra và xác nhận thành công.
+            </p>
+
+        </div>
+
+        <!-- =====================================
+             GHI CHÚ
+        ====================================== -->
+
+        <div class="invoice-note">
+
+            <strong>Ghi chú:</strong>
+
+            <p>
+                Phiếu xác nhận này được hệ thống HL Course
+                tạo sau khi quản trị viên kiểm tra giao dịch
+                chuyển khoản và duyệt thanh toán.
+            </p>
+
+            <p>
+                Mã phiếu được tạo từ mã giao dịch thanh toán
+                để phục vụ việc tra cứu trong hệ thống.
+            </p>
+
+            <p>
+                Đây là phiếu xác nhận thanh toán nội bộ,
+                không phải hóa đơn điện tử thuế.
+            </p>
+
+        </div>
+
+        <!-- =====================================
+             FOOTER
+        ====================================== -->
+
+        <footer class="invoice-footer">
+
+            <p>
+                HL COURSE - HỆ THỐNG QUẢN LÝ ĐĂNG KÝ KHÓA HỌC
+            </p>
+
+            <p>
+                Phiếu được tạo tự động từ dữ liệu thanh toán
+                đã được xác nhận.
+            </p>
+
+        </footer>
+
+    </article>
+
+    <!-- =====================================
+         NÚT IN VÀ QUAY LẠI
+    ====================================== -->
+
+    <div class="actions">
+
+        <button
+            type="button"
+            class="btn btn-print"
+            onclick="window.print()"
+        >
+            🖨 In phiếu / Lưu PDF
+        </button>
+
+        <a
+            href="{% url 'payments:payment_history' %}"
+            class="btn btn-back"
+        >
+            ← Quay lại lịch sử thanh toán
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,459 @@
+{% load dinh_dang_tien %}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lịch sử thanh toán - HL Course</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        /* HEADER */
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 20px 40px;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* CARD */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .page-title {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #1e40af;
+        }
+
+        .description {
+            color: #6b7280;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* TABLE */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #eff6ff;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            color: #1e40af;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .course-name {
+            font-weight: bold;
+        }
+
+        .amount {
+            color: #dc2626;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* STATUS BADGES */
+        .badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .pending {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cancelled {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            background: #2563eb;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-invoice {
+            background: #16a34a;
+        }
+
+        .btn-invoice:hover {
+            background: #15803d;
+        }
+
+        .btn-rejected {
+            background: #dc2626;
+        }
+
+        .btn-rejected:hover {
+            background: #b91c1c;
+        }
+
+        .btn-cancelled {
+            background: #6b7280;
+        }
+
+        .btn-cancelled:hover {
+            background: #4b5563;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .alert.warning {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        /* EMPTY STATE */
+        .empty {
+            text-align: center;
+            padding: 45px 15px;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        /* FOOTER ACTIONS */
+        .footer-actions {
+            margin-top: 25px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 8px;
+            background: #e5e7eb;
+            color: #374151;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            background: #d1d5db;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                padding: 18px 20px;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 20px 15px;
+            }
+
+            th,
+            td {
+                padding: 12px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+    <header class="header">
+        <h2>HL Course - Lịch sử thanh toán</h2>
+    </header>
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+    <main class="container">
+
+        <!-- THÔNG BÁO DJANGO -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="card">
+
+            <h2 class="page-title">
+                Lịch sử thanh toán của tôi
+            </h2>
+
+            <p class="description">
+                Theo dõi các giao dịch thanh toán học phí,
+                xem trạng thái xác nhận và phiếu thanh toán
+                của các khóa học đã đăng ký.
+            </p>
+
+            <!-- BẢNG LỊCH SỬ THANH TOÁN -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã giao dịch</th>
+                            <th>Khóa học</th>
+                            <th>Học phí</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                            <tr>
+
+                                <!-- STT -->
+                                <td>
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <!-- MÃ GIAO DỊCH -->
+                                <td>
+                                    #{{ payment.id }}
+                                </td>
+
+                                <!-- KHÓA HỌC -->
+                                <td class="course-name">
+                                    {{ payment.course.title }}
+                                </td>
+
+                                <!-- HỌC PHÍ -->
+                                <td class="amount">
+                                    {{ payment.amount|vnd }} vnđ
+                                </td>
+
+                                <!-- NGÀY ĐĂNG KÝ -->
+                                <td>
+                                    {{ payment.created_at|date:"d/m/Y H:i" }}
+                                </td>
+
+                                <!-- TRẠNG THÁI -->
+                                <td>
+
+                                    {% if payment.status == "paid" %}
+
+                                        <span class="badge paid">
+                                            ✓ Đã thanh toán
+                                        </span>
+
+                                    {% elif payment.status == "pending" %}
+
+                                        <span class="badge pending">
+                                            ⏳ Chờ duyệt
+                                        </span>
+
+                                    {% elif payment.status == "rejected" %}
+
+                                        <span class="badge rejected">
+                                            ✕ Bị từ chối
+                                        </span>
+
+                                    {% elif payment.status == "cancelled" %}
+
+                                        <span class="badge cancelled">
+                                            Đã hủy
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge cancelled">
+                                            Không xác định
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- THAO TÁC -->
+                                <td>
+
+                                    {% if payment.status == "paid" %}
+
+                                        <a
+                                            href="{% url 'payments:payment_invoice' payment.id %}"
+                                            class="btn btn-invoice"
+                                        >
+                                            Xem phiếu
+                                        </a>
+
+                                    {% elif payment.status == "pending" %}
+
+                                        <a
+                                            href="{% url 'payments:payment_detail' payment.id %}"
+                                            class="btn"
+                                        >
+                                            Xem chi tiết
+                                        </a>
+
+                                    {% elif payment.status == "rejected" %}
+
+                                        <a
+                                            href="{% url 'payments:payment_detail' payment.id %}"
+                                            class="btn btn-rejected"
+                                        >
+                                            Xem lý do / Gửi lại
+                                        </a>
+
+                                    {% elif payment.status == "cancelled" %}
+
+                                        <a
+                                            href="{% url 'payments:payment_detail' payment.id %}"
+                                            class="btn btn-cancelled"
+                                        >
+                                            Xem chi tiết
+                                        </a>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="7" class="empty">
+
+                                    <div class="empty-icon">
+                                        📄
+                                    </div>
+
+                                    Bạn chưa có giao dịch thanh toán nào.
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- QUAY LẠI DASHBOARD -->
+            <div class="footer-actions">
+
+                <a
+                    href="{% url 'accounts:student_dashboard' %}"
+                    class="back-link"
+                >
+                    ← Quay lại trang học viên
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

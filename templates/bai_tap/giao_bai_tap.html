@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giao bài tập - HL Course</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f3f7fc;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        h1, h2 {
+            color: #1e40af;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 16px 0 7px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+        }
+
+        .btn-blue:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-gray {
+            background: #64748b;
+        }
+
+        .btn-gray:hover {
+            background: #475569;
+        }
+
+        .btn-purple {
+            background: #7c3aed;
+        }
+
+        .btn-purple:hover {
+            background: #6d28d9;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-top: 5px;
+        }
+
+        .assignment {
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .assignment h3 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+
+        .assignment p {
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .assignment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .attachment-link {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- THÔNG TIN LỚP HỌC -->
+    <div class="card">
+
+        <h1>Quản lý bài tập</h1>
+
+        <p>
+            <strong>Khóa học:</strong>
+            {{ lop_hoc.course.title }}
+        </p>
+
+        <p>
+            <strong>Lớp:</strong>
+            {{ lop_hoc.name }}
+        </p>
+
+        <div class="actions">
+            <a
+                href="{% url 'accounts:teacher_dashboard' %}"
+                class="btn btn-gray"
+            >
+                Quay lại Dashboard
+            </a>
+        </div>
+
+    </div>
+
+    <!-- FORM GIAO BÀI TẬP -->
+    <div class="card">
+
+        <h2>Giao bài tập mới</h2>
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <label>Tiêu đề bài tập</label>
+            {{ form.tieu_de }}
+
+            <div class="error">
+                {{ form.tieu_de.errors }}
+            </div>
+
+            <label>Mô tả bài tập</label>
+            {{ form.mo_ta }}
+
+            <div class="error">
+                {{ form.mo_ta.errors }}
+            </div>
+
+            <label>Tệp đề bài (không bắt buộc)</label>
+            {{ form.tep_dinh_kem }}
+
+            <div class="error">
+                {{ form.tep_dinh_kem.errors }}
+            </div>
+
+            <label>Hạn nộp</label>
+            {{ form.han_nop }}
+
+            <div class="error">
+                {{ form.han_nop.errors }}
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-blue">
+                    Giao bài tập
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- DANH SÁCH BÀI TẬP -->
+    <div class="card">
+
+        <h2>Danh sách bài tập đã giao</h2>
+
+        {% for bai_tap in danh_sach_bai_tap %}
+
+            <div class="assignment">
+
+                <h3>{{ bai_tap.tieu_de }}</h3>
+
+                <p>
+                    {{ bai_tap.mo_ta|linebreaksbr }}
+                </p>
+
+                <p>
+                    <strong>Hạn nộp:</strong>
+                    {{ bai_tap.han_nop|date:"d/m/Y H:i" }}
+                </p>
+
+                <!-- FILE ĐỀ BÀI -->
+                {% if bai_tap.tep_dinh_kem %}
+
+                    <p>
+                        <a
+                            href="{{ bai_tap.tep_dinh_kem.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="attachment-link"
+                        >
+                            📎 Tải đề bài đính kèm
+                        </a>
+                    </p>
+
+                {% else %}
+
+                    <p class="empty">
+                        Bài tập không có tệp đính kèm.
+                    </p>
+
+                {% endif %}
+
+                <!-- NÚT XEM DANH SÁCH BÀI NỘP -->
+                <div class="assignment-actions">
+
+                    <a
+                        href="{% url 'bai_tap:danh_sach_bai_nop' bai_tap.id %}"
+                        class="btn btn-purple"
+                    >
+                        📋 Xem danh sách bài nộp
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty">
+                Chưa có bài tập nào được giao.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

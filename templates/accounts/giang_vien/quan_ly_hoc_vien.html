@@ -1,0 +1,277 @@
+
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
+{% block content %}
+
+<style>
+    .qlhv-title {
+        margin: 0 0 20px;
+        font-size: 22px;
+        font-weight: 700;
+        color: #142b4d;
+    }
+
+    .qlhv-course {
+        margin-bottom: 12px;
+        border: 1px solid #dfe6f0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .qlhv-course > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 20px;
+        background: #f4f7fb;
+        cursor: pointer;
+        list-style: none;
+        color: #142b4d;
+        font-weight: 600;
+    }
+
+    .qlhv-course > summary::-webkit-details-marker,
+    .qlhv-class > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .qlhv-course > summary::after,
+    .qlhv-class > summary::after {
+        content: "⌄";
+        color: #64748b;
+        font-size: 20px;
+        margin-left: auto;
+    }
+
+    .qlhv-course[open] > summary::after,
+    .qlhv-class[open] > summary::after {
+        transform: rotate(180deg);
+    }
+
+    .qlhv-course > summary:hover,
+    .qlhv-class > summary:hover {
+        background: #eaf1ff;
+    }
+
+    .qlhv-course-body {
+        padding: 15px;
+        background: #ffffff;
+    }
+
+    .qlhv-class {
+        margin-bottom: 10px;
+        border: 1px solid #e0e7f0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .qlhv-class:last-child {
+        margin-bottom: 0;
+    }
+
+    .qlhv-class > summary {
+        display: flex;
+        align-items: center;
+        padding: 14px 16px;
+        cursor: pointer;
+        list-style: none;
+        color: #142b4d;
+        font-weight: 500;
+    }
+
+    .qlhv-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px;
+        border-top: 1px solid #e0e7f0;
+        background: #ffffff;
+    }
+
+    .qlhv-link {
+        display: inline-block;
+        padding: 9px 15px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .qlhv-link:hover {
+        background: #1d4ed8;
+        color: #ffffff;
+    }
+
+    .qlhv-link-outline {
+        background: #ffffff;
+        color: #2563eb;
+        border: 1px solid #2563eb;
+    }
+
+    .qlhv-link-outline:hover {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .qlhv-count {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 400;
+        margin-left: 8px;
+    }
+
+    .qlhv-empty {
+        color: #64748b;
+        padding: 15px;
+    }
+</style>
+
+<!-- DANH SÁCH HỌC VIÊN -->
+<div class="panel">
+
+    <h2 class="qlhv-title">Danh sách học viên</h2>
+
+    <form method="get" class="filters">
+
+        <label for="class_id">Lọc theo lớp</label>
+
+        <select name="class_id" id="class_id">
+            <option value="">Tất cả lớp</option>
+
+            {% for c in classes %}
+                <option value="{{ c.id }}"
+                    {% if selected_class == c.id|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+                    {{ c.course.title }} – {{ c.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn">Lọc</button>
+
+    </form>
+
+    <div class="tablewrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Học viên</th>
+                    <th>Email</th>
+                    <th>Khóa học</th>
+                    <th>Lớp</th>
+                    <th>Ngày đăng ký</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for e in enrollments %}
+                    <tr>
+                        <td>
+                            {% if e.student.get_full_name %}
+                                {{ e.student.get_full_name }}
+                            {% else %}
+                                {{ e.student.username }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ e.student.email }}</td>
+                        <td>{{ e.course.title }}</td>
+
+                        <td>
+                            {% if e.class_group %}
+                                {{ e.class_group.name }}
+                            {% else %}
+                                Chưa phân lớp
+                            {% endif %}
+                        </td>
+
+                        <td>{{ e.enrolled_at|date:"d/m/Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align:center;padding:20px;">
+                            Không có học viên phù hợp.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- QUẢN LÝ THEO KHÓA HỌC -->
+<div class="panel">
+
+    <h2 class="qlhv-title">
+        Điểm danh và quản lý theo khóa học
+    </h2>
+
+    {% for khoa in khoa_hoc_giang_vien %}
+
+        <details class="qlhv-course">
+
+            <summary>
+                <span>
+                    {{ khoa.title }}
+                    <span class="qlhv-count">
+                        ({{ khoa.lop_cua_giang_vien|length }} lớp)
+                    </span>
+                </span>
+            </summary>
+
+            <div class="qlhv-course-body">
+
+                {% for lop in khoa.lop_cua_giang_vien %}
+
+                    <details class="qlhv-class">
+
+                        <summary>
+                            {{ lop.name }}
+                        </summary>
+
+                        <div class="qlhv-actions">
+
+                            <a class="qlhv-link"
+                               href="{% url 'diem_danh:danh_sach_buoi_hoc' lop.id %}">
+                                Điểm danh
+                            </a>
+
+                            <a class="qlhv-link qlhv-link-outline"
+                               href="?class_id={{ lop.id }}">
+                                Danh sách lớp
+                            </a>
+
+                            <a class="qlhv-link qlhv-link-outline"
+                               href="{% url 'accounts:export_class_students' lop.id %}">
+                                Xuất danh sách
+                            </a>
+
+                        </div>
+
+                    </details>
+
+                {% empty %}
+                    <div class="qlhv-empty">
+                        Khóa học chưa có lớp được phân công.
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+    {% empty %}
+        <div class="qlhv-empty">
+            Giảng viên chưa được phân công khóa học nào.
+        </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

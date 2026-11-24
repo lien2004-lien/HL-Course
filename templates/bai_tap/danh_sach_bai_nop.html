@@ -1,0 +1,600 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách bài nộp</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 25px 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header,
+        .submission-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 9px rgba(0, 0, 0, 0.07);
+        }
+
+        h1 {
+            color: #263b80;
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .submission-card {
+            border-left: 4px solid #3156b3;
+        }
+
+        .info p {
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .on-time {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .late {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .graded {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .btn-blue {
+            background: #3156b3;
+            color: white;
+        }
+
+        .btn-blue:hover {
+            background: #263f8f;
+        }
+
+        .btn-green {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-green:hover {
+            background: #047857;
+        }
+
+        .btn-gray {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .alert {
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #e0edff;
+        }
+
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            color: #777;
+        }
+
+        .file-link {
+            color: #2563eb;
+            word-break: break-word;
+        }
+
+        /* ==========================================
+           PHẦN TRAO ĐỔI GIỮA GIẢNG VIÊN VÀ HỌC VIÊN
+        ========================================== */
+
+        .feedback-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .feedback-section h3 {
+            color: #263b80;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .feedback-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .feedback-message {
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            max-width: 85%;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-message.student {
+            background: #f1f5f9;
+            align-self: flex-start;
+            border-left: 4px solid #64748b;
+        }
+
+        .feedback-message.teacher {
+            background: #eff6ff;
+            align-self: flex-end;
+            border-right: 4px solid #3156b3;
+        }
+
+        .feedback-sender {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .feedback-message.student .feedback-sender {
+            color: #475569;
+        }
+
+        .feedback-message.teacher .feedback-sender {
+            color: #1d4ed8;
+        }
+
+        .feedback-content {
+            margin: 8px 0;
+            line-height: 1.6;
+            white-space: normal;
+        }
+
+        .feedback-time {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .feedback-empty {
+            padding: 15px;
+            background: #f8fafc;
+            color: #777;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .feedback-form {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+        .feedback-form textarea {
+            background: white;
+            min-height: 90px;
+        }
+
+        .feedback-form textarea:focus {
+            outline: none;
+            border-color: #3156b3;
+            box-shadow: 0 0 0 2px rgba(49, 86, 179, 0.12);
+        }
+
+        .feedback-form .btn {
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .header,
+            .submission-card {
+                padding: 16px;
+            }
+
+            .feedback-message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ==========================================
+         THÔNG TIN BÀI TẬP
+    ========================================== -->
+
+    <div class="header">
+
+        <h1>Danh sách bài nộp</h1>
+
+        <h2>{{ bai_tap.tieu_de }}</h2>
+
+        <p>
+            <strong>Lớp:</strong>
+            {{ bai_tap.lop_hoc.name }}
+        </p>
+
+        <p>
+            <strong>Hạn nộp:</strong>
+            {{ bai_tap.han_nop|date:"H:i d/m/Y" }}
+        </p>
+
+        <a
+            href="{% url 'bai_tap:giao_bai_tap' bai_tap.lop_hoc.id %}"
+            class="btn btn-gray"
+        >
+            Quay lại quản lý bài tập
+        </a>
+
+    </div>
+
+    <!-- ==========================================
+         THÔNG BÁO
+    ========================================== -->
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ==========================================
+         TỔNG SỐ BÀI NỘP
+    ========================================== -->
+
+    <h2>
+        Tổng số bài đã nộp: {{ danh_sach_bai_nop|length }}
+    </h2>
+
+    <!-- ==========================================
+         DANH SÁCH BÀI NỘP
+    ========================================== -->
+
+    {% for bai_nop in danh_sach_bai_nop %}
+
+        <div
+            class="submission-card"
+            id="bai-nop-{{ bai_nop.id }}"
+        >
+
+            <h2>
+                Học viên: {{ bai_nop.hoc_vien.username }}
+            </h2>
+
+            <!-- THÔNG TIN BÀI NỘP -->
+
+            <div class="info">
+
+                <p>
+                    <strong>Thời gian nộp:</strong>
+                    {{ bai_nop.thoi_gian_nop|date:"H:i d/m/Y" }}
+                </p>
+
+                {% if bai_nop.nop_muon %}
+
+                    <span class="status late">
+                        Nộp muộn
+                    </span>
+
+                {% else %}
+
+                    <span class="status on-time">
+                        Nộp đúng hạn
+                    </span>
+
+                {% endif %}
+
+                <p>
+                    <strong>File bài làm:</strong>
+
+                    <a
+                        href="{{ bai_nop.tep_bai_lam.url }}"
+                        class="file-link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Tải bài làm
+                    </a>
+                </p>
+
+                <p>
+                    <strong>Ghi chú học viên:</strong>
+                </p>
+
+                <p>
+                    {{ bai_nop.ghi_chu|default:"Không có ghi chú"|linebreaksbr }}
+                </p>
+
+            </div>
+
+            <hr>
+
+            <!-- ==========================================
+                 KẾT QUẢ CHẤM BÀI
+            ========================================== -->
+
+            {% if bai_nop.diem != None or bai_nop.thoi_gian_cham %}
+
+                <span class="status graded">
+                    Đã chấm
+                </span>
+
+                <p>
+                    <strong>Điểm:</strong>
+                    {{ bai_nop.diem|default_if_none:"Chưa có điểm" }}
+                </p>
+
+                <p>
+                    <strong>Nhận xét:</strong>
+                    {{ bai_nop.nhan_xet|default:"Không có nhận xét"|linebreaksbr }}
+                </p>
+
+                <p>
+                    <strong>Người chấm:</strong>
+                    {{ bai_nop.nguoi_cham.username|default:"Không xác định" }}
+                </p>
+
+                <p>
+                    <strong>Thời gian chấm:</strong>
+                    {{ bai_nop.thoi_gian_cham|date:"H:i d/m/Y" }}
+                </p>
+
+            {% else %}
+
+                <!-- ==========================================
+                     FORM CHẤM BÀI
+                ========================================== -->
+
+                <h3>Chấm bài</h3>
+
+                <form
+                    method="POST"
+                    action="{% url 'bai_tap:cham_bai' bai_nop.id %}"
+                >
+                    {% csrf_token %}
+
+                    <div class="form-group">
+
+                        <label for="diem-{{ bai_nop.id }}">
+                            Điểm (thang 10)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="diem-{{ bai_nop.id }}"
+                            name="diem"
+                            min="0"
+                            max="10"
+                            step="0.25"
+                            required
+                            placeholder="Nhập điểm từ 0 đến 10"
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="nhan-xet-{{ bai_nop.id }}">
+                            Nhận xét
+                        </label>
+
+                        <textarea
+                            id="nhan-xet-{{ bai_nop.id }}"
+                            name="nhan_xet"
+                            rows="3"
+                            placeholder="Nhập nhận xét cho học viên..."
+                        ></textarea>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-green"
+                    >
+                        Lưu kết quả chấm
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <!-- ==========================================
+                 TRAO ĐỔI GIỮA GIẢNG VIÊN VÀ HỌC VIÊN
+            ========================================== -->
+
+            <div class="feedback-section">
+
+                <h3>💬 Trao đổi với học viên</h3>
+
+                <!-- DANH SÁCH TIN NHẮN -->
+
+                <div class="feedback-list">
+
+                    {% for phan_hoi in bai_nop.cac_phan_hoi.all %}
+
+                        {% if phan_hoi.nguoi_gui_id == request.user.id %}
+
+                            <!-- TIN NHẮN GIẢNG VIÊN -->
+
+                            <div class="feedback-message teacher">
+
+                                <div class="feedback-sender">
+                                    👨‍🏫 Bạn (Giảng viên)
+                                </div>
+
+                                <div class="feedback-content">
+                                    {{ phan_hoi.noi_dung|linebreaksbr }}
+                                </div>
+
+                                <div class="feedback-time">
+                                    {{ phan_hoi.thoi_gian_gui|date:"H:i d/m/Y" }}
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <!-- TIN NHẮN HỌC VIÊN -->
+
+                            <div class="feedback-message student">
+
+                                <div class="feedback-sender">
+                                    👨‍🎓 {{ phan_hoi.nguoi_gui.username }}
+                                </div>
+
+                                <div class="feedback-content">
+                                    {{ phan_hoi.noi_dung|linebreaksbr }}
+                                </div>
+
+                                <div class="feedback-time">
+                                    {{ phan_hoi.thoi_gian_gui|date:"H:i d/m/Y" }}
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                        <div class="feedback-empty">
+                            Chưa có phản hồi nào giữa giảng viên và học viên.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- FORM GỬI PHẢN HỒI -->
+
+                <form
+                    method="POST"
+                    action="{% url 'bai_tap:gui_phan_hoi_bai_tap' bai_nop.id %}"
+                    class="feedback-form"
+                >
+                    {% csrf_token %}
+
+                    <div class="form-group">
+
+                        <label for="phan-hoi-{{ bai_nop.id }}">
+                            Trả lời học viên
+                        </label>
+
+                        <textarea
+                            id="phan-hoi-{{ bai_nop.id }}"
+                            name="noi_dung"
+                            rows="3"
+                            maxlength="5000"
+                            required
+                            placeholder="Nhập nội dung phản hồi cho học viên..."
+                        ></textarea>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-blue"
+                    >
+                        Gửi phản hồi
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            Chưa có học viên nào nộp bài tập này.
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+{% block content %}
+<div class="panel"><h2>Giao bài tập mới</h2>{% for c in classes %}<a class="btn" href="{% url 'bai_tap:giao_bai_tap' c.id %}">+ {{ c.name }}</a>{% empty %}<p>Chưa có lớp đang hoạt động.</p>{% endfor %}</div><div class="panel"><h2>Bài tập đã giao</h2><div class="tablewrap"><table><tr><th>Bài tập</th><th>Lớp</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr>{% for b in assignments %}<tr><td>{{ b.tieu_de }}</td><td>{{ b.lop_hoc.name }}</td><td>{{ b.han_nop|date:"H:i d/m/Y" }}</td><td>{% if b.dang_hoat_dong %}Đang mở{% else %}Đã đóng{% endif %}</td><td><a class="btn" href="{% url 'bai_tap:danh_sach_bai_nop' b.id %}">Xem bài nộp</a></td></tr>{% empty %}<tr><td colspan="5">Chưa giao bài tập.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

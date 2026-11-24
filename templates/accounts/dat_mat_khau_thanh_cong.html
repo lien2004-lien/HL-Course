@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt mật khẩu thành công | HL-Course</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f6fc;
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 460px;
+            padding: 42px 32px;
+            background: white;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(18, 42, 78, .08);
+        }
+
+        .brand {
+            color: #2563eb;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .check {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50%;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 14px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 14px 26px;
+            background: #2563eb;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="card">
+
+        <div class="brand">HL-COURSE</div>
+
+        <div class="check">✓</div>
+
+        <h1>Thiết lập mật khẩu thành công!</h1>
+
+        <p>
+            Tài khoản giảng viên của Thầy/Cô
+            đã được thiết lập mật khẩu thành công.
+        </p>
+
+        <p>
+            Bây giờ Thầy/Cô có thể đăng nhập
+            vào HL-Course bằng Gmail và mật khẩu vừa tạo.
+        </p>
+
+        <a href="{% url 'accounts:login' %}" class="btn">
+            Đăng nhập ngay
+        </a>
+
+        <div class="footer">
+            © HL-Course - Hệ thống quản lý khóa học
+        </div>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,708 @@
+
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
+{% block content %}
+
+<style>
+    /* ======================================
+       THÔNG TIN ĐẦU TRANG
+    ====================================== */
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+        position: relative;
+        width: 105px;
+        height: 105px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 3px solid #bfdbfe;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .profile-avatar:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.12);
+    }
+
+    .profile-avatar:focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 4px;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.55);
+        color: white;
+        font-size: 30px;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .profile-avatar:hover .avatar-overlay,
+    .profile-avatar:focus-visible .avatar-overlay {
+        opacity: 1;
+    }
+
+    .profile-name {
+        margin: 0 0 8px;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .profile-role {
+        color: #64748b;
+        margin-bottom: 10px;
+    }
+
+    .profile-status {
+        display: inline-block;
+        background: #dcfce7;
+        color: #15803d;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .profile-status.inactive {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .avatar-hint {
+        margin-top: 10px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    /* ======================================
+       BIỂU MẪU ĐỔI ẢNH - MẶC ĐỊNH ẨN
+    ====================================== */
+
+    .avatar-edit-panel {
+        display: none;
+        margin-top: 22px;
+        padding: 20px;
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        background: #f8fafc;
+        max-width: 440px;
+    }
+
+    .avatar-edit-panel.is-visible {
+        display: block;
+    }
+
+    .avatar-edit-panel h3 {
+        margin: 0 0 10px;
+        font-size: 17px;
+    }
+
+    .avatar-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .avatar-input {
+        display: none;
+    }
+
+    .avatar-preview {
+        display: none;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #bfdbfe;
+        margin: 15px 0;
+    }
+
+    .avatar-preview.is-visible {
+        display: block;
+    }
+
+    .avatar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .avatar-save {
+        padding: 11px 20px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .avatar-save:hover {
+        background: #1d4ed8;
+    }
+
+    .avatar-cancel {
+        padding: 11px 20px;
+        background: white;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .avatar-cancel:hover {
+        background: #e2e8f0;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: 13px;
+        margin: 8px 0 12px;
+    }
+
+    .success-message {
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    /* ======================================
+       THÔNG TIN TÀI KHOẢN
+    ====================================== */
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(220px, 1fr)
+        );
+        gap: 20px;
+    }
+
+    .info-label {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    /* ======================================
+       BẢO MẬT TÀI KHOẢN
+    ====================================== */
+
+    .security-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 16px 0;
+        border-bottom: 1px solid #e2e8f0;
+        flex-wrap: wrap;
+    }
+
+    .security-item:last-child {
+        border-bottom: none;
+    }
+
+    .security-title {
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .security-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .security-action {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .security-action .btn {
+        padding: 11px 16px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .security-action .btn-outline {
+        background: #e8eefb;
+        color: #1d4ed8;
+    }
+
+    .security-action .btn-outline:hover {
+        background: #dbeafe;
+    }
+
+    @media (max-width: 600px) {
+        .profile-name {
+            font-size: 22px;
+        }
+
+        .security-action {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<!-- ======================================
+     THÔNG BÁO
+====================================== -->
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="success-message">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+
+<!-- ======================================
+     THÔNG TIN ĐẦU TRANG
+====================================== -->
+
+<section class="panel">
+
+    <div class="profile-header">
+
+        <!-- NHẤN VÀO ẢNH ĐẠI DIỆN -->
+        <button
+            type="button"
+            class="profile-avatar"
+            id="avatarChangeButton"
+            title="Nhấn để thay đổi ảnh đại diện"
+            aria-label="Thay đổi ảnh đại diện"
+        >
+
+            {% if profile_user.avatar %}
+
+                <img
+                    src="{{ profile_user.avatar.url }}"
+                    alt="Ảnh đại diện giảng viên"
+                >
+
+            {% else %}
+
+                👤
+
+            {% endif %}
+
+            <span
+                class="avatar-overlay"
+                aria-hidden="true"
+            >
+                📷
+            </span>
+
+        </button>
+
+        <!-- TÊN VÀ TRẠNG THÁI -->
+        <div>
+
+            <h2 class="profile-name">
+                {% if profile_user.get_full_name %}
+                    {{ profile_user.get_full_name }}
+                {% else %}
+                    {{ profile_user.username }}
+                {% endif %}
+            </h2>
+
+            <div class="profile-role">
+                Giảng viên · HL-Course
+            </div>
+
+            {% if profile_user.is_active %}
+                <span class="profile-status">
+                    ● Đang hoạt động
+                </span>
+            {% else %}
+                <span class="profile-status inactive">
+                    ● Ngừng hoạt động
+                </span>
+            {% endif %}
+
+            <div class="avatar-hint">
+                📷 Nhấn vào ảnh đại diện để thay đổi
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         BIỂU MẪU THAY ẢNH - MẶC ĐỊNH ẨN
+    ====================================== -->
+
+    <div
+        class="avatar-edit-panel"
+        id="avatarEditPanel"
+    >
+
+        <h3>📷 Xem trước ảnh đại diện mới</h3>
+
+        <p class="avatar-description">
+            Chấp nhận ảnh JPG, PNG hoặc WEBP.
+            Dung lượng tối đa 5 MB.
+        </p>
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            id="avatarUploadForm"
+        >
+
+            {% csrf_token %}
+
+            {{ form.avatar }}
+
+            <img
+                id="avatarPreview"
+                class="avatar-preview"
+                alt="Xem trước ảnh đại diện mới"
+            >
+
+            {% if form.avatar.errors %}
+                <div class="field-error">
+                    {{ form.avatar.errors }}
+                </div>
+            {% endif %}
+
+            <div class="avatar-actions">
+
+                <button
+                    type="submit"
+                    class="avatar-save"
+                >
+                    💾 Lưu ảnh
+                </button>
+
+                <button
+                    type="button"
+                    class="avatar-cancel"
+                    id="avatarCancelButton"
+                >
+                    Hủy
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================
+     THÔNG TIN TÀI KHOẢN
+====================================== -->
+
+<section class="panel">
+
+    <h2>📋 Thông tin tài khoản</h2>
+
+    <div class="info-grid">
+
+        <div>
+            <span class="info-label">
+                Họ và tên
+            </span>
+
+            <div class="info-value">
+                {% if profile_user.get_full_name %}
+                    {{ profile_user.get_full_name }}
+                {% else %}
+                    {{ profile_user.username }}
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            <span class="info-label">
+                Email đăng nhập
+            </span>
+
+            <div class="info-value">
+                {{ profile_user.email }}
+            </div>
+        </div>
+
+        <div>
+            <span class="info-label">
+                Tên đăng nhập
+            </span>
+
+            <div class="info-value">
+                {{ profile_user.username }}
+            </div>
+        </div>
+
+        <div>
+            <span class="info-label">
+                Vai trò
+            </span>
+
+            <div class="info-value">
+                {{ profile_user.get_role_display }}
+            </div>
+        </div>
+
+        <div>
+            <span class="info-label">
+                Ngày tham gia
+            </span>
+
+            <div class="info-value">
+                {{ profile_user.date_joined|date:"d/m/Y H:i" }}
+            </div>
+        </div>
+
+        <div>
+            <span class="info-label">
+                Trạng thái tài khoản
+            </span>
+
+            <div class="info-value">
+                {% if profile_user.is_active %}
+                    Đang hoạt động
+                {% else %}
+                    Ngừng hoạt động
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================
+     BẢO MẬT TÀI KHOẢN
+====================================== -->
+
+<section class="panel">
+
+    <h2>🔐 Bảo mật tài khoản</h2>
+
+    <!-- ĐỔI MẬT KHẨU -->
+    <div class="security-item">
+
+        <div>
+
+            <div class="security-title">
+                🔑 Đổi mật khẩu
+            </div>
+
+            <div class="security-description">
+                Thay đổi mật khẩu hiện tại để
+                bảo vệ tài khoản giảng viên.
+
+                Bạn cần nhập mật khẩu cũ
+                trước khi tạo mật khẩu mới.
+            </div>
+
+        </div>
+
+        <div class="security-action">
+
+            <a
+                href="{% url 'accounts:teacher_change_password' %}"
+                class="btn"
+            >
+                🔑 Đổi mật khẩu
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- QUÊN MẬT KHẨU -->
+    <div class="security-item">
+
+        <div>
+
+            <div class="security-title">
+                📧 Quên mật khẩu
+            </div>
+
+            <div class="security-description">
+                Nhận liên kết đặt lại mật khẩu
+                qua email đã đăng ký với HL-Course.
+
+                Không cần nhập mật khẩu cũ.
+            </div>
+
+        </div>
+
+        <div class="security-action">
+
+            <a
+                href="{% url 'accounts:teacher_forgot_password' %}"
+                class="btn btn-outline"
+            >
+                📧 Quên mật khẩu
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================
+     JAVASCRIPT THAY ĐỔI ẢNH ĐẠI DIỆN
+====================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const changeButton = document.getElementById(
+        "avatarChangeButton"
+    );
+
+    const avatarInput = document.querySelector(
+        '#avatarUploadForm input[name="avatar"]'
+    );
+
+    const editPanel = document.getElementById(
+        "avatarEditPanel"
+    );
+
+    const preview = document.getElementById(
+        "avatarPreview"
+    );
+
+    const cancelButton = document.getElementById(
+        "avatarCancelButton"
+    );
+
+    if (
+        !changeButton ||
+        !avatarInput ||
+        !editPanel ||
+        !preview ||
+        !cancelButton
+    ) {
+        return;
+    }
+
+    // NHẤN ẢNH ĐỂ CHỌN FILE
+    changeButton.addEventListener("click", function () {
+        avatarInput.click();
+    });
+
+    // SAU KHI CHỌN FILE
+    avatarInput.addEventListener("change", function () {
+
+        const file = avatarInput.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        // KIỂM TRA ĐỊNH DẠNG
+        if (!allowedTypes.includes(file.type)) {
+            alert("Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.");
+            avatarInput.value = "";
+            return;
+        }
+
+        // KIỂM TRA DUNG LƯỢNG
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Dung lượng ảnh không được vượt quá 5 MB.");
+            avatarInput.value = "";
+            return;
+        }
+
+        // XEM TRƯỚC ẢNH
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+
+            preview.src = event.target.result;
+
+            preview.classList.add("is-visible");
+
+            editPanel.classList.add("is-visible");
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+    // HỦY THAY ĐỔI ẢNH
+    cancelButton.addEventListener("click", function () {
+
+        avatarInput.value = "";
+
+        preview.removeAttribute("src");
+
+        preview.classList.remove("is-visible");
+
+        editPanel.classList.remove("is-visible");
+
+    });
+
+    // HIỂN THỊ LỖI NẾU BACKEND TRẢ VỀ
+    const fieldErrors = editPanel.querySelector(".field-error");
+
+    if (fieldErrors) {
+        editPanel.classList.add("is-visible");
+    }
+
+});
+</script>
+
+{% endblock %}

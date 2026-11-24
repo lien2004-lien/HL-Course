@@ -669,4 +669,207 @@ div.breadcrumbs a {
     .hl-admin-userlinks {
         flex-wrap: wrap;
     }
+
+
+
+
+
+    
+
+}
+
+
+
+
+/* =========================================================
+   HL-COURSE ADMIN: ONE COHERENT LAYOUT (Django 5.2)
+   Original dashboard cards/forms above are preserved.
+   ========================================================= */
+:root, html[data-theme="light"], html[data-theme="dark"] {
+  color-scheme: light;
+  --primary: #173154; --secondary: #2563eb;
+  --header-bg: #fff; --header-color: #172b48;
+  --header-branding-color: #172b48;
+  --body-bg: #f4f7fc; --body-fg: #172b48;
+  --breadcrumbs-bg: #fff; --breadcrumbs-fg: #64748b;
+  --breadcrumbs-link-fg: #2563eb;
+}
+html, body { background: #f4f7fc; font-family: "Segoe UI", Arial, sans-serif; }
+#container { min-height: 100vh; }
+#toggle-nav-sidebar { display: none !important; }
+
+/* Sidebar remains at viewport top on all pages using base_site.html. */
+body:not(.popup) #nav-sidebar {
+  display: block !important;
+  visibility: visible !important;
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  margin: 0 !important;
+  width: 272px !important;
+  min-width: 272px !important;
+  max-width: 272px !important;
+  height: 100vh !important;
+  box-sizing: border-box !important;
+  padding: 24px 14px !important;
+  overflow-y: auto !important;
+  background: #142849 !important;
+  border: 0 !important;
+  color: #dbeafe !important;
+  z-index: 1000 !important;
+  scrollbar-width: thin;
+  scrollbar-color: #456087 #142849;
+}
+body:not(.popup) #header,
+body:not(.popup) #container > div.breadcrumbs,
+body:not(.popup) #main,
+body:not(.popup) #footer {
+  margin-left: 272px !important;
+}
+body:not(.popup) #main {
+  display: block !important;
+  min-width: 0 !important;
+  width: auto !important;
+  box-sizing: border-box;
+}
+body:not(.popup) #main > #content-start {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+#header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 19px 34px;
+  background: #fff !important;
+  color: #172b48 !important;
+  border-bottom: 1px solid #e3eaf4;
+}
+#branding { float: none; }
+.hl-admin-heading { display: flex; flex-direction: column; gap: 5px; }
+.hl-admin-heading strong { color: #172b48; font-size: 22px; line-height: 1.2; }
+.hl-admin-heading span { color: #64748b; font-size: 12px; }
+#user-tools { margin: 0 !important; color: #334155; }
+.hl-admin-userlinks { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: #334155; }
+.hl-admin-userlinks span, .hl-admin-userlinks strong { color: #334155; }
+.hl-admin-userlinks a { color: #2563eb !important; text-decoration: none; }
+.hl-admin-logout-form { margin: 0; }
+.hl-admin-logout-form button {
+  padding: 9px 14px; border-radius: 9px;
+  border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+  cursor: pointer; font-weight: 600;
+}
+.hl-admin-logout-form button:hover { background: #dbeafe; }
+div.breadcrumbs {
+  padding: 11px 34px;
+  background: #fff !important; border-bottom: 1px solid #e3eaf4;
+  color: #64748b !important;
+}
+div.breadcrumbs a { color: #2563eb !important; }
+#content { box-sizing: border-box; width: 100%; max-width: 1500px; margin: 0 auto; padding: 28px 34px; }
+#content h1 { font-size: 23px; font-weight: 650; color: #172b48; }
+#content-main .module, .inline-group, #changelist {
+  border: 1px solid #e3eaf4; border-radius: 13px;
+  background: #fff; box-shadow: 0 3px 14px rgba(15,23,42,.04);
+}
+.hl-dashboard .hl-panel { padding: 25px; border-radius: 15px; }
+.hl-dashboard [hidden] { display: none !important; }
+.hl-hero { border-radius: 15px; background: linear-gradient(115deg,#fff,#edf5ff); }
+.hl-feature-grid { gap: 16px; }
+.hl-dashboard .hl-feature { border-radius: 12px; }
+.hl-dashboard .hl-feature:hover { transform: translateY(-2px); }
+
+/* Sidebar brand and hierarchy */
+#nav-sidebar .hl-sidebar-brand { margin: 4px 8px 28px; }
+#nav-sidebar .hl-sidebar-brand a {
+  display: flex; align-items: center; gap: 11px;
+  color: #fff !important; font-size: 19px; font-weight: 800; text-decoration: none;
+}
+.hl-brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 39px; height: 39px; border-radius: 11px;
+  background: #2563eb; color: #fff; font-size: 15px;
+}
+#nav-sidebar .hl-sidebar-brand small {
+  display: block; margin-top: 3px; color: #93c5fd;
+  font-size: 10px; letter-spacing: 1.4px; font-weight: 650;
+}
+#nav-sidebar .hl-sidebar-menu { display: flex; flex-direction: column; gap: 5px; }
+#nav-sidebar .hl-sidebar-label {
+  margin: 11px 12px 6px; color: #91b4e9;
+  font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+}
+#nav-sidebar .hl-sidebar-divider {
+  border-top: 1px solid rgba(255,255,255,.13); margin: 13px 9px;
+}
+#nav-sidebar .hl-sidebar-menu > a,
+#nav-sidebar .hl-system-menu > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  box-sizing: border-box; padding: 12px 13px; border-radius: 9px;
+  font-size: 13px; font-weight: 600; color: #dbeafe !important;
+  text-decoration: none; cursor: pointer;
+}
+#nav-sidebar .hl-sidebar-menu > a:hover,
+#nav-sidebar .hl-system-menu > summary:hover,
+#nav-sidebar .hl-sidebar-app > summary:hover,
+#nav-sidebar .hl-sidebar-model > summary:hover { background: #24456f; color: #fff !important; }
+#nav-sidebar .hl-sidebar-menu a.hl-nav-active,
+#nav-sidebar .hl-sidebar-menu a.hl-nav-active:visited {
+  background: #2563eb !important; color: #fff !important;
+}
+#nav-sidebar details { border: 0; margin: 0; background: transparent; }
+#nav-sidebar summary {
+  list-style: none; display: flex; justify-content: space-between;
+  align-items: center; gap: 8px; cursor: pointer; user-select: none;
+}
+#nav-sidebar summary::-webkit-details-marker { display: none; }
+#nav-sidebar .hl-menu-arrow { flex-shrink: 0; font-size: 17px; transition: transform .18s; }
+#nav-sidebar details[open] > summary .hl-menu-arrow { transform: rotate(180deg); }
+#nav-sidebar .hl-system-submenu { margin: 4px 0 0 9px; padding-left: 8px; border-left: 1px solid #365477; }
+#nav-sidebar .hl-model-submenu { margin-left: 9px; padding-left: 8px; border-left: 1px solid #365477; }
+#nav-sidebar .hl-sidebar-app > summary {
+  padding: 10px 9px; border-radius: 8px;
+  color: #bfdbfe; font-size: 12.5px; font-weight: 600;
+}
+#nav-sidebar .hl-sidebar-model > summary {
+  padding: 9px; border-radius: 8px;
+  color: #dbeafe; font-size: 12px; font-weight: 500;
+}
+#nav-sidebar .hl-model-actions { padding: 1px 0 7px 10px; }
+#nav-sidebar .hl-model-actions a,
+#nav-sidebar .hl-system-overview-link {
+  display: block; margin: 2px 0; padding: 8px 10px;
+  border-radius: 7px; color: #bfdbfe !important;
+  font-size: 12px; text-decoration: none;
+}
+#nav-sidebar .hl-model-actions a:hover,
+#nav-sidebar .hl-system-overview-link:hover { background: #24456f; color: #fff !important; }
+#nav-sidebar .hl-model-actions a.hl-nav-active { background: #2563eb; color: #fff !important; }
+#nav-sidebar .hl-system-overview-link { margin-top: 7px; }
+#nav-sidebar .hl-menu-empty { color: #bfdbfe; font-size: 12px; padding: 8px; }
+
+@media (max-width: 980px) {
+  body:not(.popup) #nav-sidebar { width: 235px !important; min-width: 235px !important; max-width: 235px !important; }
+  body:not(.popup) #header, body:not(.popup) #container > div.breadcrumbs,
+  body:not(.popup) #main, body:not(.popup) #footer { margin-left: 235px !important; }
+  #content { padding: 22px; }
+  .hl-dashboard .hl-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  body:not(.popup) #nav-sidebar {
+    position: relative !important; inset: auto !important;
+    width: 100% !important; min-width: 0 !important; max-width: none !important;
+    height: auto !important; max-height: 310px; padding: 15px !important;
+  }
+  body:not(.popup) #header, body:not(.popup) #container > div.breadcrumbs,
+  body:not(.popup) #main, body:not(.popup) #footer { margin-left: 0 !important; }
+  #header { padding: 16px; }
+  #content { padding: 17px; }
+  .hl-dashboard .hl-feature-grid, .hl-dashboard .hl-app-grid { grid-template-columns: 1fr; }
 }

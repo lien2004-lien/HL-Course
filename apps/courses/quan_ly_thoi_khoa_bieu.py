@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -26,8 +27,6 @@ def _schedule_queryset():
         "class_group__course",
         "teacher",
     )
-
-
 def _parse_focus_date(request):
     value = request.GET.get("date")
     if not value:
@@ -56,7 +55,7 @@ def _resolve_period(focus_date, view_mode):
     return start_date, end_date
 
 
-def _apply_filters(request, queryset):
+def _apply_filters(request, queryset, auto_completed=False):
     course_id = request.GET.get("course")
     class_id = request.GET.get("class_group")
     teacher_id = request.GET.get("teacher")
@@ -72,7 +71,18 @@ def _apply_filters(request, queryset):
         queryset = queryset.filter(teacher_id=teacher_id)
 
     if status:
-        queryset = queryset.filter(status=status)
+        if auto_completed and status == Schedule.Status.COMPLETED:
+            today = timezone.localdate()
+
+            queryset = queryset.filter(
+                Q(status=Schedule.Status.COMPLETED)
+                | (
+                    Q(class_date__lt=today)
+                    & ~Q(status=Schedule.Status.CANCELLED)
+                )
+            )
+        else:
+            queryset = queryset.filter(status=status)
 
     return queryset
 
@@ -278,39 +288,81 @@ def admin_schedule_create_recurring(request):
     )
 
 
+def _weekly_calendar_context(request, queryset, classes, title):
+    """Bảng 7 ngày (Thứ Hai - Chủ Nhật), tổng hợp tất cả lớp được phép xem."""
+    focus_date = _parse_focus_date(request)
+    start_date, end_date = _resolve_period(focus_date, "week")
+    queryset = queryset.filter(
+        class_date__range=(start_date, end_date),
+    )
+    queryset = _apply_filters(request, queryset, auto_completed=True)
+    schedules = list(queryset.order_by("class_date", "start_time", "id"))
+
+    days = []
+    for offset in range(7):
+        date = start_date + timedelta(days=offset)
+        days.append({
+            "date": date,
+            "label": "Chủ nhật" if offset == 6 else f"Thứ {offset + 2}",
+            "is_today": date == timezone.localdate(),
+        })
+
+    # Mỗi hàng là một ca học, mỗi cột là một ngày trong tuần.
+    sessions_by_slot = {}
+    for schedule in schedules:
+        hour = schedule.start_time.hour
+        slot = "morning" if hour < 12 else "afternoon" if hour < 17 else "evening"
+        sessions_by_slot.setdefault((slot, schedule.class_date), []).append(schedule)
+
+    rows = []
+    for key, label in (("morning", "Sáng"), ("afternoon", "Chiều"), ("evening", "Tối")):
+        rows.append({
+            "label": label,
+            "cells": [
+                {"date": day["date"], "schedules": sessions_by_slot.get((key, day["date"]), [])}
+                for day in days
+            ],
+        })
+
+    # Bảo toàn các bộ lọc khi chuyển tuần; không đưa date/view cũ vào URL.
+    query = request.GET.copy()
+    query.pop("date", None)
+    query.pop("view", None)
+    suffix = query.urlencode()
+    suffix = ("&" + suffix) if suffix else ""
+
+    return {
+        "days": days,
+        "calendar_rows": rows,
+        "schedules": schedules,
+        "classes": classes,
+        "status_choices": Schedule.Status.choices,
+        "focus_date": focus_date,
+        "start_date": start_date,
+        "end_date": end_date,
+        "prev_date": start_date - timedelta(days=7),
+        "next_date": start_date + timedelta(days=7),
+        "today": timezone.localdate(),
+        "filter_suffix": suffix,
+        "page_title": title,
+        "selected_class": request.GET.get("class_group", ""),
+        "selected_status": request.GET.get("status", ""),
+    }
+
+
 @login_required
 def teacher_schedule_list(request):
     if getattr(request.user, "role", "") != "teacher":
         raise PermissionDenied("Chỉ giảng viên được xem lịch giảng dạy.")
 
-    view_mode = request.GET.get("view", "week")
-    focus_date = _parse_focus_date(request)
-    start_date, end_date = _resolve_period(focus_date, view_mode)
-
     queryset = _schedule_queryset().filter(
+        Q(teacher=request.user) | Q(class_group__teacher=request.user),
         class_date__isnull=False,
-        class_date__range=(start_date, end_date),
-    ).filter(
-        Q(teacher=request.user) | Q(class_group__teacher=request.user)
     ).distinct()
-
-    queryset = _apply_filters(request, queryset)
-
-    schedules = queryset.order_by("class_date", "start_time", "id")
-
-    return render(
-        request,
-        "courses/teacher_schedule.html",
-        {
-            "schedules": schedules,
-            "focus_date": focus_date,
-            "start_date": start_date,
-            "end_date": end_date,
-            "view_mode": view_mode,
-            "classes": CourseClass.objects.filter(teacher=request.user).order_by("name"),
-            "status_choices": Schedule.Status.choices,
-        },
-    )
+    class_ids = queryset.values_list("class_group_id", flat=True)
+    classes = CourseClass.objects.filter(id__in=class_ids).select_related("course").distinct().order_by("course__title", "name")
+    context = _weekly_calendar_context(request, queryset, classes, "Lịch giảng dạy theo tuần")
+    return render(request, "courses/teacher_schedule.html", context)
 
 
 @login_required
@@ -319,33 +371,13 @@ def student_schedule_list(request):
         raise PermissionDenied("Chỉ học viên được xem thời khóa biểu của mình.")
 
     class_ids = _eligible_student_class_ids(request.user)
-
-    view_mode = request.GET.get("view", "week")
-    focus_date = _parse_focus_date(request)
-    start_date, end_date = _resolve_period(focus_date, view_mode)
-
     queryset = _schedule_queryset().filter(
         class_date__isnull=False,
-        class_date__range=(start_date, end_date),
         class_group_id__in=class_ids,
     )
-
-    queryset = _apply_filters(request, queryset)
-    schedules = queryset.order_by("class_date", "start_time", "id")
-
-    return render(
-        request,
-        "courses/student_schedule.html",
-        {
-            "schedules": schedules,
-            "focus_date": focus_date,
-            "start_date": start_date,
-            "end_date": end_date,
-            "view_mode": view_mode,
-            "classes": CourseClass.objects.filter(id__in=class_ids).select_related("course").order_by("course__title", "name"),
-            "status_choices": Schedule.Status.choices,
-        },
-    )
+    classes = CourseClass.objects.filter(id__in=class_ids).select_related("course").order_by("course__title", "name")
+    context = _weekly_calendar_context(request, queryset, classes, "Thời khóa biểu của tôi")
+    return render(request, "courses/student_schedule.html", context)
 
 
 @login_required

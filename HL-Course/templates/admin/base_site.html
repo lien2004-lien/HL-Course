@@ -1,0 +1,51 @@
+
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ title }} | HL-Course Admin
+{% endblock %}
+
+{% block branding %}
+<div class="hl-admin-brand">
+    <a class="hl-admin-logo"
+       href="{% url 'admin:index' %}">
+        HL
+    </a>
+
+    <div class="hl-admin-brand-text">
+        <a href="{% url 'admin:index' %}">
+            HL-Course
+        </a>
+        <span>Quản trị hệ thống học tập</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block userlinks %}
+{% if has_permission %}
+<div class="hl-admin-userlinks">
+
+    <span>
+        Xin chào,
+        <strong>{{ user.get_username }}</strong>
+    </span>
+
+    <form method="post"
+          action="{% url 'admin:logout' %}"
+          class="hl-admin-logout-form">
+        {% csrf_token %}
+        <button type="submit">Đăng xuất</button>
+    </form>
+
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link
+        rel="stylesheet"
+        href="{% static 'admin_custom/css/admin_style.css' %}?v=4"
+    >
+{% endblock %}
