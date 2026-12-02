@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="vi">
@@ -267,6 +266,7 @@
         }
 
         @media (max-width: 850px) {
+
             .shell {
                 display: block;
             }
@@ -298,13 +298,18 @@
                 padding: 16px;
             }
         }
+
     </style>
 </head>
 
 <body>
+
 <div class="shell">
 
-    <!-- SIDEBAR -->
+    <!-- ==========================================
+         THANH CHỨC NĂNG GIẢNG VIÊN
+    =========================================== -->
+
     <aside class="sidebar">
 
         <div class="brand">
@@ -313,11 +318,15 @@
 
         <nav class="menu">
 
+            <!-- TỔNG QUAN -->
+
             <a
                 href="{% url 'accounts:teacher_dashboard' %}"
                 class="{% if active_page == 'overview' %}active{% endif %}">
                 🏠 Tổng quan
             </a>
+
+            <!-- KHÓA HỌC CỦA TÔI -->
 
             <a
                 href="{% url 'accounts:teacher_courses' %}"
@@ -325,11 +334,15 @@
                 📚 Khóa học của tôi
             </a>
 
+            <!-- QUẢN LÝ HỌC VIÊN -->
+
             <a
                 href="{% url 'accounts:teacher_students' %}"
                 class="{% if active_page == 'students' %}active{% endif %}">
                 👥 Quản lý học viên
             </a>
+
+            <!-- QUẢN LÝ BÀI TẬP -->
 
             <a
                 href="{% url 'accounts:teacher_assignments' %}"
@@ -337,11 +350,15 @@
                 📝 Quản lý bài tập
             </a>
 
+            <!-- CHẤM BÀI -->
+
             <a
                 href="{% url 'accounts:teacher_grading' %}"
                 class="{% if active_page == 'grading' %}active{% endif %}">
                 ✍️ Chấm bài
             </a>
+
+            <!-- THỜI KHÓA BIỂU -->
 
             <a
                 href="{% url 'accounts:teacher_timetable' %}"
@@ -349,11 +366,23 @@
                 📅 Thời khóa biểu
             </a>
 
+            <!-- ĐIỂM DANH HỌC VIÊN -->
+
+            <a
+                href="{% url 'accounts:teacher_attendance' %}"
+                class="{% if active_page == 'attendance' %}active{% endif %}">
+                ☑️ Điểm danh
+            </a>
+
+            <!-- THÔNG BÁO -->
+
             <a
                 href="{% url 'accounts:teacher_notifications' %}"
                 class="{% if active_page == 'notifications' %}active{% endif %}">
                 🔔 Thông báo
             </a>
+
+            <!-- THỐNG KÊ -->
 
             <a
                 href="{% url 'accounts:teacher_statistics' %}"
@@ -363,7 +392,8 @@
 
             <div class="menu-divider"></div>
 
-            <!-- MỤC CÁ NHÂN MỚI -->
+            <!-- TRANG CÁ NHÂN -->
+
             <a
                 href="{% url 'accounts:teacher_profile' %}"
                 class="{% if active_page == 'profile' %}active{% endif %}">
@@ -371,12 +401,18 @@
             </a>
 
         </nav>
+
     </aside>
 
-    <!-- MAIN -->
+
+    <!-- ==========================================
+         NỘI DUNG CHÍNH
+    =========================================== -->
+
     <div class="main">
 
         <!-- HEADER -->
+
         <header class="topbar">
 
             <h1>{{ page_title }}</h1>
@@ -384,6 +420,7 @@
             <div class="top-actions">
 
                 <!-- NHẤN VÀO TÊN ĐỂ XEM CÁ NHÂN -->
+
                 <a
                     href="{% url 'accounts:teacher_profile' %}"
                     class="profile-link">
@@ -398,9 +435,13 @@
 
                 </a>
 
+                <!-- SỐ THÔNG BÁO CHƯA ĐỌC -->
+
                 <span>
                     🔔 {{ unread_count|default:"0" }}
                 </span>
+
+                <!-- ĐĂNG XUẤT -->
 
                 <a href="{% url 'accounts:logout' %}">
                     Đăng xuất
@@ -410,18 +451,25 @@
 
         </header>
 
-        <!-- CONTENT -->
+
+        <!-- NỘI DUNG TỪNG TRANG CHỨC NĂNG -->
+
         <main class="content">
 
             {% if messages %}
+
                 {% for message in messages %}
+
                     <div class="panel">
                         {{ message }}
                     </div>
+
                 {% endfor %}
+
             {% endif %}
 
             {% block content %}
+
             {% endblock %}
 
         </main>
@@ -429,5 +477,6 @@
     </div>
 
 </div>
+
 </body>
 </html>

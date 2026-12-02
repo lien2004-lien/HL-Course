@@ -536,9 +536,8 @@ footer {
     .benefit-grid {
         grid-template-columns: 1fr;
     }
+}
 
-
-    
 /* ==========================================
    ẢNH ĐẠI DIỆN KHÓA HỌC
 ========================================== */
@@ -578,5 +577,17 @@ footer {
     overflow: hidden;
 }
 
-
-}
+/* COURSE CARD LAYOUT FIX */
+.course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.course-card { display: flex; flex-direction: column; min-width: 0; }
+.course-card .course-icon { flex: 0 0 190px; }
+.course-content { display: flex; flex-direction: column; flex: 1; min-width: 0; background: white; }
+.course-description { flex: 1; overflow-wrap: anywhere; }
+.course-actions { align-items: stretch; margin-top: auto; }
+.course-actions > a, .course-actions > form { flex: 1; min-width: 0; }
+.course-actions > form { display: flex; margin: 0; }
+.course-actions a, .course-actions button { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 11px 10px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; }
+.course-actions button { width: 100%; border: 1px solid #2563eb; }
+@media (max-width: 900px) { .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .course-grid { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { .course-actions { flex-direction: column; } }

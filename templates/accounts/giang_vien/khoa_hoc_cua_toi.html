@@ -1,4 +1,487 @@
 {% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
 {% block content %}
-<div class="panel"><h2>Các khóa học được phân công</h2><div class="grid">{% for c in courses %}<div class="metric"><b>{{ c.title }}</b><p class="muted">{{ c.description|truncatechars:140 }}</p><a class="btn" href="{% url 'courses:course_detail' c.id %}">Chi tiết khóa học</a></div>{% empty %}<p>Chưa có khóa học.</p>{% endfor %}</div></div><div class="panel"><h2>Danh sách lớp phụ trách</h2><div class="tablewrap"><table><tr><th>Lớp</th><th>Khóa học</th><th>Trạng thái</th><th>Thao tác</th></tr>{% for c in classes %}<tr><td>{{ c.name }}</td><td>{{ c.course.title }}</td><td>{% if c.is_active %}Đang hoạt động{% else %}Ngừng hoạt động{% endif %}</td><td><a class="btn" href="{% url 'diem_danh:danh_sach_buoi_hoc' c.id %}">Điểm danh</a><a class="btn btn-outline" href="{% url 'bai_tap:giao_bai_tap' c.id %}">Giao bài</a><a class="btn btn-outline" href="{% url 'accounts:export_class_students' c.id %}">Xuất danh sách</a></td></tr>{% empty %}<tr><td colspan="4">Chưa được phân lớp.</td></tr>{% endfor %}</table></div></div>
+
+<style>
+    /* TRẠNG THÁI LỚP HỌC */
+
+    .class-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-waiting {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-open {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-full {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-closed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* SĨ SỐ LỚP */
+
+    .class-size {
+        min-width: 110px;
+    }
+
+    .class-size-number {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .class-progress {
+        height: 6px;
+        width: 100%;
+        max-width: 130px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 7px 0;
+    }
+
+    .class-progress-bar {
+        height: 100%;
+        width: 0;
+        max-width: 100%;
+        background: #2563eb;
+        border-radius: 10px;
+    }
+
+    .progress-waiting {
+        background: #d97706;
+    }
+
+    .progress-open {
+        background: #16a34a;
+    }
+
+    .progress-closed {
+        background: #94a3b8;
+    }
+
+    .class-size-note {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.5;
+    }
+
+    .class-status-note {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #64748b;
+    }
+
+    .waiting-note {
+        color: #92400e;
+    }
+
+    /* THAO TÁC */
+
+    .class-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .class-actions .btn {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .btn-locked {
+        display: inline-block;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: not-allowed;
+        white-space: nowrap;
+    }
+
+    /* THÔNG TIN HƯỚNG DẪN */
+
+    .class-guide {
+        padding: 12px 15px;
+        margin-bottom: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #2563eb;
+        border-radius: 6px;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .teacher-class-table {
+        width: 100%;
+        min-width: 850px;
+    }
+
+    .teacher-class-table th,
+    .teacher-class-table td {
+        vertical-align: middle;
+    }
+</style>
+
+
+<!-- ======================================================
+     1. CÁC KHÓA HỌC ĐƯỢC PHÂN CÔNG
+====================================================== -->
+
+<div class="panel">
+
+    <h2>Các khóa học được phân công</h2>
+
+    <div class="grid">
+
+        {% for c in courses %}
+
+            <div class="metric">
+
+                <b>{{ c.title }}</b>
+
+                <p class="muted">
+                    {{ c.description|truncatechars:140 }}
+                </p>
+
+                <a
+                    class="btn"
+                    href="{% url 'courses:course_detail' c.id %}"
+                >
+                    Chi tiết khóa học
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <p>Chưa có khóa học.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     2. DANH SÁCH LỚP PHỤ TRÁCH
+====================================================== -->
+
+<div class="panel">
+
+    <h2>Danh sách lớp phụ trách</h2>
+
+    <div class="class-guide">
+
+        Lớp học sẽ tự động mở khi đủ số lượng học viên
+        đã thanh toán theo sĩ số tối thiểu.
+
+        Giảng viên chỉ có thể thực hiện điểm danh và
+        giao bài tập khi lớp đã đủ điều kiện mở.
+
+    </div>
+
+    <div class="tablewrap">
+
+        <table class="teacher-class-table">
+
+            <thead>
+
+                <tr>
+                    <th>STT</th>
+                    <th>Lớp</th>
+                    <th>Khóa học</th>
+                    <th>Sĩ số</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for c in classes %}
+
+                    {% with si_so=c.student_count %}
+
+                        <tr>
+
+                            <!-- SỐ THỨ TỰ -->
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <!-- TÊN LỚP -->
+
+                            <td>
+                                <b>{{ c.name }}</b>
+                            </td>
+
+                            <!-- TÊN KHÓA HỌC -->
+
+                            <td>
+                                {{ c.course.title }}
+                            </td>
+
+                            <!-- SĨ SỐ LỚP -->
+
+                            <td>
+
+                                <div class="class-size">
+
+                                    <div class="class-size-number">
+
+                                        {{ si_so }}/{{ c.max_students }}
+                                        học viên
+
+                                    </div>
+
+                                    <!-- THANH TIẾN ĐỘ SĨ SỐ -->
+
+                                    <div class="class-progress">
+
+                                        <div
+                                            class="class-progress-bar
+                                            {% if not c.is_active %}
+                                                progress-closed
+                                            {% elif c.is_waiting %}
+                                                progress-waiting
+                                            {% elif c.is_open %}
+                                                progress-open
+                                            {% endif %}"
+                                            data-progress="{% widthratio si_so c.max_students 100 %}"
+                                        ></div>
+
+                                    </div>
+
+                                    <div class="class-size-note">
+
+                                        Tối thiểu: {{ c.min_students }}
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- TRẠNG THÁI LỚP -->
+
+                            <td>
+
+                                {% if not c.is_active %}
+
+                                    <span class="class-status status-closed">
+                                        Đã đóng lớp
+                                    </span>
+
+                                    <div class="class-status-note">
+                                        Lớp đã ngừng hoạt động.
+                                    </div>
+
+                                {% elif c.is_waiting %}
+
+                                    <span class="class-status status-waiting">
+                                        Chờ đủ sĩ số
+                                    </span>
+
+                                    <div class="class-status-note waiting-note">
+
+                                        Cần thêm
+
+                                        <b>
+                                            {{ c.students_needed }}
+                                        </b>
+
+                                        học viên đã thanh toán.
+
+                                    </div>
+
+                                {% elif c.is_full %}
+
+                                    <span class="class-status status-full">
+                                        Đầy lớp
+                                    </span>
+
+                                    <div class="class-status-note">
+                                        Đã đủ sĩ số tối đa.
+                                    </div>
+
+                                {% elif c.is_open %}
+
+                                    <span class="class-status status-open">
+                                        Đang hoạt động
+                                    </span>
+
+                                    <div class="class-status-note">
+                                        Đã đủ điều kiện mở lớp.
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- THAO TÁC -->
+
+                            <td>
+
+                                <div class="class-actions">
+
+                                    {% if c.is_open %}
+
+                                        <!-- ĐIỂM DANH -->
+
+                                        <a
+                                            class="btn"
+                                            href="{% url 'diem_danh:danh_sach_buoi_hoc' c.id %}"
+                                        >
+                                            Điểm danh
+                                        </a>
+
+                                        <!-- GIAO BÀI TẬP -->
+
+                                        <a
+                                            class="btn btn-outline"
+                                            href="{% url 'bai_tap:giao_bai_tap' c.id %}"
+                                        >
+                                            Giao bài
+                                        </a>
+
+                                    {% else %}
+
+                                        <!-- KHÓA CHỨC NĂNG ĐIỂM DANH -->
+
+                                        <button
+                                            type="button"
+                                            class="btn-locked"
+                                            disabled
+                                            title="Lớp chưa đủ điều kiện hoạt động"
+                                        >
+                                            Điểm danh
+                                        </button>
+
+                                        <!-- KHÓA CHỨC NĂNG GIAO BÀI -->
+
+                                        <button
+                                            type="button"
+                                            class="btn-locked"
+                                            disabled
+                                            title="Lớp chưa đủ điều kiện hoạt động"
+                                        >
+                                            Giao bài
+                                        </button>
+
+                                    {% endif %}
+
+                                    <!-- XUẤT DANH SÁCH HỌC VIÊN -->
+
+                                    <a
+                                        class="btn btn-outline"
+                                        href="{% url 'accounts:export_class_students' c.id %}"
+                                    >
+                                        Xuất danh sách
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endwith %}
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6">
+                            Chưa được phân lớp.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     3. JAVASCRIPT HIỂN THỊ THANH TIẾN ĐỘ SĨ SỐ
+====================================================== -->
+
+<script>
+
+    function hienThiTienDoSiSo() {
+
+        const danhSachThanhTienDo = document.querySelectorAll(
+            ".class-progress-bar[data-progress]"
+        );
+
+        danhSachThanhTienDo.forEach(function (bar) {
+
+            // Lấy tỷ lệ sĩ số do Django tính.
+
+            const progress = Number(bar.dataset.progress) || 0;
+
+            // Giới hạn tỷ lệ trong khoảng từ 0 đến 100.
+
+            const safeProgress = Math.min(
+                100,
+                Math.max(0, progress)
+            );
+
+            // Cập nhật chiều rộng thanh tiến độ.
+
+            bar.style.width = safeProgress + "%";
+
+        });
+
+    }
+
+    // Chạy sau khi giao diện đã được tải.
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            hienThiTienDoSiSo
+        );
+
+    } else {
+
+        hienThiTienDoSiSo();
+
+    }
+
+</script>
+
 {% endblock %}

@@ -1,5 +1,5 @@
-
 from datetime import timedelta
+import re
 import time
 import traceback
 
@@ -13,31 +13,31 @@ from apps.enrollments.models import Enrollment
 from apps.notifications.models import Notification
 from apps.payments.models import Payment
 
-from .models import Schedule
+from .models import Schedule, CourseClass, Course
 
 
-# ==========================================
-# CẤU HÌNH DEBUG
-# ==========================================
+# ==========================================================
+# 1. CẤU HÌNH DEBUG
+# ==========================================================
 
 DEBUG_SCHEDULE = True
 
-# Tạm tắt email để kiểm tra nguyên nhân loading.
-# Thông báo bên trong website vẫn hoạt động.
 ENABLE_SCHEDULE_EMAILS = False
 
 
 def schedule_debug(message):
+
     if DEBUG_SCHEDULE:
+
         print(
             f"[SCHEDULE DEBUG] {message}",
             flush=True,
         )
 
 
-# ==========================================
-# TÊN CÁC THỨ TRONG TUẦN
-# ==========================================
+# ==========================================================
+# 2. TÊN CÁC THỨ TRONG TUẦN
+# ==========================================================
 
 WEEKDAY_LABELS = {
     0: "Thứ Hai",
@@ -50,9 +50,121 @@ WEEKDAY_LABELS = {
 }
 
 
-# ==========================================
-# LỊCH HỌC ĐANG HOẠT ĐỘNG
-# ==========================================
+# ==========================================================
+# 3. KIỂM TRA ĐIỀU KIỆN MỞ LỚP
+# ==========================================================
+
+def validate_class_open(class_group):
+
+    # Kiểm tra lớp đã bị đóng hay chưa.
+
+    if not class_group.is_active:
+
+        raise ValidationError(
+            "Lớp học đã đóng. "
+            "Không thể tạo lịch học."
+        )
+
+    # Lấy số học viên đã thanh toán thành công.
+
+    student_count = class_group.student_count
+
+    # Kiểm tra sĩ số tối thiểu.
+
+    if student_count < class_group.min_students:
+
+        students_needed = (
+            class_group.min_students - student_count
+        )
+
+        raise ValidationError(
+            f"Khóa học: {class_group.course.title}. "
+            f"Lớp: {class_group.name}. "
+            f"Hiện có {student_count}/"
+            f"{class_group.min_students} "
+            f"học viên đã thanh toán. "
+            f"Cần thêm {students_needed} học viên "
+            f"để đủ điều kiện mở lớp."
+        )
+
+
+# ==========================================================
+# 4. TỰ ĐỘNG ĐÁNH SỐ BUỔI HỌC
+# ==========================================================
+
+def get_next_session_number(class_group):
+
+    existing_titles = list(
+        Schedule.objects.filter(
+            class_group=class_group,
+        ).values_list(
+            "title",
+            flat=True,
+        )
+    )
+
+    max_number = 0
+
+    for existing_title in existing_titles:
+
+        match = re.match(
+            r"^Buổi\s+(\d+)\b",
+            (existing_title or "").strip(),
+            flags=re.IGNORECASE,
+        )
+
+        if match:
+
+            number = int(match.group(1))
+
+            max_number = max(
+                max_number,
+                number,
+            )
+
+    return max(
+        len(existing_titles),
+        max_number,
+    ) + 1
+
+
+def build_session_title(session_number, title=""):
+
+    original_title = (title or "").strip()
+
+    default_titles = {
+        "",
+        "buổi học",
+        "buổi học định kỳ",
+        "buổi học mới",
+    }
+
+    if original_title.casefold() in default_titles:
+
+        return f"Buổi {session_number}"
+
+    # Loại bỏ số buổi cũ nếu tiêu đề
+    # đã có dạng Buổi 1, Buổi 2...
+
+    original_title = re.sub(
+        r"^Buổi\s+\d+\b\s*[-–—:]?\s*",
+        "",
+        original_title,
+        flags=re.IGNORECASE,
+    ).strip()
+
+    if not original_title:
+
+        return f"Buổi {session_number}"
+
+    return (
+        f"Buổi {session_number} - {original_title}"
+    )
+
+
+# ==========================================================
+# 5. LỊCH HỌC ĐANG HOẠT ĐỘNG
+# ==========================================================
 
 def _active_schedule_queryset(class_date):
 
@@ -63,9 +175,9 @@ def _active_schedule_queryset(class_date):
     )
 
 
-# ==========================================
-# KIỂM TRA TRÙNG LỊCH HỌC
-# ==========================================
+# ==========================================================
+# 6. KIỂM TRA TRÙNG LỊCH HỌC
+# ==========================================================
 
 def find_conflicts(
     *,
@@ -80,10 +192,15 @@ def find_conflicts(
     exclude_schedule_id=None,
 ):
 
+    # Kiểm tra thời gian hợp lệ.
+
     if end_time <= start_time:
+
         raise ValidationError(
             "Giờ kết thúc phải lớn hơn giờ bắt đầu."
         )
+
+    # Lấy các buổi học có thời gian giao nhau.
 
     qs = _active_schedule_queryset(
         class_date
@@ -92,16 +209,19 @@ def find_conflicts(
         end_time__gt=start_time,
     )
 
+    # Bỏ qua lịch hiện tại khi chỉnh sửa.
+
     if exclude_schedule_id:
+
         qs = qs.exclude(
             id=exclude_schedule_id
         )
 
     conflicts = []
 
-    # --------------------------------------
-    # KIỂM TRA GIẢNG VIÊN TRÙNG GIỜ
-    # --------------------------------------
+    # ======================================================
+    # 6.1. KIỂM TRA GIẢNG VIÊN TRÙNG GIỜ
+    # ======================================================
 
     if teacher:
 
@@ -117,20 +237,23 @@ def find_conflicts(
             conflicts.append(
                 {
                     "type": "teacher",
+
                     "message": (
                         f"Giảng viên "
                         f"{teacher.get_full_name() or teacher.username} "
-                        f"đang bận ở lớp {item.class_group.name} "
+                        f"đang bận ở lớp "
+                        f"{item.class_group.name} "
                         f"({item.start_time.strftime('%H:%M')}-"
                         f"{item.end_time.strftime('%H:%M')})."
                     ),
+
                     "schedule": item,
                 }
             )
 
-    # --------------------------------------
-    # KIỂM TRA LỚP TRÙNG GIỜ
-    # --------------------------------------
+    # ======================================================
+    # 6.2. KIỂM TRA LỚP TRÙNG GIỜ
+    # ======================================================
 
     class_conflicts = qs.filter(
         class_group=class_group
@@ -143,19 +266,21 @@ def find_conflicts(
         conflicts.append(
             {
                 "type": "class_group",
+
                 "message": (
                     f"Lớp {class_group.name} "
                     f"đã có buổi học trùng giờ "
                     f"({item.start_time.strftime('%H:%M')}-"
                     f"{item.end_time.strftime('%H:%M')})."
                 ),
+
                 "schedule": item,
             }
         )
 
-    # --------------------------------------
-    # KIỂM TRA TRÙNG PHÒNG HỌC
-    # --------------------------------------
+    # ======================================================
+    # 6.3. KIỂM TRA TRÙNG PHÒNG HỌC
+    # ======================================================
 
     location_value = (
         location or room or ""
@@ -180,6 +305,7 @@ def find_conflicts(
             conflicts.append(
                 {
                     "type": "room",
+
                     "message": (
                         f"Phòng/địa điểm {location_value} "
                         f"đang được dùng bởi lớp "
@@ -187,6 +313,7 @@ def find_conflicts(
                         f"({item.start_time.strftime('%H:%M')}-"
                         f"{item.end_time.strftime('%H:%M')})."
                     ),
+
                     "schedule": item,
                 }
             )
@@ -194,9 +321,9 @@ def find_conflicts(
     return conflicts
 
 
-# ==========================================
-# LẤY DANH SÁCH HỌC VIÊN ĐỦ ĐIỀU KIỆN
-# ==========================================
+# ==========================================================
+# 7. LẤY DANH SÁCH HỌC VIÊN ĐỦ ĐIỀU KIỆN
+# ==========================================================
 
 def _eligible_student_ids(class_group):
 
@@ -218,9 +345,9 @@ def _eligible_student_ids(class_group):
     return list(student_ids)
 
 
-# ==========================================
-# GỬI EMAIL TÙY CHỌN
-# ==========================================
+# ==========================================================
+# 8. GỬI EMAIL TÙY CHỌN
+# ==========================================================
 
 def _send_optional_emails(
     recipients,
@@ -237,29 +364,35 @@ def _send_optional_emails(
         return
 
     if not getattr(settings, "EMAIL_HOST", ""):
+
         return
 
     for user in recipients:
 
         if not user.email:
+
             continue
 
         send_mail(
             subject=title,
+
             message=message,
+
             from_email=getattr(
                 settings,
                 "DEFAULT_FROM_EMAIL",
                 None,
             ),
+
             recipient_list=[user.email],
+
             fail_silently=True,
         )
 
 
-# ==========================================
-# TẠO THÔNG BÁO LỊCH HỌC
-# ==========================================
+# ==========================================================
+# 9. TẠO THÔNG BÁO LỊCH HỌC
+# ==========================================================
 
 def create_schedule_notifications(
     *,
@@ -277,6 +410,10 @@ def create_schedule_notifications(
 
     teacher_id = schedule.teacher_id
 
+    # ======================================================
+    # 9.1. LẤY DANH SÁCH HỌC VIÊN
+    # ======================================================
+
     schedule_debug(
         "Đang lấy danh sách học viên..."
     )
@@ -286,12 +423,16 @@ def create_schedule_notifications(
     )
 
     schedule_debug(
-        f"Tìm thấy {len(student_ids)} học viên đủ điều kiện."
+        f"Tìm thấy {len(student_ids)} "
+        f"học viên đủ điều kiện."
     )
 
     recipient_ids = set(student_ids)
 
+    # Bổ sung giảng viên vào danh sách người nhận.
+
     if teacher_id:
+
         recipient_ids.add(teacher_id)
 
     if not recipient_ids:
@@ -302,9 +443,9 @@ def create_schedule_notifications(
 
         return
 
-    # --------------------------------------
-    # NỘI DUNG THÔNG BÁO
-    # --------------------------------------
+    # ======================================================
+    # 9.2. NỘI DUNG THÔNG BÁO
+    # ======================================================
 
     date_text = (
         schedule.class_date.strftime("%d/%m/%Y")
@@ -330,9 +471,9 @@ def create_schedule_notifications(
         f"Chi tiết: {detail_message}"
     )
 
-    # --------------------------------------
-    # LẤY NGƯỜI NHẬN
-    # --------------------------------------
+    # ======================================================
+    # 9.3. LẤY NGƯỜI NHẬN
+    # ======================================================
 
     schedule_debug(
         "Đang truy vấn tài khoản người nhận..."
@@ -344,9 +485,9 @@ def create_schedule_notifications(
         )
     )
 
-    # --------------------------------------
-    # KIỂM TRA THÔNG BÁO ĐÃ TỒN TẠI
-    # --------------------------------------
+    # ======================================================
+    # 9.4. KIỂM TRA THÔNG BÁO ĐÃ TỒN TẠI
+    # ======================================================
 
     schedule_debug(
         "Đang kiểm tra thông báo trùng..."
@@ -355,8 +496,11 @@ def create_schedule_notifications(
     existing = set(
         Notification.objects.filter(
             recipient_id__in=recipient_ids,
+
             class_group=schedule.class_group,
+
             title=title,
+
             message=message,
         ).values_list(
             "recipient_id",
@@ -364,19 +508,26 @@ def create_schedule_notifications(
         )
     )
 
-    # --------------------------------------
-    # TẠO THÔNG BÁO MỚI
-    # --------------------------------------
+    # ======================================================
+    # 9.5. TẠO THÔNG BÁO MỚI
+    # ======================================================
 
     to_create = [
+
         Notification(
             recipient_id=user.id,
+
             sender=actor,
+
             class_group=schedule.class_group,
+
             title=title,
+
             message=message,
         )
+
         for user in recipients
+
         if user.id not in existing
     ]
 
@@ -398,8 +549,6 @@ def create_schedule_notifications(
             "Đã lưu thông báo vào database."
         )
 
-        # Email được tắt tạm thời để tránh
-        # chờ SMTP trong request tạo lịch.
         _send_optional_emails(
             recipients,
             title,
@@ -409,19 +558,24 @@ def create_schedule_notifications(
     elapsed = time.monotonic() - started
 
     schedule_debug(
-        f"Hoàn thành thông báo sau {elapsed:.2f} giây."
+        f"Hoàn thành thông báo "
+        f"sau {elapsed:.2f} giây."
     )
 
 
-# ==========================================
-# SINH NGÀY HỌC ĐỊNH KỲ
-# ==========================================
+# ==========================================================
+# 10. SINH NGÀY HỌC ĐỊNH KỲ
+# ==========================================================
 
 def generate_recurring_dates(
     start_date,
     end_date,
     weekdays,
 ):
+
+    # ======================================================
+    # 10.1. KIỂM TRA KHOẢNG NGÀY
+    # ======================================================
 
     if end_date < start_date:
 
@@ -430,6 +584,10 @@ def generate_recurring_dates(
             "hoặc bằng ngày bắt đầu."
         )
 
+    # ======================================================
+    # 10.2. KIỂM TRA THỨ HỌC
+    # ======================================================
+
     if not weekdays:
 
         raise ValidationError(
@@ -437,11 +595,14 @@ def generate_recurring_dates(
         )
 
     try:
+
         weekday_set = {
             int(item)
             for item in weekdays
         }
+
     except (TypeError, ValueError):
+
         raise ValidationError(
             "Danh sách thứ học không hợp lệ."
         )
@@ -451,6 +612,10 @@ def generate_recurring_dates(
         raise ValidationError(
             "Thứ học phải nằm trong khoảng từ 0 đến 6."
         )
+
+    # ======================================================
+    # 10.3. SINH DANH SÁCH NGÀY HỌC
+    # ======================================================
 
     result = []
 
@@ -466,7 +631,6 @@ def generate_recurring_dates(
 
             result.append(current)
 
-        # Bắt buộc tăng ngày để vòng lặp kết thúc.
         current += timedelta(days=1)
 
     schedule_debug(
@@ -476,9 +640,9 @@ def generate_recurring_dates(
     return result
 
 
-# ==========================================
-# TẠO LỊCH HỌC ĐỊNH KỲ
-# ==========================================
+# ==========================================================
+# 11. TẠO LỊCH HỌC ĐỊNH KỲ
+# ==========================================================
 
 def create_recurring_schedules(
     *,
@@ -513,7 +677,8 @@ def create_recurring_schedules(
     )
 
     schedule_debug(
-        f"Giảng viên ID: {teacher.pk if teacher else None}"
+        f"Giảng viên ID: "
+        f"{teacher.pk if teacher else None}"
     )
 
     schedule_debug(
@@ -524,9 +689,9 @@ def create_recurring_schedules(
         f"Thứ học: {weekdays}"
     )
 
-    # --------------------------------------
-    # KIỂM TRA GIỜ HỌC
-    # --------------------------------------
+    # ======================================================
+    # 11.1. KIỂM TRA GIỜ HỌC
+    # ======================================================
 
     if end_time <= start_time:
 
@@ -534,12 +699,12 @@ def create_recurring_schedules(
             "Giờ kết thúc phải lớn hơn giờ bắt đầu."
         )
 
-    # --------------------------------------
-    # SINH DANH SÁCH NGÀY HỌC
-    # --------------------------------------
+    # ======================================================
+    # 11.2. SINH DANH SÁCH NGÀY HỌC
+    # ======================================================
 
     schedule_debug(
-        "SERVICE DEBUG 1: Bắt đầu sinh ngày học"
+        "Bắt đầu sinh ngày học."
     )
 
     dates = generate_recurring_dates(
@@ -556,100 +721,154 @@ def create_recurring_schedules(
         )
 
     schedule_debug(
-        f"SERVICE DEBUG 2: Có {len(dates)} buổi học"
+        f"Đã sinh {len(dates)} ngày học."
     )
 
-    # --------------------------------------
-    # KIỂM TRA TRÙNG LỊCH
-    # --------------------------------------
-
-    all_conflicts = []
-
-    schedule_debug(
-        "SERVICE DEBUG 3: Bắt đầu kiểm tra trùng lịch"
-    )
-
-    for index, class_date in enumerate(
-        dates,
-        start=1,
-    ):
-
-        schedule_debug(
-            f"Kiểm tra trùng lịch {index}/{len(dates)}: "
-            f"{class_date}"
-        )
-
-        conflicts = find_conflicts(
-            class_group=class_group,
-            teacher=teacher,
-            class_date=class_date,
-            start_time=start_time,
-            end_time=end_time,
-            delivery_mode=delivery_mode,
-            location=location,
-            room=location,
-        )
-
-        if conflicts:
-
-            all_conflicts.append(
-                {
-                    "date": class_date,
-                    "conflicts": conflicts,
-                }
-            )
-
-    schedule_debug(
-        "SERVICE DEBUG 4: Đã kiểm tra xong trùng lịch"
-    )
-
-    if all_conflicts:
-
-        lines = []
-
-        for item in all_conflicts:
-
-            date_label = item["date"].strftime(
-                "%d/%m/%Y"
-            )
-
-            reasons = "; ".join(
-                conflict["message"]
-                for conflict in item["conflicts"]
-            )
-
-            lines.append(
-                f"- {date_label}: {reasons}"
-            )
-
-        raise ValidationError(
-            "\n".join(lines)
-        )
-
-    # --------------------------------------
-    # TẠO LỊCH VÀ THÔNG BÁO
-    # --------------------------------------
+    # ======================================================
+    # 11.3. TẠO LỊCH VÀ THÔNG BÁO
+    # ======================================================
 
     created = []
-
-    schedule_debug(
-        "SERVICE DEBUG 5: Bắt đầu transaction.atomic()"
-    )
 
     try:
 
         with transaction.atomic():
 
-            # Chỉ cập nhật giảng viên sau khi
-            # đã kiểm tra xung đột lịch.
+            # ==============================================
+            # KHÓA KHÓA HỌC
+            # ==============================================
+
+            # Thống nhất thứ tự khóa với
+            # thuật toán phân lớp tự động.
+
+            course_id = class_group.course_id
+
+            Course.objects.select_for_update().get(
+                pk=course_id
+            )
+
+            # ==============================================
+            # KHÓA VÀ ĐỌC LẠI LỚP HỌC
+            # ==============================================
+
+            class_group = (
+                CourseClass.objects
+                .select_for_update()
+                .get(
+                    pk=class_group.pk,
+                    course_id=course_id,
+                )
+            )
+
+            # ==============================================
+            # KIỂM TRA ĐIỀU KIỆN MỞ LỚP
+            # ==============================================
+
+            # Lớp phải chưa bị đóng và có đủ
+            # số học viên đã thanh toán tối thiểu.
+            #
+            # Nếu chưa đủ sĩ số thì dừng giao dịch,
+            # không tạo lịch và không gửi thông báo.
+
+            validate_class_open(class_group)
+
+            schedule_debug(
+                f"Lớp đủ điều kiện mở: "
+                f"{class_group.student_count}/"
+                f"{class_group.max_students} học viên."
+            )
+
+            # ==============================================
+            # KIỂM TRA TRÙNG LỊCH
+            # ==============================================
+
+            all_conflicts = []
+
+            schedule_debug(
+                "Bắt đầu kiểm tra trùng lịch."
+            )
+
+            for index, class_date in enumerate(
+                dates,
+                start=1,
+            ):
+
+                schedule_debug(
+                    f"Kiểm tra trùng lịch "
+                    f"{index}/{len(dates)}: "
+                    f"{class_date}"
+                )
+
+                conflicts = find_conflicts(
+                    class_group=class_group,
+
+                    teacher=teacher,
+
+                    class_date=class_date,
+
+                    start_time=start_time,
+
+                    end_time=end_time,
+
+                    delivery_mode=delivery_mode,
+
+                    location=location,
+
+                    room=location,
+                )
+
+                if conflicts:
+
+                    all_conflicts.append(
+                        {
+                            "date": class_date,
+
+                            "conflicts": conflicts,
+                        }
+                    )
+
+            schedule_debug(
+                "Đã kiểm tra xong trùng lịch."
+            )
+
+            # ==============================================
+            # XỬ LÝ KHI CÓ LỊCH BỊ TRÙNG
+            # ==============================================
+
+            if all_conflicts:
+
+                lines = []
+
+                for item in all_conflicts:
+
+                    date_label = item["date"].strftime(
+                        "%d/%m/%Y"
+                    )
+
+                    reasons = "; ".join(
+                        conflict["message"]
+                        for conflict in item["conflicts"]
+                    )
+
+                    lines.append(
+                        f"- {date_label}: {reasons}"
+                    )
+
+                raise ValidationError(
+                    "\n".join(lines)
+                )
+
+            # ==============================================
+            # PHÂN CÔNG GIẢNG VIÊN
+            # ==============================================
+
             if (
-                class_group
-                and teacher
+                teacher
                 and not class_group.teacher_id
             ):
 
                 schedule_debug(
-                    "Đang phân công giảng viên cho lớp..."
+                    "Đang phân công giảng viên cho lớp."
                 )
 
                 class_group.teacher = teacher
@@ -658,116 +877,184 @@ def create_recurring_schedules(
                     update_fields=["teacher"]
                 )
 
+            # ==============================================
+            # XÁC ĐỊNH SỐ BUỔI BẮT ĐẦU
+            # ==============================================
+
+            next_session_number = (
+                get_next_session_number(
+                    class_group
+                )
+            )
+
+            schedule_debug(
+                f"Bắt đầu đánh số từ buổi "
+                f"{next_session_number}"
+            )
+
+            # ==============================================
+            # TẠO TỪNG BUỔI HỌC
+            # ==============================================
+
             for index, class_date in enumerate(
                 dates,
                 start=1,
             ):
+
+                session_number = (
+                    next_session_number
+                    + index
+                    - 1
+                )
+
+                session_title = build_session_title(
+                    session_number,
+                    title,
+                )
 
                 schedule_debug(
                     "------------------------------------"
                 )
 
                 schedule_debug(
-                    f"SERVICE DEBUG 6: "
-                    f"Đang tạo buổi {index}/{len(dates)} "
+                    f"Đang tạo {session_title} "
                     f"- {class_date}"
                 )
 
+                # ==========================================
+                # KHỞI TẠO ĐỐI TƯỢNG LỊCH HỌC
+                # ==========================================
+
                 schedule = Schedule(
                     class_group=class_group,
+
                     teacher=teacher,
+
                     class_date=class_date,
+
                     day_of_week=WEEKDAY_LABELS[
                         class_date.weekday()
                     ],
+
                     start_time=start_time,
+
                     end_time=end_time,
+
                     delivery_mode=delivery_mode,
+
                     room=location,
+
                     location=location,
+
                     meeting_link=meeting_link,
-                    title=title,
+
+                    # Tiêu đề tự động theo số buổi.
+
+                    title=session_title,
+
                     content=content,
+
                     note=note,
                 )
 
-                # --------------------------
-                # KIỂM TRA MODEL
-                # --------------------------
+                # ==========================================
+                # KIỂM TRA DỮ LIỆU MODEL
+                # ==========================================
 
                 schedule_debug(
-                    "SERVICE DEBUG 7: "
                     "Bắt đầu schedule.full_clean()"
                 )
 
                 schedule.full_clean()
 
                 schedule_debug(
-                    "SERVICE DEBUG 8: "
                     "Hoàn thành schedule.full_clean()"
                 )
 
-                # --------------------------
+                # ==========================================
                 # LƯU LỊCH HỌC
-                # --------------------------
+                # ==========================================
 
                 schedule_debug(
-                    "SERVICE DEBUG 9: "
                     "Bắt đầu schedule.save()"
                 )
 
                 schedule.save()
 
                 schedule_debug(
-                    f"SERVICE DEBUG 10: "
                     f"Đã lưu lịch ID={schedule.pk}"
                 )
 
-                # --------------------------
-                # TẠO THÔNG BÁO
-                # --------------------------
+                # ==========================================
+                # TẠO THÔNG BÁO LỊCH HỌC
+                # ==========================================
 
                 schedule_debug(
-                    "SERVICE DEBUG 11: "
-                    "Bắt đầu tạo thông báo"
+                    "Bắt đầu tạo thông báo."
                 )
 
                 create_schedule_notifications(
                     schedule=schedule,
+
                     actor=actor,
+
                     action_label="Tạo lịch học",
+
                     detail_message=(
                         "Admin đã tạo lịch học mới."
                     ),
                 )
 
                 schedule_debug(
-                    "SERVICE DEBUG 12: "
-                    "Hoàn thành tạo thông báo"
+                    "Hoàn thành tạo thông báo."
                 )
+
+                # ==========================================
+                # THÊM LỊCH VÀO DANH SÁCH KẾT QUẢ
+                # ==========================================
 
                 created.append(schedule)
 
         schedule_debug(
-            "SERVICE DEBUG 13: "
-            "Transaction đã commit thành công"
+            "Đã hoàn thành transaction."
         )
+
+    # ======================================================
+    # 11.4. XỬ LÝ LỖI NGHIỆP VỤ
+    # ======================================================
+
+    except ValidationError as exc:
+
+        schedule_debug(
+            f"Lỗi nghiệp vụ: "
+            f"{' '.join(exc.messages)}"
+        )
+
+        raise
+
+    # ======================================================
+    # 11.5. XỬ LÝ LỖI HỆ THỐNG
+    # ======================================================
 
     except Exception:
 
         schedule_debug(
-            "SERVICE ERROR: Có lỗi trong quá trình tạo lịch"
+            "Có lỗi trong quá trình tạo lịch."
         )
 
         traceback.print_exc()
 
         raise
 
+    # ======================================================
+    # 11.6. TRẢ VỀ DANH SÁCH LỊCH ĐÃ TẠO
+    # ======================================================
+
     elapsed = time.monotonic() - started
 
     schedule_debug(
-        f"SERVICE DEBUG 14: Hoàn thành "
-        f"{len(created)} buổi sau {elapsed:.2f} giây"
+        f"Hoàn thành {len(created)} buổi học "
+        f"sau {elapsed:.2f} giây."
     )
 
     return created

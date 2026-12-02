@@ -1,4 +1,409 @@
 {% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
 {% block content %}
-<div class="panel"><div class="filters"><a class="btn btn-outline" href="?date={{ prev_date }}">‹ Tuần trước</a><a class="btn" href="?date={{ today_date }}">Hiện tại</a><a class="btn btn-outline" href="?date={{ next_date }}">Tuần sau ›</a><b>{{ monday|date:"d/m/Y" }} – {{ sunday|date:"d/m/Y" }}</b></div><div class="weekscroll"><div class="week"><div class="dayhead">Ca học</div>{% for day in days %}<div class="dayhead">{{ day.weekday }}<br>{{ day.date|date:"d/m/Y" }}</div>{% endfor %}<div class="dayhead">Sáng</div>{% for day in days %}<div>{% for s in day.slots.morning %}<div class="session {% if s.status == 'cancelled' %}cancelled{% endif %}">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}<strong>{{ s.title }}</strong>{{ s.class_group.course.title }}<br>{{ s.class_group.name }}<br>{{ s.get_status_display }}</div>{% endfor %}</div>{% endfor %}<div class="dayhead">Chiều</div>{% for day in days %}<div>{% for s in day.slots.afternoon %}<div class="session {% if s.status == 'cancelled' %}cancelled{% endif %}">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}<strong>{{ s.title }}</strong>{{ s.class_group.course.title }}<br>{{ s.class_group.name }}<br>{{ s.get_status_display }}</div>{% endfor %}</div>{% endfor %}<div class="dayhead">Tối</div>{% for day in days %}<div>{% for s in day.slots.evening %}<div class="session {% if s.status == 'cancelled' %}cancelled{% endif %}">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}<strong>{{ s.title }}</strong>{{ s.class_group.course.title }}<br>{{ s.class_group.name }}<br>{{ s.get_status_display }}</div>{% endfor %}</div>{% endfor %}</div></div></div><div class="panel"><a class="btn btn-outline" href="{% url 'courses:teacher_schedule_list' %}">Mở trang lịch dạy chi tiết hiện có</a></div>
+
+<style>
+    /* ========================================
+       THỜI KHÓA BIỂU GIẢNG VIÊN
+    ======================================== */
+
+    .timetable-panel {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* THANH ĐIỀU HƯỚNG TUẦN */
+
+    .timetable-panel .filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .timetable-panel .filters b {
+        font-size: 15px;
+        color: #1e293b;
+    }
+
+    /* KHUNG THỜI KHÓA BIỂU */
+
+    .timetable-panel .weekscroll {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .timetable-panel .week {
+        display: grid;
+
+        grid-template-columns:
+            65px repeat(7, minmax(0, 1fr));
+
+        width: 100%;
+        min-width: 0;
+
+        border-top: 1px solid #dbe3ef;
+        border-left: 1px solid #dbe3ef;
+
+        background: #ffffff;
+    }
+
+    /* CÁC Ô TRONG BẢNG */
+
+    .timetable-panel .week > div {
+        min-width: 0;
+        padding: 8px;
+
+        border-right: 1px solid #dbe3ef;
+        border-bottom: 1px solid #dbe3ef;
+    }
+
+    /* TIÊU ĐỀ NGÀY VÀ CA HỌC */
+
+    .timetable-panel .week .dayhead {
+        background: #eff5fc;
+
+        color: #1e293b;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.6;
+
+        text-align: center;
+        padding: 12px 4px;
+    }
+
+    .timetable-date {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+    }
+
+    .timetable-panel .week .shift-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Ô LỊCH HỌC */
+
+    .timetable-panel .week .schedule-cell {
+        min-height: 135px;
+        padding: 7px;
+        background: #ffffff;
+    }
+
+    /* THẺ THÔNG TIN BUỔI HỌC */
+
+    .timetable-panel .session {
+        width: 100%;
+        min-width: 0;
+
+        padding: 10px 8px;
+        margin: 0 0 7px;
+
+        background: #eaf1ff;
+
+        border: none;
+        border-left: 3px solid #2563eb;
+        border-radius: 6px;
+
+        color: #334155;
+        font-size: 12px;
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
+    }
+
+    .timetable-panel .session:last-child {
+        margin-bottom: 0;
+    }
+
+    /* GIỜ HỌC */
+
+    .session-time {
+        display: block;
+        margin-bottom: 5px;
+
+        font-size: 11px;
+        font-weight: 500;
+        color: #475569;
+    }
+
+    /* TÊN MÔN HỌC */
+
+    .timetable-panel .session .session-course {
+        display: block;
+        margin: 0 0 5px;
+
+        font-size: 13px;
+        font-weight: 700;
+        color: #1d4ed8;
+    }
+
+    /* TÊN LỚP VÀ PHÒNG HỌC */
+
+    .session-class,
+    .session-room {
+        display: block;
+        font-size: 12px;
+        color: #334155;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
+
+        .timetable-panel .week {
+            min-width: 760px;
+
+            grid-template-columns:
+                60px repeat(7, minmax(100px, 1fr));
+        }
+
+        .timetable-panel .weekscroll {
+            overflow-x: auto;
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .timetable-panel .filters {
+            gap: 8px;
+        }
+
+        .timetable-panel .filters b {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+    }
+</style>
+
+
+<!-- ========================================
+     THỜI KHÓA BIỂU
+======================================== -->
+
+<div class="panel timetable-panel">
+
+    <!-- ĐIỀU HƯỚNG TUẦN -->
+
+    <div class="filters">
+
+        <a class="btn btn-outline"
+           href="?date={{ prev_date }}">
+            ‹ Tuần trước
+        </a>
+
+        <a class="btn"
+           href="?date={{ today_date }}">
+            Hiện tại
+        </a>
+
+        <a class="btn btn-outline"
+           href="?date={{ next_date }}">
+            Tuần sau ›
+        </a>
+
+        <b>
+            {{ monday|date:"d/m/Y" }}
+            –
+            {{ sunday|date:"d/m/Y" }}
+        </b>
+
+    </div>
+
+
+    <!-- BẢNG THỜI KHÓA BIỂU -->
+
+    <div class="weekscroll">
+
+        <div class="week">
+
+            <!-- TIÊU ĐỀ CỘT -->
+
+            <div class="dayhead shift-head">
+                Ca học
+            </div>
+
+            {% for day in days %}
+
+                <div class="dayhead">
+
+                    {{ day.weekday }}
+
+                    <span class="timetable-date">
+                        {{ day.date|date:"d/m/Y" }}
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- ========================================
+                 CA SÁNG
+            ======================================== -->
+
+            <div class="dayhead shift-head">
+                Sáng
+            </div>
+
+            {% for day in days %}
+
+                <div class="schedule-cell">
+
+                    {% for s in day.slots.morning %}
+
+                        {% if s.status != 'cancelled' %}
+
+                            <div class="session">
+
+                                <span class="session-time">
+                                    {{ s.start_time|time:"H:i" }}
+                                    –
+                                    {{ s.end_time|time:"H:i" }}
+                                </span>
+
+                                <strong class="session-course">
+                                    {{ s.class_group.course.title }}
+                                </strong>
+
+                                <span class="session-class">
+                                    {{ s.class_group.name }}
+                                </span>
+
+                                <span class="session-room">
+                                    Phòng:
+                                    {% firstof s.room s.location "Chưa cập nhật" %}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- ========================================
+                 CA CHIỀU
+            ======================================== -->
+
+            <div class="dayhead shift-head">
+                Chiều
+            </div>
+
+            {% for day in days %}
+
+                <div class="schedule-cell">
+
+                    {% for s in day.slots.afternoon %}
+
+                        {% if s.status != 'cancelled' %}
+
+                            <div class="session">
+
+                                <span class="session-time">
+                                    {{ s.start_time|time:"H:i" }}
+                                    –
+                                    {{ s.end_time|time:"H:i" }}
+                                </span>
+
+                                <strong class="session-course">
+                                    {{ s.class_group.course.title }}
+                                </strong>
+
+                                <span class="session-class">
+                                    {{ s.class_group.name }}
+                                </span>
+
+                                <span class="session-room">
+                                    Phòng:
+                                    {% firstof s.room s.location "Chưa cập nhật" %}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- ========================================
+                 CA TỐI
+            ======================================== -->
+
+            <div class="dayhead shift-head">
+                Tối
+            </div>
+
+            {% for day in days %}
+
+                <div class="schedule-cell">
+
+                    {% for s in day.slots.evening %}
+
+                        {% if s.status != 'cancelled' %}
+
+                            <div class="session">
+
+                                <span class="session-time">
+                                    {{ s.start_time|time:"H:i" }}
+                                    –
+                                    {{ s.end_time|time:"H:i" }}
+                                </span>
+
+                                <strong class="session-course">
+                                    {{ s.class_group.course.title }}
+                                </strong>
+
+                                <span class="session-class">
+                                    {{ s.class_group.name }}
+                                </span>
+
+                                <span class="session-room">
+                                    Phòng:
+                                    {% firstof s.room s.location "Chưa cập nhật" %}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- LỊCH GIẢNG DẠY CHI TIẾT -->
+
+<div class="panel">
+
+    <a class="btn btn-outline"
+       href="{% url 'courses:teacher_schedule_list' %}">
+        Xem lịch giảng dạy chi tiết
+    </a>
+
+</div>
+
 {% endblock %}

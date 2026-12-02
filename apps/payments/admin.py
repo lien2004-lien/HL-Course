@@ -3,6 +3,7 @@ import logging
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
@@ -24,13 +25,13 @@ class PaymentAdmin(admin.ModelAdmin):
 
     list_display = (
         "student",
-    "course",
-    "so_tien_hien_thi",
-    "status_badge",
-    "payment_proof_preview",
-    "created_date",
-    "paid_date",
-    "approve_link",
+        "course",
+        "so_tien_hien_thi",
+        "status_badge",
+        "payment_proof_preview",
+        "created_date",
+        "paid_date",
+        "approve_link",
     )
 
     list_filter = (
@@ -61,7 +62,8 @@ class PaymentAdmin(admin.ModelAdmin):
         "paid_date",
     )
 
-    # Không cho duyệt hàng loạt khi chưa đối soát từng giao dịch
+    # Không cho duyệt hàng loạt khi chưa đối soát
+    # từng giao dịch
     actions = None
 
     change_list_template = (
@@ -69,7 +71,29 @@ class PaymentAdmin(admin.ModelAdmin):
     )
 
     # ==========================================
-    # 2. KIỂM TRA QUYỀN ADMIN
+    # 2. LỌC GIAO DỊCH THANH TOÁN
+    # ==========================================
+
+    def get_queryset(self, request):
+
+        queryset = super().get_queryset(request)
+
+        # Chỉ hiển thị giao dịch đã gửi biên lai
+        # hoặc đã thanh toán thành công.
+        #
+        # Giao dịch mới đăng ký khóa học nhưng
+        # chưa gửi biên lai sẽ không xuất hiện.
+
+        return queryset.filter(
+            (
+                Q(payment_proof__isnull=False)
+                & ~Q(payment_proof="")
+            )
+            | Q(status=Payment.Status.PAID)
+        )
+
+    # ==========================================
+    # 3. KIỂM TRA QUYỀN ADMIN
     # ==========================================
 
     def has_approval_permission(self, request):
@@ -84,7 +108,7 @@ class PaymentAdmin(admin.ModelAdmin):
         )
 
     # ==========================================
-    # 3. HIỂN THỊ TRẠNG THÁI THANH TOÁN
+    # 4. HIỂN THỊ TRẠNG THÁI THANH TOÁN
     # ==========================================
 
     @admin.display(
@@ -132,7 +156,7 @@ class PaymentAdmin(admin.ModelAdmin):
         return obj.get_status_display()
 
     # ==========================================
-    # 4. HIỂN THỊ NGÀY TẠO
+    # 5. HIỂN THỊ NGÀY TẠO
     # ==========================================
 
     @admin.display(
@@ -149,7 +173,7 @@ class PaymentAdmin(admin.ModelAdmin):
         ).strftime("%d/%m/%Y %H:%M")
 
     # ==========================================
-    # 5. HIỂN THỊ NGÀY DUYỆT
+    # 6. HIỂN THỊ NGÀY DUYỆT
     # ==========================================
 
     @admin.display(
@@ -166,7 +190,7 @@ class PaymentAdmin(admin.ModelAdmin):
         ).strftime("%d/%m/%Y %H:%M")
 
     # ==========================================
-    # 6. NÚT XỬ LÝ THANH TOÁN
+    # 7. NÚT XỬ LÝ THANH TOÁN
     # ==========================================
 
     @admin.display(description="Xử lý thanh toán")
@@ -209,7 +233,7 @@ class PaymentAdmin(admin.ModelAdmin):
         )
 
     # ==========================================
-    # 7. URL XỬ LÝ THANH TOÁN
+    # 8. URL XỬ LÝ THANH TOÁN
     # ==========================================
 
     def get_urls(self):
@@ -227,7 +251,7 @@ class PaymentAdmin(admin.ModelAdmin):
         return custom_urls + super().get_urls()
 
     # ==========================================
-    # 8. TRANG DUYỆT / TỪ CHỐI THANH TOÁN
+    # 9. TRANG DUYỆT / TỪ CHỐI THANH TOÁN
     # ==========================================
 
     def approve_payment_view(self, request, payment_id):
@@ -245,6 +269,22 @@ class PaymentAdmin(admin.ModelAdmin):
             ),
             pk=payment_id,
         )
+
+        # Không cho mở trang xử lý giao dịch
+        # chưa gửi biên lai.
+        if (
+            not payment.payment_proof
+            and payment.status != Payment.Status.PAID
+        ):
+            self.message_user(
+                request,
+                "Học viên chưa gửi biên lai thanh toán.",
+                messages.WARNING,
+            )
+
+            return redirect(
+                "admin:payments_payment_changelist"
+            )
 
         if request.method == "POST":
 
@@ -362,7 +402,7 @@ class PaymentAdmin(admin.ModelAdmin):
         )
 
     # ==========================================
-    # 9. HÀM DUYỆT THANH TOÁN
+    # 10. HÀM DUYỆT THANH TOÁN
     # ==========================================
 
     def _approve_one(self, payment_id):
@@ -466,7 +506,7 @@ class PaymentAdmin(admin.ModelAdmin):
             )
 
     # ==========================================
-    # 10. HÀM TỪ CHỐI THANH TOÁN
+    # 11. HÀM TỪ CHỐI THANH TOÁN
     # ==========================================
 
     def _reject_one(self, payment_id, rejection_reason):
@@ -567,7 +607,7 @@ class PaymentAdmin(admin.ModelAdmin):
             )
 
     # ==========================================
-    # 11. HIỂN THỊ ẢNH BIÊN LAI TRONG DANH SÁCH
+    # 12. HIỂN THỊ ẢNH BIÊN LAI TRONG DANH SÁCH
     # ==========================================
 
     @admin.display(description="Ảnh xác nhận")
@@ -589,7 +629,7 @@ class PaymentAdmin(admin.ModelAdmin):
         )
 
     # ==========================================
-    # 12. HIỂN THỊ ẢNH BIÊN LAI TRONG CHI TIẾT
+    # 13. HIỂN THỊ ẢNH BIÊN LAI TRONG CHI TIẾT
     # ==========================================
 
     @admin.display(
@@ -612,8 +652,8 @@ class PaymentAdmin(admin.ModelAdmin):
             obj.payment_proof.url,
         )
 
-        # ==========================================
-    # HIỂN THỊ SỐ TIỀN THEO ĐỊNH DẠNG VIỆT NAM
+    # ==========================================
+    # 14. HIỂN THỊ SỐ TIỀN THEO ĐỊNH DẠNG VIỆT NAM
     # ==========================================
 
     @admin.display(
@@ -621,6 +661,7 @@ class PaymentAdmin(admin.ModelAdmin):
         ordering="amount",
     )
     def so_tien_hien_thi(self, obj):
+
         if obj.amount is None:
             return "—"
 

@@ -1,9 +1,9 @@
-
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
+
 from apps.accounts.models import User
 
-from django.utils import timezone
 
 # ==========================================
 # 1. KHÓA HỌC
@@ -20,7 +20,6 @@ class Course(models.Model):
         verbose_name="mô tả",
     )
 
-    # Ảnh đại diện khóa học
     image = models.ImageField(
         upload_to="courses/",
         null=True,
@@ -96,6 +95,9 @@ class CourseClass(models.Model):
         verbose_name="sĩ số tối đa",
     )
 
+    # True: lớp chưa bị đóng, vẫn được tiếp nhận học viên.
+    # Không đồng nghĩa với việc lớp đã đủ sĩ số mở lớp.
+
     is_active = models.BooleanField(
         default=True,
         verbose_name="đang hoạt động",
@@ -113,18 +115,157 @@ class CourseClass(models.Model):
     def __str__(self):
         return f"{self.course.title} - {self.name}"
 
+    # ==========================================
+    # KIỂM TRA SĨ SỐ HỢP LỆ
+    # ==========================================
+
+    def clean(self):
+        super().clean()
+
+        errors = {}
+
+        if self.min_students is not None:
+            if self.min_students < 1:
+                errors["min_students"] = (
+                    "Sĩ số tối thiểu phải lớn hơn 0."
+                )
+
+        if self.max_students is not None:
+            if self.max_students < 1:
+                errors["max_students"] = (
+                    "Sĩ số tối đa phải lớn hơn 0."
+                )
+
+        if (
+            self.min_students is not None
+            and self.max_students is not None
+            and self.min_students > self.max_students
+        ):
+            errors["max_students"] = (
+                "Sĩ số tối đa không được nhỏ hơn "
+                "sĩ số tối thiểu."
+            )
+
+        if errors:
+            raise ValidationError(errors)
+
+    # ==========================================
+    # ĐẾM HỌC VIÊN ĐÃ THANH TOÁN
+    # ==========================================
+
     @property
     def student_count(self):
+
+        if not self.pk:
+            return 0
+
         return self.enrollments.filter(
             payment__status="paid"
         ).count()
+
+    # ==========================================
+    # KIỂM TRA LỚP ĐÃ ĐẦY
+    # ==========================================
 
     @property
     def is_full(self):
         return self.student_count >= self.max_students
 
+    # ==========================================
+    # KIỂM TRA ĐỦ SĨ SỐ TỐI THIỂU
+    # ==========================================
+
+    @property
+    def has_minimum_students(self):
+        return self.student_count >= self.min_students
+
+    # ==========================================
+    # KIỂM TRA ĐIỀU KIỆN MỞ LỚP
+    # ==========================================
+
+    @property
+    def is_open(self):
+
+        return (
+            self.is_active
+            and self.has_minimum_students
+        )
+
+    # ==========================================
+    # KIỂM TRA LỚP ĐANG CHỜ ĐỦ SĨ SỐ
+    # ==========================================
+
+    @property
+    def is_waiting(self):
+
+        return (
+            self.is_active
+            and not self.has_minimum_students
+        )
+
+    # ==========================================
+    # SỐ HỌC VIÊN CẦN THÊM ĐỂ MỞ LỚP
+    # ==========================================
+
+    @property
+    def students_needed(self):
+
+        return max(
+            0,
+            self.min_students - self.student_count
+        )
+
+    # ==========================================
+    # SỐ CHỖ TRỐNG CÒN LẠI
+    # ==========================================
+
+    @property
+    def remaining_slots(self):
+
+        return max(
+            0,
+            self.max_students - self.student_count
+        )
+
+    # ==========================================
+    # KIỂM TRA CÓ THỂ TIẾP NHẬN HỌC VIÊN
+    # ==========================================
+
+    @property
+    def can_accept_students(self):
+
+        return (
+            self.is_active
+            and not self.is_full
+        )
+
+    # ==========================================
+    # TRẠNG THÁI LỚP HỌC
+    # ==========================================
+
+    @property
+    def display_status(self):
+
+        if not self.is_active:
+            return "Đã đóng lớp"
+
+        student_count = self.student_count
+
+        if student_count < self.min_students:
+            return "Chờ đủ sĩ số"
+
+        if student_count >= self.max_students:
+            return "Đã đủ sĩ số tối đa"
+
+        return "Đang hoạt động"
+
+    # ==========================================
+    # DANH SÁCH HỌC VIÊN ĐÃ THANH TOÁN
+    # ==========================================
+
     @property
     def paid_enrollments(self):
+
         return self.enrollments.filter(
             payment__status="paid"
         ).select_related(
@@ -247,14 +388,27 @@ class Schedule(models.Model):
     class Meta:
         verbose_name = "lịch học"
         verbose_name_plural = "lịch học"
-        ordering = ["class_date", "start_time", "id"]
+
+        ordering = [
+            "class_date",
+            "start_time",
+            "id",
+        ]
+
         indexes = [
-            models.Index(fields=["class_group", "class_date"]),
-            models.Index(fields=["teacher", "class_date"]),
-            models.Index(fields=["status", "class_date"]),
+            models.Index(
+                fields=["class_group", "class_date"]
+            ),
+            models.Index(
+                fields=["teacher", "class_date"]
+            ),
+            models.Index(
+                fields=["status", "class_date"]
+            ),
         ]
 
     def __str__(self):
+
         if self.class_date:
             return (
                 f"{self.class_group} - "
@@ -268,9 +422,13 @@ class Schedule(models.Model):
             f"{self.start_time}-{self.end_time}"
         )
 
+    # ==========================================
+    # HIỂN THỊ THỨ TRONG TUẦN
+    # ==========================================
+
     @property
     def display_weekday(self):
-        """Trả về thứ trong tuần bằng tiếng Việt."""
+
         if not self.class_date:
             return self.day_of_week or "Chưa xác định"
 
@@ -286,9 +444,12 @@ class Schedule(models.Model):
 
         return weekdays[self.class_date.weekday()]
 
+    # ==========================================
+    # HIỂN THỊ TRẠNG THÁI BUỔI HỌC
+    # ==========================================
+
     @property
     def display_status(self):
-        """Tự động xác định trạng thái theo ngày học."""
 
         if self.status == self.Status.CANCELLED:
             return "Đã hủy"
@@ -296,50 +457,128 @@ class Schedule(models.Model):
         if self.status == self.Status.COMPLETED:
             return "Đã hoàn thành"
 
-        if self.class_date and self.class_date < timezone.localdate():
+        if (
+            self.class_date
+            and self.class_date < timezone.localdate()
+        ):
             return "Đã hoàn thành"
 
         return "Sắp diễn ra"
 
+    # ==========================================
+    # KIỂM TRA DỮ LIỆU LỊCH HỌC
+    # ==========================================
+
     def clean(self):
 
-        if self.end_time <= self.start_time:
-            raise ValidationError(
-                {
-                    "end_time":
-                    "Giờ kết thúc phải lớn hơn giờ bắt đầu."
-                }
-            )
+        super().clean()
 
-        if self.teacher and self.teacher.role != "teacher":
-            raise ValidationError(
-                {
-                    "teacher":
-                    "Người phụ trách phải có vai trò giảng viên."
-                }
-            )
+        # --------------------------------------
+        # KIỂM TRA ĐIỀU KIỆN MỞ LỚP
+        # --------------------------------------
 
-        if self.class_group and self.teacher is None:
+        # Chỉ kiểm tra khi tạo lịch mới hoặc
+        # chuyển lịch sang một lớp khác.
+        # Không khóa việc chỉnh sửa, hủy lịch cũ.
+
+        if self.class_group_id:
+
+            is_new_schedule = self._state.adding
+            changed_class = False
+
+            if not is_new_schedule and self.pk:
+
+                old_class_id = (
+                    Schedule.objects
+                    .filter(pk=self.pk)
+                    .values_list(
+                        "class_group_id",
+                        flat=True,
+                    )
+                    .first()
+                )
+
+                changed_class = (
+                    old_class_id != self.class_group_id
+                )
+
+            if is_new_schedule or changed_class:
+
+                lop_hoc = self.class_group
+
+                if not lop_hoc.is_active:
+
+                    raise ValidationError({
+                        "class_group":
+                        "Lớp học đã đóng, "
+                        "không thể tạo lịch học."
+                    })
+
+                student_count = lop_hoc.student_count
+
+                if student_count < lop_hoc.min_students:
+
+                    raise ValidationError({
+                        "class_group": (
+                            f"Lớp hiện có {student_count}/"
+                            f"{lop_hoc.min_students} "
+                            "học viên đã thanh toán. "
+                            "Chưa đủ sĩ số để mở lớp "
+                            "và tạo lịch học."
+                        )
+                    })
+
+        # --------------------------------------
+        # KIỂM TRA THỜI GIAN
+        # --------------------------------------
+
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.end_time <= self.start_time
+        ):
+
+            raise ValidationError({
+                "end_time":
+                "Giờ kết thúc phải lớn hơn giờ bắt đầu."
+            })
+
+        # --------------------------------------
+        # KIỂM TRA GIẢNG VIÊN
+        # --------------------------------------
+
+        if (
+            self.teacher
+            and self.teacher.role != "teacher"
+        ):
+
+            raise ValidationError({
+                "teacher":
+                "Người phụ trách phải có vai trò giảng viên."
+            })
+
+        if self.class_group_id and self.teacher is None:
             self.teacher = self.class_group.teacher
+
+        # --------------------------------------
+        # KIỂM TRA HÌNH THỨC HỌC
+        # --------------------------------------
 
         if self.delivery_mode == self.DeliveryMode.ONLINE:
 
             if not self.meeting_link:
-                raise ValidationError(
-                    {
-                        "meeting_link":
-                        "Lớp trực tuyến cần có liên kết học."
-                    }
-                )
+
+                raise ValidationError({
+                    "meeting_link":
+                    "Lớp trực tuyến cần có liên kết học."
+                })
 
         elif not self.location and not self.room:
 
-            raise ValidationError(
-                {
-                    "location":
-                    "Lớp trực tiếp cần có địa điểm hoặc phòng học."
-                }
-            )
+            raise ValidationError({
+                "location":
+                "Lớp trực tiếp cần có địa điểm hoặc phòng học."
+            })
 
 
 # ==========================================

@@ -1,0 +1,276 @@
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
+{% block content %}
+
+<style>
+
+    /* ========================================
+       DANH SÁCH MÔN HỌC
+    ======================================== */
+
+    .attendance-courses {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .attendance-group {
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .attendance-group summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+
+        padding: 13px 18px;
+
+        background: #f8fafc;
+        color: #1e293b;
+
+        font-size: 15px;
+        font-weight: 600;
+
+        cursor: pointer;
+        list-style: none;
+        transition: 0.2s;
+    }
+
+    .attendance-group summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .attendance-group summary::after {
+        content: "▾";
+        color: #64748b;
+        font-size: 18px;
+    }
+
+    .attendance-group summary:hover {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .attendance-group[open] summary {
+        background: #eff6ff;
+        color: #2563eb;
+        border-bottom: 1px solid #dbe3ee;
+    }
+
+    .attendance-group[open] summary::after {
+        content: "▴";
+    }
+
+
+    /* ========================================
+       DANH SÁCH LỚP HỌC
+    ======================================== */
+
+    .attendance-classes {
+        padding: 4px 18px;
+    }
+
+    .attendance-class-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+
+        gap: 10px;
+        padding: 12px 0;
+
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .attendance-class-item:last-child {
+        border-bottom: none;
+    }
+
+    .attendance-class-name {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .attendance-class-item .btn {
+        padding: 9px 14px;
+        font-size: 13px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .attendance-hint {
+        color: #64748b;
+        font-size: 14px;
+        margin: 8px 0 0;
+        line-height: 1.6;
+    }
+
+    .attendance-empty {
+        color: #64748b;
+        font-size: 14px;
+        padding: 16px 0;
+    }
+
+
+    /* ========================================
+       GIAO DIỆN TRÊN MÀN HÌNH NHỎ
+    ======================================== */
+
+    @media (max-width: 600px) {
+
+        .attendance-group summary {
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .attendance-classes {
+            padding: 4px 12px;
+        }
+
+        .attendance-class-item {
+            gap: 8px;
+        }
+
+        .attendance-class-item .btn {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+    }
+
+</style>
+
+
+<!-- ========================================
+     ĐIỂM DANH HỌC VIÊN
+======================================== -->
+
+<div class="panel">
+
+    <h2>Điểm danh học viên</h2>
+
+    <p class="attendance-hint">
+        Chọn môn học và lớp cần thực hiện điểm danh.
+    </p>
+
+
+    <!-- DANH SÁCH MÔN HỌC -->
+
+    <div class="attendance-courses">
+
+        {% for course in khoa_hoc_giang_vien %}
+
+            <details
+                class="attendance-group"
+                name="attendance-course"
+            >
+
+                <!-- TÊN MÔN HỌC -->
+
+                <summary>
+
+                    <span>
+                        📚 {{ course.title }}
+                    </span>
+
+                </summary>
+
+
+                <!-- DANH SÁCH LỚP THUỘC MÔN HỌC -->
+
+                <div class="attendance-classes">
+
+                    {% for c in course.lop_cua_giang_vien %}
+
+                        <div class="attendance-class-item">
+
+                            <!-- TÊN LỚP -->
+
+                            <span class="attendance-class-name">
+
+                                👥 {{ c.name }}
+
+                            </span>
+
+
+                            <!-- NÚT ĐIỂM DANH -->
+
+                            <a
+                                class="btn"
+                                href="{% url 'diem_danh:danh_sach_buoi_hoc' c.id %}"
+                            >
+
+                                Điểm danh
+
+                            </a>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="attendance-empty">
+                            Chưa có lớp học.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+        {% empty %}
+
+            <p class="attendance-empty">
+
+                Bạn chưa được phân công giảng dạy lớp học nào.
+
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- ========================================
+     CHỈ MỞ MỘT MÔN HỌC TẠI MỘT THỜI ĐIỂM
+======================================== -->
+
+<script>
+
+    const attendanceGroups = document.querySelectorAll(
+        ".attendance-group"
+    );
+
+    attendanceGroups.forEach(function (group) {
+
+        group.addEventListener("toggle", function () {
+
+            if (group.open) {
+
+                attendanceGroups.forEach(function (otherGroup) {
+
+                    if (otherGroup !== group) {
+
+                        otherGroup.open = false;
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

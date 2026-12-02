@@ -1,4 +1,397 @@
 {% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
 {% block content %}
-<div class="panel"><h2>Gửi thông báo cho lớp</h2>{% for c in classes %}<a class="btn" href="{% url 'accounts:send_class_notification' c.id %}">Gửi tới {{ c.name }}</a>{% empty %}<p>Chưa có lớp.</p>{% endfor %}<p><a href="{% url 'accounts:teacher_notification_history' %}">Xem lịch sử gửi thông báo đầy đủ</a></p></div><div class="panel"><h2>Thông báo đã gửi gần đây</h2><div class="tablewrap"><table><tr><th>Thời gian</th><th>Lớp</th><th>Tiêu đề</th><th>Nội dung</th></tr>{% for n in notifications %}<tr><td>{{ n.created_at|date:"H:i d/m/Y" }}</td><td>{{ n.class_group.name }}</td><td>{{ n.title }}</td><td>{{ n.message|truncatechars:100 }}</td></tr>{% empty %}<tr><td colspan="4">Chưa có thông báo đã gửi.</td></tr>{% endfor %}</table></div></div>
+
+<style>
+    /* DANH SÁCH MÔN HỌC */
+
+    .notification-courses {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .notification-group {
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .notification-group summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 18px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+        transition: 0.2s;
+    }
+
+    .notification-group summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .notification-group summary::after {
+        content: "▾";
+        color: #64748b;
+        font-size: 18px;
+    }
+
+    .notification-group summary:hover {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .notification-group[open] summary {
+        background: #eff6ff;
+        color: #2563eb;
+        border-bottom: 1px solid #dbe3ee;
+    }
+
+    .notification-group[open] summary::after {
+        content: "▴";
+    }
+
+
+    /* DANH SÁCH LỚP */
+
+    .notification-classes {
+        padding: 4px 18px;
+    }
+
+    .notification-class-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .notification-class-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-class-name {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .notification-class-item .btn {
+        padding: 9px 14px;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+
+    /* LỊCH SỬ THÔNG BÁO */
+
+    .notification-history {
+        margin-top: 18px;
+        margin-bottom: 0;
+    }
+
+    .notification-history a {
+        color: #2563eb;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .notification-history a:hover {
+        text-decoration: underline;
+    }
+
+    .notification-hint {
+        color: #64748b;
+        font-size: 14px;
+        margin: 8px 0 0;
+    }
+
+
+    /* BẢNG THÔNG BÁO */
+
+    .notification-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .notification-table th,
+    .notification-table td {
+        padding: 12px;
+        font-size: 14px;
+        vertical-align: top;
+        line-height: 1.5;
+    }
+
+    .notification-time {
+        white-space: nowrap;
+        color: #475569;
+    }
+
+    .notification-course-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .notification-class {
+        white-space: nowrap;
+    }
+
+    .notification-message {
+        color: #475569;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-empty {
+        text-align: center;
+        color: #64748b;
+        padding: 25px !important;
+    }
+
+    @media (max-width: 600px) {
+
+        .notification-group summary {
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .notification-classes {
+            padding: 4px 12px;
+        }
+
+    }
+</style>
+
+
+<!-- ========================================
+     GỬI THÔNG BÁO CHO LỚP
+======================================== -->
+
+<div class="panel">
+
+    <h2>Gửi thông báo cho lớp</h2>
+
+    <p class="notification-hint">
+        Chọn môn học để xem danh sách lớp cần gửi thông báo.
+    </p>
+
+    {% regroup classes|dictsort:"course.id" by course as course_groups %}
+
+    <div class="notification-courses">
+
+        {% for group in course_groups %}
+
+            <details
+                class="notification-group"
+                name="notification-course"
+            >
+
+                <!-- TÊN MÔN HỌC -->
+
+                <summary>
+
+                    <span>
+                        📚 {{ group.grouper.title }}
+                    </span>
+
+                </summary>
+
+
+                <!-- DANH SÁCH LỚP THUỘC MÔN HỌC -->
+
+                <div class="notification-classes">
+
+                    {% for c in group.list %}
+
+                        <div class="notification-class-item">
+
+                            <span class="notification-class-name">
+
+                                👥 {{ c.name }}
+
+                            </span>
+
+                            <a
+                                class="btn"
+                                href="{% url 'accounts:send_class_notification' c.id %}"
+                            >
+
+                                Gửi thông báo
+
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+        {% empty %}
+
+            <p class="notification-hint">
+                Chưa có lớp học.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- XEM LỊCH SỬ THÔNG BÁO -->
+
+    <p class="notification-history">
+
+        <a href="{% url 'accounts:teacher_notification_history' %}">
+
+            Xem lịch sử gửi thông báo đầy đủ
+
+        </a>
+
+    </p>
+
+</div>
+
+
+<!-- ========================================
+     THÔNG BÁO ĐÃ GỬI GẦN ĐÂY
+======================================== -->
+
+<div class="panel">
+
+    <h2>Thông báo đã gửi gần đây</h2>
+
+    <div class="tablewrap">
+
+        <table class="notification-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Thời gian</th>
+
+                    <th>Môn học</th>
+
+                    <th>Lớp</th>
+
+                    <th>Tiêu đề</th>
+
+                    <th>Nội dung</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for n in notifications %}
+
+                    <tr>
+
+                        <td class="notification-time">
+
+                            {{ n.created_at|date:"H:i" }}
+
+                            <br>
+
+                            {{ n.created_at|date:"d/m/Y" }}
+
+                        </td>
+
+
+                        <td class="notification-course-name">
+
+                            {{ n.class_group.course.title|default:"—" }}
+
+                        </td>
+
+
+                        <td class="notification-class">
+
+                            {{ n.class_group.name|default:"—" }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ n.title }}
+
+                        </td>
+
+
+                        <td class="notification-message">
+
+                            {{ n.message|truncatechars:100 }}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="5" class="notification-empty">
+
+                            Chưa có thông báo đã gửi.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- CHỈ MỞ MỘT MÔN HỌC TẠI MỘT THỜI ĐIỂM -->
+
+<script>
+
+    const notificationGroups = document.querySelectorAll(
+        ".notification-group"
+    );
+
+    notificationGroups.forEach(function (group) {
+
+        group.addEventListener("toggle", function () {
+
+            if (group.open) {
+
+                notificationGroups.forEach(function (otherGroup) {
+
+                    if (otherGroup !== group) {
+
+                        otherGroup.open = false;
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+</script>
+
 {% endblock %}

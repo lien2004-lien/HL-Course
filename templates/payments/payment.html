@@ -4,125 +4,307 @@
 <html lang="vi">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Thanh toán khóa học - HL Course</title>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Thanh toán khóa học | HL-Course</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
 
         body {
             margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
             font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #1f2937;
+            font-size: 14px;
+            background: #f3f6fb;
+            color: #1e293b;
+            overflow: hidden;
         }
 
+
+        /* THANH TIÊU ĐỀ */
+
         .header {
+            flex-shrink: 0;
             background: #2563eb;
-            color: white;
-            padding: 18px 40px;
+            color: #ffffff;
+            padding: 14px 30px;
         }
 
         .header h2 {
             margin: 0;
+            font-size: 20px;
+            font-weight: 700;
         }
 
+
+        /* KHUNG TRANG THANH TOÁN */
+
         .container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
+            width: 100%;
+            max-width: 1060px;
+            flex: 1;
+            min-height: 0;
+            margin: 0 auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .payment-box {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 16px;
+            flex: 1;
+            min-height: 0;
         }
 
         .card {
-            background: white;
-            border-radius: 14px;
-            padding: 30px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
+            min-width: 0;
+            min-height: 0;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
         }
 
         .card h2 {
-            margin-top: 0;
+            margin: 0 0 14px;
+            font-size: 18px;
+            color: #1e293b;
         }
+
+
+        /* CỘT TRÁI - MÃ QR CỐ ĐỊNH */
 
         .qr-section {
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 14px;
         }
 
         .qr-section img {
+            display: block;
             width: 100%;
             max-width: 280px;
             height: auto;
-            border: 1px solid #e5e7eb;
+            border: 1px solid #e2e8f0;
             padding: 10px;
             border-radius: 10px;
         }
 
-        .qr-title {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 20px;
+        .qr-note {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
         }
+
+        .qr-note p {
+            margin: 4px 0;
+        }
+
+
+        /* CỘT PHẢI - THÔNG TIN THANH TOÁN */
+
+        .payment-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .payment-heading {
+            flex-shrink: 0;
+        }
+
+        .payment-heading h2 {
+            margin-bottom: 10px;
+        }
+
+        .course-name {
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-amount {
+            color: #2563eb;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 6px 0 12px;
+        }
+
+
+        /* THANH CUỘN RIÊNG BÊN PHẢI */
+
+        .payment-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            padding-right: 9px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+
+        .payment-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .payment-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .payment-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .payment-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+
+        /* CÁC DÒNG THÔNG TIN */
 
         .info-row {
             display: flex;
             justify-content: space-between;
-            gap: 20px;
-            padding: 13px 0;
-            border-bottom: 1px solid #e5e7eb;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 9px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
         .label {
-            color: #6b7280;
+            color: #64748b;
+            flex-shrink: 0;
         }
 
         .value {
-            font-weight: bold;
+            min-width: 0;
+            font-weight: 600;
             text-align: right;
             overflow-wrap: anywhere;
+            color: #1e293b;
         }
 
-        .amount {
-            color: #dc2626;
-            font-size: 22px;
+
+        /* NỘI DUNG CHUYỂN KHOẢN */
+
+        .transfer-box {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 12px;
+        }
+
+        .transfer-label {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
         }
 
         .transfer-content {
-            background: #eff6ff;
             color: #1d4ed8;
-            padding: 10px;
-            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            overflow-wrap: anywhere;
         }
 
+        .copy-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn-copy {
+            flex-shrink: 0;
+            border: 1px solid #bfdbfe;
+            background: #ffffff;
+            color: #2563eb;
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-copy:hover {
+            background: #dbeafe;
+        }
+
+
+        /* THÔNG TIN BỔ SUNG */
+
+        .extra-info {
+            margin-top: 10px;
+        }
+
+        .extra-info summary {
+            cursor: pointer;
+            font-size: 12px;
+            color: #64748b;
+            padding: 6px 0;
+        }
+
+
+        /* TRẠNG THÁI THANH TOÁN */
+
         .status {
-            margin-top: 20px;
-            padding: 18px;
+            margin-top: 12px;
+            padding: 10px 12px;
             border-radius: 8px;
-            text-align: center;
             line-height: 1.6;
+            font-size: 13px;
         }
 
         .status h3 {
-            margin-top: 0;
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .status p {
+            margin: 4px 0;
         }
 
         .pending {
             background: #fff7ed;
             color: #c2410c;
+            border: 1px solid #fed7aa;
         }
 
         .paid {
             background: #ecfdf5;
             color: #047857;
+            border: 1px solid #bbf7d0;
         }
 
         .rejected {
@@ -132,107 +314,188 @@
         }
 
         .cancelled {
-            background: #f3f4f6;
-            color: #4b5563;
-        }
-
-        .btn-pay {
-            width: 100%;
-            border: none;
-            background: #16a34a;
-            color: white;
-            padding: 15px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 20px;
-        }
-
-        .btn-pay:hover {
-            background: #15803d;
-        }
-
-        .btn-resubmit {
-            background: #2563eb;
-        }
-
-        .btn-resubmit:hover {
-            background: #1d4ed8;
-        }
-
-        .note {
-            margin-top: 20px;
-            background: #f9fafb;
-            padding: 15px;
-            border-radius: 8px;
-            color: #6b7280;
-            line-height: 1.6;
-        }
-
-        .upload-box {
-            margin-top: 18px;
-            padding: 18px;
-            border: 1px dashed #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-        }
-
-        .upload-box label {
-            display: block;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        .upload-box input {
-            width: 100%;
-            padding: 10px;
-        }
-
-        .checkbox-row {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-            align-items: center;
-            line-height: 1.5;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
         }
 
         .rejection-reason {
-            background: white;
-            border-left: 4px solid #dc2626;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 6px;
-            text-align: left;
-        }
-
-        .rejection-reason p {
-            margin-bottom: 0;
+            margin-top: 8px;
+            padding: 9px 10px;
+            background: #ffffff;
+            border-left: 3px solid #dc2626;
+            border-radius: 5px;
             overflow-wrap: anywhere;
         }
 
+
+        /* BIÊN LAI ĐÃ GỬI */
+
         .proof-preview {
-            margin-top: 18px;
-            padding: 15px;
-            background: #f8fafc;
+            margin-top: 12px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
+            padding: 10px 12px;
+            background: #f8fafc;
+        }
+
+        .proof-preview summary {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2563eb;
+            cursor: pointer;
         }
 
         .proof-preview img {
             display: block;
             max-width: 100%;
-            max-height: 250px;
+            max-height: 200px;
             object-fit: contain;
-            margin: 12px auto;
+            margin: 10px auto;
+            border-radius: 6px;
+        }
+
+        .proof-link {
+            display: block;
+            text-align: center;
+            color: #2563eb;
+            font-size: 12px;
+            text-decoration: none;
+            margin-top: 8px;
+        }
+
+
+        /* FORM GỬI BIÊN LAI */
+
+        .upload-box {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px dashed #cbd5e1;
             border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .upload-box label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .upload-box input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .upload-box input::file-selector-button {
+            padding: 7px 10px;
+            border: none;
+            border-radius: 6px;
+            background: #e8eefb;
+            color: #1d4ed8;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .upload-box small {
+            display: block;
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 12px 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .checkbox-row input {
+            flex-shrink: 0;
+            accent-color: #2563eb;
+            margin-top: 2px;
+        }
+
+
+        /* NÚT GỬI BIÊN LAI CỐ ĐỊNH */
+
+        .payment-actions {
+            flex-shrink: 0;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-pay {
+            display: block;
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 14px;
+            background: #2563eb;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-pay:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-outline {
+            background: #e8eefb;
+            color: #1d4ed8;
+        }
+
+        .btn-outline:hover {
+            background: #dbeafe;
+        }
+
+
+        /* GHI CHÚ */
+
+        .note {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 7px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+
+        /* THÔNG BÁO DJANGO */
+
+        .messages {
+            flex-shrink: 0;
+            max-height: 100px;
+            overflow-y: auto;
         }
 
         .alert {
-            padding: 14px 18px;
+            padding: 10px 14px;
             border-radius: 8px;
-            margin-bottom: 18px;
+            margin-bottom: 5px;
             background: #eff6ff;
             color: #1d4ed8;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .alert:last-child {
+            margin-bottom: 0;
         }
 
         .alert.error {
@@ -250,53 +513,145 @@
             color: #c2410c;
         }
 
-        @media (max-width: 800px) {
-            .payment-box {
-                grid-template-columns: 1fr;
+
+        /* THANH CUỐI TRANG */
+
+        .footer {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+
+        /* MÀN HÌNH THẤP HOẶC ĐIỆN THOẠI */
+
+        @media (max-height: 580px), (max-width: 760px) {
+
+            body {
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
             }
 
+            .container {
+                flex: none;
+                padding: 12px;
+            }
+
+            .payment-box {
+                flex: none;
+            }
+
+            .payment-scroll {
+                max-height: 420px;
+            }
+
+            .qr-section {
+                padding: 18px;
+            }
+
+        }
+
+        @media (max-width: 760px) {
+
             .header {
-                padding: 18px 20px;
+                padding: 14px 16px;
+            }
+
+            .header h2 {
+                font-size: 17px;
+            }
+
+            .payment-box {
+                grid-template-columns: 1fr;
+                gap: 12px;
             }
 
             .card {
-                padding: 22px;
+                padding: 15px;
             }
+
+            .payment-amount {
+                font-size: 25px;
+            }
+
+            .footer {
+                flex-wrap: wrap;
+            }
+
         }
+
     </style>
+
 </head>
+
 
 <body>
 
+
+<!-- THANH TIÊU ĐỀ -->
+
 <header class="header">
-    <h2>HL Course - Thanh toán khóa học</h2>
+
+    <h2>HL-Course — Thanh toán khóa học</h2>
+
 </header>
+
 
 <main class="container">
 
-    <!-- ======================================
-         THÔNG BÁO TỪ DJANGO
-    ======================================= -->
+
+    <!-- THÔNG BÁO TỪ DJANGO -->
 
     {% if messages %}
-        {% for message in messages %}
-            <div class="alert {{ message.tags }}">
-                {{ message }}
-            </div>
-        {% endfor %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <div class="alert {{ message.tags }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
     {% endif %}
+
 
     <div class="payment-box">
 
+
         <!-- ======================================
-             CỘT TRÁI: THÔNG TIN CHUYỂN KHOẢN
+             CỘT TRÁI: MÃ QR CHUYỂN KHOẢN
         ======================================= -->
 
         <section class="card qr-section">
 
             <div class="qr-title">
+
                 Thông tin chuyển khoản
+
             </div>
+
 
             {% if payment.status != "paid" and payment.status != "cancelled" %}
 
@@ -305,391 +660,598 @@
                     alt="Mã QR chuyển khoản"
                 >
 
-                <div class="note">
-                    Vui lòng kiểm tra số tài khoản,
-                    số tiền và nội dung chuyển khoản
-                    trước khi thực hiện giao dịch.
 
-                    <p>
-                        Sau khi chuyển khoản, hãy tải ảnh
-                        biên lai để Admin kiểm tra.
-                    </p>
+                <div class="qr-note">
 
-                    <strong>
-                        Gửi biên lai không đồng nghĩa
-                        với thanh toán đã được xác nhận.
-                    </strong>
+                    {% if payment.status == "rejected" %}
+
+                        <p>Kiểm tra lý do từ chối trước khi chuyển khoản bổ sung.</p>
+
+                        <p>Không chuyển lại toàn bộ học phí nếu không cần thiết.</p>
+
+                    {% elif payment.payment_proof %}
+
+                        <p>Biên lai của bạn đã được gửi.</p>
+
+                        <p>Không cần chuyển khoản lại trong lúc chờ duyệt.</p>
+
+                    {% else %}
+
+                        <p>Quét mã QR bằng ứng dụng ngân hàng.</p>
+
+                        <p>Kiểm tra số tiền và nội dung chuyển khoản.</p>
+
+                    {% endif %}
+
                 </div>
+
 
             {% elif payment.status == "paid" %}
 
                 <div class="status paid">
+
                     <h3>✓ Thanh toán thành công</h3>
-                    <p>
-                        Giao dịch đã được Admin xác nhận.
-                    </p>
+
+                    <p>Giao dịch đã được xác nhận.</p>
+
                 </div>
+
 
             {% else %}
 
                 <div class="status cancelled">
-                    Giao dịch đã bị hủy.
+
+                    <h3>Giao dịch đã bị hủy</h3>
+
+                    <p>Không thực hiện chuyển khoản.</p>
+
                 </div>
 
             {% endif %}
 
         </section>
 
+
         <!-- ======================================
-             CỘT PHẢI: CHI TIẾT THANH TOÁN
+             CỘT PHẢI: THÔNG TIN THANH TOÁN
         ======================================= -->
 
-        <section class="card">
+        <section class="card payment-card">
 
-            <h2>Thông tin thanh toán</h2>
 
-            <div class="info-row">
-                <span class="label">Mã thanh toán</span>
-                <span class="value">#{{ payment.id }}</span>
-            </div>
+            <!-- KHÓA HỌC VÀ SỐ TIỀN CỐ ĐỊNH -->
 
-            <div class="info-row">
-                <span class="label">Ngày đăng ký</span>
-                <span class="value">
-                    {{ payment.created_at|date:"d/m/Y H:i" }}
-                </span>
-            </div>
+            <div class="payment-heading">
 
-            <div class="info-row">
-                <span class="label">Học viên</span>
-                <span class="value">
-                    {{ payment.student.username }}
-                </span>
-            </div>
+                <h2>Thông tin thanh toán</h2>
 
-            <div class="info-row">
-                <span class="label">Khóa học</span>
-                <span class="value">
+                <div class="course-name">
+
                     {{ payment.course.title }}
-                </span>
-            </div>
 
-            <div class="info-row">
-                <span class="label">Ngân hàng</span>
-                <span class="value">{{ bank_name }}</span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Số tài khoản</span>
-                <span class="value">{{ bank_account }}</span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Chủ tài khoản</span>
-                <span class="value">{{ account_name }}</span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Số tiền</span>
-                <span class="value amount">
-                    {{ payment.amount|vnd }} vnđ
-                </span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Nội dung CK</span>
-                <span class="value transfer-content">
-                    {{ transfer_content }}
-                </span>
-            </div>
-
-            <!-- ======================================
-                 TRẠNG THÁI ĐÃ THANH TOÁN
-            ======================================= -->
-
-            {% if payment.status == "paid" %}
-
-                <div class="status paid">
-                    <h3>✓ Thanh toán thành công</h3>
-
-                    <p>
-                        Admin đã xác nhận thanh toán.
-                        Bạn có thể xem khóa học và
-                        lịch học được phân công.
-                    </p>
-
-                    {% if payment.paid_at %}
-                        <p>
-                            <strong>Ngày duyệt:</strong>
-                            {{ payment.paid_at|date:"d/m/Y H:i" }}
-                        </p>
-                    {% endif %}
                 </div>
 
-            <!-- ======================================
-                 TRẠNG THÁI ĐÃ HỦY
-            ======================================= -->
+                <div class="payment-amount">
 
-            {% elif payment.status == "cancelled" %}
+                    {{ payment.amount|vnd }}
 
-                <div class="status cancelled">
-                    <h3>Giao dịch đã bị hủy</h3>
-                    <p>
-                        Bạn không thể gửi biên lai
-                        cho giao dịch này.
-                    </p>
                 </div>
 
+            </div>
+
+
             <!-- ======================================
-                 TRẠNG THÁI BỊ TỪ CHỐI
+                 NỘI DUNG CÓ THỂ CUỘN
             ======================================= -->
 
-            {% elif payment.status == "rejected" %}
+            <div class="payment-scroll">
 
-                <div class="status rejected">
 
-                    <h3>✕ Thanh toán bị từ chối</h3>
+                <!-- THÔNG TIN CỐT LÕI -->
 
-                    <p>
-                        Admin đã kiểm tra và từ chối
-                        xác nhận thanh toán của bạn.
-                    </p>
+                <div class="info-row">
 
-                    <div class="rejection-reason">
-                        <strong>Lý do từ chối:</strong>
+                    <span class="label">Mã thanh toán</span>
 
-                        <p>
-                            {{ payment.rejection_reason|default:"Chưa có lý do cụ thể." }}
-                        </p>
+                    <span class="value">#{{ payment.id }}</span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="label">Học viên</span>
+
+                    <span class="value">
+
+                        {{ payment.student.get_full_name|default:payment.student.email }}
+
+                    </span>
+
+                </div>
+
+
+                {% if payment.status != "paid" and payment.status != "cancelled" %}
+
+                    <div class="info-row">
+
+                        <span class="label">Ngân hàng</span>
+
+                        <span class="value">
+
+                            {{ bank_name }}
+
+                        </span>
+
                     </div>
 
-                    {% if payment.rejected_at %}
+
+                    <div class="info-row">
+
+                        <span class="label">Số tài khoản</span>
+
+                        <span class="value">
+
+                            {{ bank_account }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-row">
+
+                        <span class="label">Chủ tài khoản</span>
+
+                        <span class="value">
+
+                            {{ account_name }}
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- NỘI DUNG CHUYỂN KHOẢN -->
+
+                    <div class="transfer-box">
+
+                        <span class="transfer-label">
+
+                            Nội dung chuyển khoản
+
+                        </span>
+
+
+                        <div class="copy-row">
+
+                            <span
+                                id="transferContent"
+                                class="transfer-content"
+                            >
+
+                                {{ transfer_content }}
+
+                            </span>
+
+
+                            <button
+                                type="button"
+                                class="btn-copy"
+                                onclick="copyTransfer(this)"
+                            >
+
+                                Sao chép
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- THÔNG TIN BỔ SUNG -->
+
+                <details class="extra-info">
+
+                    <summary>Thông tin giao dịch khác</summary>
+
+                    <div class="info-row">
+
+                        <span class="label">Ngày đăng ký</span>
+
+                        <span class="value">
+
+                            {{ payment.created_at|date:"d/m/Y H:i" }}
+
+                        </span>
+
+                    </div>
+
+                </details>
+
+
+                <!-- ======================================
+                     TRẠNG THÁI ĐÃ THANH TOÁN
+                ======================================= -->
+
+                {% if payment.status == "paid" %}
+
+                    <div class="status paid">
+
+                        <h3>✓ Thanh toán thành công</h3>
+
                         <p>
-                            <strong>Thời gian từ chối:</strong>
-                            {{ payment.rejected_at|date:"d/m/Y H:i" }}
+
+                            Bạn có thể truy cập khóa học
+                            và xem lịch học được phân công.
+
                         </p>
+
+
+                        {% if payment.paid_at %}
+
+                            <p>
+
+                                <strong>Ngày duyệt:</strong>
+
+                                {{ payment.paid_at|date:"d/m/Y H:i" }}
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                <!-- ======================================
+                     TRẠNG THÁI ĐÃ HỦY
+                ======================================= -->
+
+                {% elif payment.status == "cancelled" %}
+
+                    <div class="status cancelled">
+
+                        <h3>Giao dịch đã bị hủy</h3>
+
+                        <p>Không thể gửi biên lai cho giao dịch này.</p>
+
+                    </div>
+
+
+                <!-- ======================================
+                     TRẠNG THÁI BỊ TỪ CHỐI
+                ======================================= -->
+
+                {% elif payment.status == "rejected" %}
+
+                    <div class="status rejected">
+
+                        <h3>✕ Thanh toán bị từ chối</h3>
+
+
+                        <div class="rejection-reason">
+
+                            <strong>Lý do từ chối:</strong>
+
+                            <p>
+
+                                {{ payment.rejection_reason|default:"Chưa có lý do cụ thể." }}
+
+                            </p>
+
+                        </div>
+
+
+                        {% if payment.rejected_at %}
+
+                            <p>
+
+                                {{ payment.rejected_at|date:"d/m/Y H:i" }}
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="note">
+
+                        Kiểm tra lý do từ chối và số tiền
+                        đã chuyển khoản. Nếu chuyển thiếu,
+                        chỉ bổ sung phần còn thiếu theo
+                        hướng dẫn của Admin, sau đó gửi
+                        lại biên lai.
+
+                    </div>
+
+
+                <!-- ======================================
+                     TRẠNG THÁI CHỜ DUYỆT
+                ======================================= -->
+
+                {% elif payment.status == "pending" %}
+
+
+                    {% if payment.payment_proof %}
+
+                        <div class="status pending">
+
+                            <h3>● Đang chờ Admin duyệt</h3>
+
+                            <p>
+
+                                Biên lai đã được gửi thành công.
+                                Quyền học sẽ được cấp sau khi
+                                thanh toán được xác nhận.
+
+                            </p>
+
+                        </div>
+
+
+                    {% else %}
+
+                        <div class="status pending">
+
+                            <h3>Chưa gửi biên lai</h3>
+
+                            <p>
+
+                                Vui lòng chuyển khoản và gửi
+                                ảnh biên lai để xác minh.
+
+                            </p>
+
+                        </div>
+
                     {% endif %}
 
-                </div>
+                {% endif %}
 
-                <div class="note">
-                    <strong>Hướng dẫn xử lý:</strong>
 
-                    <p>
-                        1. Đọc kỹ lý do từ chối.
-                    </p>
-
-                    <p>
-                        2. Kiểm tra lại số tiền
-                        đã chuyển khoản.
-                    </p>
-
-                    <p>
-                        3. Nếu chuyển thiếu tiền,
-                        hãy chuyển khoản bổ sung
-                        theo hướng dẫn của Admin.
-                    </p>
-
-                    <p>
-                        4. Tải lại ảnh biên lai
-                        để Admin kiểm tra.
-                    </p>
-
-                    <strong>
-                        Lưu ý: Không chuyển lại toàn bộ
-                        học phí nếu bạn chỉ cần bổ sung
-                        phần còn thiếu.
-                    </strong>
-                </div>
+                <!-- ======================================
+                     XEM BIÊN LAI ĐÃ GỬI
+                ======================================= -->
 
                 {% if payment.payment_proof %}
-                    <div class="proof-preview">
-                        <strong>Biên lai đã gửi trước đó:</strong>
+
+                    <details class="proof-preview">
+
+                        <summary>
+
+                            Xem biên lai đã gửi
+
+                        </summary>
+
 
                         <a
                             href="{{ payment.payment_proof.url }}"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
+
                             <img
                                 src="{{ payment.payment_proof.url }}"
-                                alt="Biên lai trước đó"
+                                alt="Biên lai chuyển khoản"
                             >
+
                         </a>
-                    </div>
+
+
+                        <a
+                            class="proof-link"
+                            href="{{ payment.payment_proof.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+
+                            Mở ảnh đầy đủ
+
+                        </a>
+
+                    </details>
+
                 {% endif %}
 
-                <!-- FORM GỬI LẠI BIÊN LAI -->
 
-                <form
-                    method="post"
-                    enctype="multipart/form-data"
-                >
-                    {% csrf_token %}
+                <!-- ======================================
+                     FORM GỬI HOẶC CẬP NHẬT BIÊN LAI
+                ======================================= -->
 
-                    <div class="upload-box">
-                        <label for="payment-proof">
-                            Gửi lại ảnh biên lai chuyển khoản
+                {% if payment.status == "pending" or payment.status == "rejected" %}
+
+                    <form
+                        id="paymentForm"
+                        method="post"
+                        enctype="multipart/form-data"
+                    >
+
+                        {% csrf_token %}
+
+
+                        <div class="upload-box">
+
+                            <label for="payment-proof">
+
+                                {% if payment.status == "rejected" %}
+
+                                    Gửi lại ảnh biên lai
+
+                                {% elif payment.payment_proof %}
+
+                                    Thay thế ảnh biên lai
+
+                                {% else %}
+
+                                    Tải ảnh biên lai chuyển khoản
+
+                                {% endif %}
+
+                            </label>
+
+
+                            <input
+                                id="payment-proof"
+                                type="file"
+                                name="payment_proof"
+                                accept="image/jpeg,image/png,image/webp"
+                                required
+                            >
+
+
+                            <small>
+
+                                JPG, PNG, WebP — Tối đa 5 MB.
+
+                            </small>
+
+                        </div>
+
+
+                        <label class="checkbox-row">
+
+                            <input
+                                type="checkbox"
+                                name="confirm_transfer"
+                                value="on"
+                                required
+                            >
+
+
+                            <span>
+
+                                Tôi xác nhận đã chuyển khoản
+                                và thông tin biên lai là chính xác.
+
+                            </span>
+
                         </label>
 
-                        <input
-                            id="payment-proof"
-                            type="file"
-                            name="payment_proof"
-                            accept="image/jpeg,image/png,image/webp"
-                            required
-                        >
+                    </form>
 
-                        <small>
-                            Chấp nhận JPG, PNG, WebP.
-                            Dung lượng tối đa 5 MB.
-                        </small>
-                    </div>
+                {% endif %}
 
-                    <label class="checkbox-row">
-                        <input
-                            type="checkbox"
-                            name="confirm_transfer"
-                            value="on"
-                            required
-                        >
+            </div>
 
-                        <span>
-                            Tôi xác nhận đã kiểm tra
-                            và thực hiện chuyển khoản
-                            theo yêu cầu.
-                        </span>
-                    </label>
+
+            <!-- ======================================
+                 NÚT THAO TÁC CỐ ĐỊNH CUỐI KHUNG
+            ======================================= -->
+
+            <div class="payment-actions">
+
+
+                {% if payment.status == "pending" or payment.status == "rejected" %}
 
                     <button
                         type="submit"
-                        class="btn-pay btn-resubmit"
+                        form="paymentForm"
+                        class="btn-pay"
                     >
-                        Gửi lại biên lai để Admin duyệt
+
+                        {% if payment.status == "rejected" %}
+
+                            Gửi lại biên lai để duyệt
+
+                        {% elif payment.payment_proof %}
+
+                            Cập nhật biên lai
+
+                        {% else %}
+
+                            Gửi biên lai để xác minh
+
+                        {% endif %}
+
                     </button>
 
-                </form>
-
-            <!-- ======================================
-                 TRẠNG THÁI CHỜ DUYỆT
-            ======================================= -->
-
-            {% elif payment.status == "pending" %}
-
-                {% if payment.payment_proof %}
-
-                    <div class="status pending">
-                        <h3>🔴 Đang chờ Admin duyệt</h3>
-
-                        <p>
-                            Bạn đã gửi biên lai thành công.
-                            Admin đang kiểm tra giao dịch
-                            trên tài khoản ngân hàng.
-                        </p>
-
-                        <p>
-                            Bạn chưa được cấp quyền học
-                            cho đến khi thanh toán được duyệt.
-                        </p>
-                    </div>
-
-                    <div class="proof-preview">
-                        <strong>Biên lai đã gửi:</strong>
-
-                        <a
-                            href="{{ payment.payment_proof.url }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <img
-                                src="{{ payment.payment_proof.url }}"
-                                alt="Biên lai đã gửi"
-                            >
-                        </a>
-                    </div>
-
-                    <div class="note">
-                        Nếu gửi nhầm ảnh biên lai,
-                        bạn có thể tải ảnh mới để thay thế
-                        trong khi giao dịch chưa được duyệt.
-                    </div>
 
                 {% else %}
 
-                    <div class="status pending">
-                        <h3>Chưa gửi biên lai</h3>
+                    <a
+                        href="{% url 'payments:payment_history' %}"
+                        class="btn-pay btn-outline"
+                    >
 
-                        <p>
-                            Vui lòng chuyển khoản và
-                            gửi ảnh biên lai để Admin
-                            kiểm tra thanh toán.
-                        </p>
-                    </div>
+                        Xem lịch sử thanh toán
+
+                    </a>
 
                 {% endif %}
 
-                <!-- FORM GỬI BIÊN LAI -->
-
-                <form
-                    method="post"
-                    enctype="multipart/form-data"
-                >
-                    {% csrf_token %}
-
-                    <div class="upload-box">
-                        <label for="payment-proof">
-                            {% if payment.payment_proof %}
-                                Thay thế ảnh biên lai
-                            {% else %}
-                                Ảnh biên lai chuyển khoản
-                            {% endif %}
-                        </label>
-
-                        <input
-                            id="payment-proof"
-                            type="file"
-                            name="payment_proof"
-                            accept="image/jpeg,image/png,image/webp"
-                            required
-                        >
-
-                        <small>
-                            Chấp nhận JPG, PNG, WebP.
-                            Dung lượng tối đa 5 MB.
-                        </small>
-                    </div>
-
-                    <label class="checkbox-row">
-                        <input
-                            type="checkbox"
-                            name="confirm_transfer"
-                            value="on"
-                            required
-                        >
-
-                        <span>
-                            Tôi xác nhận đã chuyển khoản
-                            và thông tin biên lai là chính xác.
-                        </span>
-                    </label>
-
-                    <button type="submit" class="btn-pay">
-                        {% if payment.payment_proof %}
-                            Cập nhật biên lai
-                        {% else %}
-                            Gửi biên lai để xác minh
-                        {% endif %}
-                    </button>
-
-                </form>
-
-            {% endif %}
+            </div>
 
         </section>
 
     </div>
 
+
+    <!-- THANH CUỐI TRANG -->
+
+    <footer class="footer">
+
+        <a
+            href="{% url 'payments:payment_history' %}"
+            class="back-link"
+        >
+
+            ← Lịch sử thanh toán
+
+        </a>
+
+        <span>HL-Course · Thanh toán khóa học</span>
+
+    </footer>
+
 </main>
 
+
+<!-- SAO CHÉP NỘI DUNG CHUYỂN KHOẢN -->
+
+<script>
+
+    async function copyTransfer(button) {
+
+        const content = document.getElementById(
+            "transferContent"
+        );
+
+        if (!content) {
+            return;
+        }
+
+        const value = content.textContent.trim();
+
+        try {
+
+            await navigator.clipboard.writeText(value);
+
+            button.textContent = "Đã sao chép";
+
+            setTimeout(function() {
+
+                button.textContent = "Sao chép";
+
+            }, 1500);
+
+        } catch (error) {
+
+            window.prompt(
+                "Sao chép nội dung chuyển khoản:",
+                value
+            );
+
+        }
+
+    }
+
+</script>
+
+
 </body>
+
 </html>

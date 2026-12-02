@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -273,6 +272,7 @@
                 max-width: 95%;
             }
         }
+
     </style>
 </head>
 
@@ -315,9 +315,11 @@
 
     {% if messages %}
         {% for message in messages %}
+
             <div class="alert {{ message.tags }}">
                 {{ message }}
             </div>
+
         {% endfor %}
     {% endif %}
 
@@ -340,8 +342,10 @@
             id="bai-nop-{{ bai_nop.id }}"
         >
 
+            <!-- HIỂN THỊ HỌ TÊN HỌC VIÊN -->
+
             <h2>
-                Học viên: {{ bai_nop.hoc_vien.username }}
+                Học viên: {{ bai_nop.hoc_vien.get_full_name|default:bai_nop.hoc_vien.email }}
             </h2>
 
             <!-- THÔNG TIN BÀI NỘP -->
@@ -412,9 +416,20 @@
                     {{ bai_nop.nhan_xet|default:"Không có nhận xét"|linebreaksbr }}
                 </p>
 
+                <!-- HIỂN THỊ HỌ TÊN NGƯỜI CHẤM -->
+
                 <p>
                     <strong>Người chấm:</strong>
-                    {{ bai_nop.nguoi_cham.username|default:"Không xác định" }}
+
+                    {% if bai_nop.nguoi_cham %}
+
+                        {{ bai_nop.nguoi_cham.get_full_name|default:bai_nop.nguoi_cham.email }}
+
+                    {% else %}
+
+                        Không xác định
+
+                    {% endif %}
                 </p>
 
                 <p>
@@ -434,6 +449,7 @@
                     method="POST"
                     action="{% url 'bai_tap:cham_bai' bai_nop.id %}"
                 >
+
                     {% csrf_token %}
 
                     <div class="form-group">
@@ -521,8 +537,10 @@
 
                             <div class="feedback-message student">
 
+                                <!-- HIỂN THỊ HỌ TÊN NGƯỜI GỬI -->
+
                                 <div class="feedback-sender">
-                                    👨‍🎓 {{ phan_hoi.nguoi_gui.username }}
+                                    👨‍🎓 {{ phan_hoi.nguoi_gui.get_full_name|default:phan_hoi.nguoi_gui.email }}
                                 </div>
 
                                 <div class="feedback-content">
@@ -554,6 +572,7 @@
                     action="{% url 'bai_tap:gui_phan_hoi_bai_tap' bai_nop.id %}"
                     class="feedback-form"
                 >
+
                     {% csrf_token %}
 
                     <div class="form-group">

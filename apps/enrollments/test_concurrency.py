@@ -1,4 +1,3 @@
-
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
@@ -25,19 +24,16 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
 
     def setUp(self):
 
-        # ==========================================
-        # 1. TẠO GIẢNG VIÊN
-        # ==========================================
+        # 1. Tạo giảng viên.
 
         self.teacher = User.objects.create_user(
             username="teacher_concurrent",
+            email="teacher_concurrent@example.com",
             password="StrongPass123",
             role="teacher",
         )
 
-        # ==========================================
-        # 2. TẠO KHÓA HỌC
-        # ==========================================
+        # 2. Tạo khóa học.
 
         self.course = Course.objects.create(
             title="Kiểm thử phân lớp đồng thời",
@@ -46,9 +42,7 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
             price=500000,
         )
 
-        # ==========================================
-        # 3. TẠO LỚP HỌC ĐẦU TIÊN
-        # ==========================================
+        # 3. Tạo lớp học đầu tiên.
 
         self.first_class = CourseClass.objects.create(
             name="Lớp 01",
@@ -59,14 +53,13 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
             is_active=True,
         )
 
-        # ==========================================
-        # 4. TẠO 9 HỌC VIÊN ĐÃ THANH TOÁN
-        # ==========================================
+        # 4. Tạo 9 học viên đã thanh toán.
 
         for number in range(9):
 
             student = User.objects.create_user(
                 username=f"existing_student_{number}",
+                email=f"existing_student_{number}@example.com",
                 password="StrongPass123",
                 role="student",
             )
@@ -77,9 +70,6 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
                 class_group=self.first_class,
             )
 
-            # Quan trọng:
-            # CourseClass.student_count chỉ tính
-            # Enrollment có Payment status="paid".
             Payment.objects.create(
                 student=student,
                 course=self.course,
@@ -88,20 +78,21 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
                 status=Payment.Status.PAID,
             )
 
-        # Xác nhận dữ liệu ban đầu đúng.
         self.assertEqual(
             self.first_class.student_count,
             9,
         )
 
-    # ==========================================
-    # 5. TẠO HỌC VIÊN MỚI ĐÃ THANH TOÁN
-    # ==========================================
+        self.assertTrue(self.first_class.is_open)
+        self.assertFalse(self.first_class.is_full)
+
+    # 5. Tạo học viên mới đã thanh toán.
 
     def create_paid_enrollment(self, number):
 
         student = User.objects.create_user(
             username=f"concurrent_student_{number}",
+            email=f"concurrent_student_{number}@example.com",
             password="StrongPass123",
             role="student",
         )
@@ -121,19 +112,15 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
 
         return enrollment
 
-    # ==========================================
-    # 6. HÀM CHẠY PHÂN LỚP TRONG THREAD
-    # ==========================================
+    # 6. Hàm chạy phân lớp trong thread.
 
     @staticmethod
     def assign_in_thread(enrollment_id, barrier):
 
-        # Mỗi thread sử dụng kết nối riêng.
         close_old_connections()
 
         try:
 
-            # Hai thread bắt đầu gần như cùng lúc.
             barrier.wait(timeout=10)
 
             enrollment = Enrollment.objects.get(
@@ -151,20 +138,15 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
 
         finally:
 
-            # Đóng kết nối của thread sau khi xử lý.
             connections.close_all()
 
-    # ==========================================
-    # 7. KIỂM THỬ HAI HỌC VIÊN ĐỒNG THỜI
-    # ==========================================
+    # 7. Kiểm thử hai học viên phân lớp đồng thời.
 
     def test_two_students_cannot_exceed_class_capacity(self):
 
-        # Tạo 2 học viên mới đã thanh toán.
         first_enrollment = self.create_paid_enrollment(1)
         second_enrollment = self.create_paid_enrollment(2)
 
-        # Đồng bộ thời điểm bắt đầu hai thread.
         barrier = Barrier(2)
 
         with ThreadPoolExecutor(max_workers=2) as executor:
@@ -184,37 +166,51 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
             class_id_1 = future_1.result(timeout=30)
             class_id_2 = future_2.result(timeout=30)
 
-        # ==========================================
-        # 8. KIỂM TRA KẾT QUẢ PHÂN LỚP
-        # ==========================================
+        # 8. Kiểm tra kết quả phân lớp.
 
         first_enrollment.refresh_from_db()
         second_enrollment.refresh_from_db()
         self.first_class.refresh_from_db()
 
-        # Cả hai học viên đều phải được phân lớp.
         self.assertIsNotNone(class_id_1)
         self.assertIsNotNone(class_id_2)
 
         self.assertIsNotNone(
             first_enrollment.class_group_id
         )
+
         self.assertIsNotNone(
             second_enrollment.class_group_id
         )
 
-        # ==========================================
-        # 9. LỚP ĐẦU KHÔNG VƯỢT QUÁ 10 HỌC VIÊN
-        # ==========================================
+        self.assertEqual(
+            first_enrollment.class_group_id,
+            class_id_1,
+        )
+
+        self.assertEqual(
+            second_enrollment.class_group_id,
+            class_id_2,
+        )
+
+        # Hai học viên phải thuộc hai lớp khác nhau.
+
+        self.assertNotEqual(class_id_1, class_id_2)
+
+        # 9. Lớp đầu không vượt quá 10 học viên.
 
         self.assertEqual(
             self.first_class.student_count,
             10,
         )
 
-        # ==========================================
-        # 10. HỆ THỐNG PHẢI TẠO LỚP THỨ HAI
-        # ==========================================
+        self.assertTrue(self.first_class.is_full)
+        self.assertTrue(self.first_class.is_open)
+        self.assertFalse(
+            self.first_class.can_accept_students
+        )
+
+        # 10. Hệ thống phải tạo lớp thứ hai.
 
         classes = CourseClass.objects.filter(
             course=self.course,
@@ -230,13 +226,30 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
         ).get()
 
         self.assertEqual(
+            second_class.name,
+            "Lớp 02",
+        )
+
+        self.assertEqual(
             second_class.student_count,
             1,
         )
 
-        # ==========================================
-        # 11. KHÔNG LỚP NÀO VƯỢT SĨ SỐ
-        # ==========================================
+        self.assertTrue(second_class.is_waiting)
+        self.assertFalse(second_class.is_open)
+        self.assertEqual(second_class.students_needed, 4)
+
+        self.assertEqual(
+            second_class.teacher_id,
+            self.teacher.id,
+        )
+
+        self.assertEqual(
+            {class_id_1, class_id_2},
+            {self.first_class.pk, second_class.pk},
+        )
+
+        # 11. Không lớp nào vượt sĩ số.
 
         for class_group in classes:
 
@@ -245,9 +258,7 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
                 class_group.max_students,
             )
 
-        # ==========================================
-        # 12. KHÔNG TẠO TÊN LỚP TRÙNG
-        # ==========================================
+        # 12. Không tạo tên lớp trùng.
 
         class_names = list(
             classes.values_list(
@@ -259,4 +270,14 @@ class ConcurrentClassAssignmentTests(TransactionTestCase):
         self.assertEqual(
             len(class_names),
             len(set(class_names)),
+        )
+
+        # 13. Tổng số học viên đã phân lớp phải là 11.
+
+        self.assertEqual(
+            sum(
+                class_group.student_count
+                for class_group in classes
+            ),
+            11,
         )

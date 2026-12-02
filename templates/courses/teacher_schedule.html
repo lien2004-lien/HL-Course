@@ -1,56 +1,911 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ page_title }} - HL Course</title>
-<style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f6fb;color:#1f2937;margin:0}
-.header{background:#2563eb;color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.header h1{font-size:24px;margin:0 0 8px}.header a{color:white;text-decoration:none;font-weight:bold}
-.container{max-width:1500px;margin:24px auto;padding:0 18px}.panel{background:white;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 3px 12px #0000000c}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-block;text-decoration:none;background:#2563eb;color:white;border:0;border-radius:7px;padding:10px 13px;font-weight:bold;cursor:pointer;font-size:14px}
-.btn.gray{background:#e5e7eb;color:#1f2937}.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.filters label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-.filters select,.filters input{padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:150px}
-.scroll{overflow-x:auto;border:1px solid #dbe3ee;border-radius:9px}.calendar{border-collapse:collapse;table-layout:fixed;width:100%;min-width:1050px}
-.calendar th,.calendar td{border:1px solid #dbe3ee;vertical-align:top}.calendar thead th{background:#eff6ff;color:#1d4ed8;padding:13px 5px;text-align:center}
-.calendar thead th.today{background:#dbeafe}.calendar thead small{display:block;font-size:13px;margin-top:5px}
-.calendar tbody th{background:#fffbd2;color:#475569;width:95px;text-align:center;vertical-align:middle;font-size:17px}
-.calendar td{width:calc((100% - 95px)/7);height:175px;padding:6px;background:#fff}
-.event{display:block;background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px;padding:8px;margin-bottom:7px;text-decoration:none;color:#1e293b;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.event strong{display:block;color:#1d4ed8;font-size:13px}.event .time{font-weight:bold}.event.cancelled{background:#fef2f2;border-left-color:#dc2626}.event.cancelled strong{color:#b91c1c}.event.completed{background:#f0fdf4;border-left-color:#16a34a}.event.completed strong{color:#166534}
-.note{font-size:13px;color:#64748b;margin:12px 0 0}.empty{color:#94a3b8;text-align:center;margin-top:48px}
-@media(max-width:700px){.header{padding:16px}.container{padding:0 10px}.panel{padding:12px}.toolbar{align-items:flex-start}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ page_title }} - HL-Course</title>
+
+    <style>
+
+        /* ========================================
+           CẤU HÌNH CHUNG
+        ======================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1f2937;
+
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        /* ========================================
+           HEADER
+        ======================================== */
+
+        .header {
+            background: #2563eb;
+            color: #ffffff;
+
+            padding: 12px 24px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 23px;
+            margin: 0 0 5px;
+        }
+
+        .week-date {
+            font-size: 14px;
+            color: #e0eaff;
+        }
+
+        .header a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .header a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* ========================================
+           BỐ CỤC CHUNG
+        ======================================== */
+
+        .container {
+            width: 100%;
+            max-width: 1600px;
+
+            margin: 0 auto;
+            padding: 10px 16px;
+
+            display: flex;
+            flex-direction: column;
+
+            flex: 1;
+            gap: 10px;
+
+            min-width: 0;
+        }
+
+        .panel {
+            background: #ffffff;
+
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+
+            padding: 10px;
+
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+
+        /* ========================================
+           THANH ĐIỀU HƯỚNG VÀ BỘ LỌC
+        ======================================== */
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+
+            gap: 8px;
+        }
+
+        .filters {
+            display: flex;
+            align-items: flex-end;
+            flex-wrap: wrap;
+
+            gap: 10px;
+            margin: 0;
+        }
+
+        .filters label {
+            display: block;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            color: #475569;
+            margin-bottom: 5px;
+        }
+
+        .filters input,
+        .filters select {
+            height: 35px;
+
+            padding: 6px 10px;
+
+            background: #ffffff;
+            color: #1e293b;
+
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .filters input {
+            width: 145px;
+        }
+
+        .filters select {
+            width: 190px;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #2563eb;
+        }
+
+
+        /* ========================================
+           NÚT CHỨC NĂNG
+        ======================================== */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            min-height: 35px;
+            padding: 8px 12px;
+
+            background: #2563eb;
+            color: #ffffff;
+
+            border: none;
+            border-radius: 6px;
+
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+
+            text-decoration: none;
+            white-space: nowrap;
+
+            cursor: pointer;
+
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn.gray {
+            background: #e8eefb;
+            color: #1d4ed8;
+        }
+
+        .btn.gray:hover {
+            background: #dbeafe;
+        }
+
+
+        /* ========================================
+           KHUNG THỜI KHÓA BIỂU
+        ======================================== */
+
+        .calendar-panel {
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+
+            min-width: 0;
+            min-height: 0;
+
+            padding: 10px;
+        }
+
+        .scroll {
+            width: 100%;
+
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow-x: auto;
+
+            border: 1px solid #dbe3ee;
+            border-radius: 7px;
+        }
+
+        .calendar {
+            width: 100%;
+
+            flex: 1;
+
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .calendar col.shift-column {
+            width: 70px;
+        }
+
+        .calendar th,
+        .calendar td {
+            border: 1px solid #dbe3ee;
+        }
+
+
+        /* ========================================
+           TIÊU ĐỀ CÁC NGÀY
+        ======================================== */
+
+        .calendar thead th {
+            background: #eff5fc;
+            color: #1e293b;
+
+            height: 48px;
+            padding: 8px 4px;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            text-align: center;
+            vertical-align: middle;
+
+            overflow-wrap: anywhere;
+        }
+
+        .calendar thead th.today {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .calendar thead small {
+            display: block;
+
+            margin-top: 4px;
+
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+
+        /* ========================================
+           CỘT CA HỌC
+        ======================================== */
+
+        .calendar tbody th {
+            background: #eff5fc;
+            color: #334155;
+
+            text-align: center;
+            vertical-align: middle;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            padding: 5px;
+        }
+
+
+        /* ========================================
+           CHIỀU CAO CÁC CA HỌC
+        ======================================== */
+
+        .calendar tbody tr {
+            height: 33.333%;
+        }
+
+        .calendar td {
+            height: 100px;
+
+            padding: 5px;
+
+            background: #ffffff;
+
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+
+        /* ========================================
+           THÔNG TIN BUỔI HỌC
+        ======================================== */
+
+        .event {
+            display: block;
+
+            width: 100%;
+            min-width: 0;
+
+            background: #eaf1ff;
+
+            border-left: 3px solid #2563eb;
+            border-radius: 5px;
+
+            padding: 7px 8px;
+            margin-bottom: 5px;
+
+            color: #334155;
+            text-decoration: none;
+
+            font-size: 12px;
+            line-height: 1.45;
+
+            overflow-wrap: anywhere;
+
+            transition: background 0.2s;
+        }
+
+        .event:hover {
+            background: #dbeafe;
+        }
+
+        .event:last-child {
+            margin-bottom: 0;
+        }
+
+
+        /* GIỜ HỌC */
+
+        .event .time {
+            display: block;
+
+            margin-bottom: 3px;
+
+            color: #475569;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+
+        /* TÊN MÔN HỌC */
+
+        .event strong {
+            display: block;
+
+            margin-bottom: 3px;
+
+            color: #1d4ed8;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+
+        /* TÊN LỚP */
+
+        .event .class-name {
+            display: block;
+
+            color: #334155;
+            font-size: 12px;
+        }
+
+
+        /* PHÒNG HỌC */
+
+        .event .room {
+            display: block;
+
+            margin-top: 2px;
+
+            color: #334155;
+            font-size: 12px;
+        }
+
+
+        /* ========================================
+           Ô KHÔNG CÓ LỊCH HỌC
+        ======================================== */
+
+        .schedule-cell:not(:has(.event)) {
+            vertical-align: middle;
+        }
+
+        .schedule-cell:not(:has(.event))::after {
+            content: "—";
+
+            display: block;
+
+            text-align: center;
+
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        .note {
+            margin: 8px 0 0;
+
+            color: #64748b;
+            font-size: 12px;
+        }
+
+
+        /* ========================================
+           MÀN HÌNH MÁY TÍNH
+        ======================================== */
+
+        @media (min-width: 1000px) {
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+            }
+
+            .container {
+                min-height: 0;
+            }
+
+            .calendar-panel {
+                min-height: 0;
+            }
+
+            .scroll {
+                min-height: 0;
+                overflow: auto;
+            }
+
+            .calendar {
+                height: 100%;
+            }
+
+        }
+
+
+        /* ========================================
+           MÀN HÌNH CÓ CHIỀU CAO THẤP
+        ======================================== */
+
+        @media (min-width: 1000px) and (max-height: 800px) {
+
+            .header {
+                padding: 10px 20px;
+            }
+
+            .header h1 {
+                font-size: 21px;
+                margin-bottom: 3px;
+            }
+
+            .container {
+                padding: 8px 14px;
+                gap: 8px;
+            }
+
+            .panel {
+                padding: 8px;
+            }
+
+            .calendar thead th {
+                height: 44px;
+                padding: 6px 4px;
+            }
+
+            .calendar td {
+                height: 85px;
+                padding: 4px;
+            }
+
+            .event {
+                padding: 5px 7px;
+                line-height: 1.35;
+            }
+
+        }
+
+
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+
+        @media (max-width: 999px) {
+
+            .calendar {
+                min-width: 800px;
+            }
+
+            .calendar td {
+                height: 110px;
+            }
+
+            .toolbar {
+                align-items: flex-start;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .header {
+                padding: 12px 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .filters > div {
+                flex: 1;
+                min-width: 130px;
+            }
+
+            .filters input,
+            .filters select {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
 </head>
+
+
 <body>
-<div class="header"><div><h1>{{ page_title }}</h1><div>Tuần {{ start_date|date:"d/m/Y" }} – {{ end_date|date:"d/m/Y" }}</div></div>
-<div><a href="{% if request.user.role == 'teacher' %}{% url 'accounts:teacher_dashboard' %}{% else %}{% url 'accounts:student_dashboard' %}{% endif %}">← Về trang cá nhân</a></div></div>
-<div class="container">
-<div class="panel toolbar"><h2 style="margin:0;font-size:20px">Lịch học theo tuần</h2>
-<div class="controls">
-<a class="btn gray" href="?date={{ prev_date|date:'Y-m-d' }}{{ filter_suffix }}">❮ Tuần trước</a>
-<a class="btn" href="?date={{ today|date:'Y-m-d' }}{{ filter_suffix }}">Hiện tại</a>
-<a class="btn gray" href="?date={{ next_date|date:'Y-m-d' }}{{ filter_suffix }}">Tuần sau ❯</a>
-</div></div>
-<form method="get" class="panel filters">
-<div><label for="date">Chọn ngày trong tuần</label><input id="date" type="date" name="date" value="{{ focus_date|date:'Y-m-d' }}"></div>
-<div><label for="class_group">Lớp học</label><select id="class_group" name="class_group"><option value="">Tất cả lớp</option>{% for class_group in classes %}<option value="{{ class_group.id }}" {% if selected_class == class_group.id|stringformat:'s' %}selected{% endif %}>{{ class_group.course.title }} - {{ class_group.name }}</option>{% endfor %}</select></div>
-<div><label for="status">Trạng thái</label><select id="status" name="status"><option value="">Tất cả</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-<button class="btn" type="submit">Lọc lịch</button>
-<a class="btn gray" href="{% if request.user.role == 'teacher' %}{% url 'courses:teacher_schedule_list' %}{% else %}{% url 'courses:student_schedule_list' %}{% endif %}">Xóa lọc</a>
-</form>
-<div class="panel"><div class="scroll"><table class="calendar">
-<thead><tr><th>Ca học</th>{% for day in days %}<th class="{% if day.is_today %}today{% endif %}">{{ day.label }}<small>{{ day.date|date:'d/m/Y' }}</small></th>{% endfor %}</tr></thead>
-<tbody>{% for row in calendar_rows %}<tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>{% for schedule in cell.schedules %}
-<a class="event {% if schedule.status == 'cancelled' %}cancelled{% elif schedule.status == 'completed' %}completed{% endif %}" href="{% url 'courses:schedule_detail' schedule.id %}">
-<span class="time">{{ schedule.start_time|time:'H:i' }} – {{ schedule.end_time|time:'H:i' }}</span>
-<strong>{{ schedule.class_group.course.title }}</strong>
-<span>{{ schedule.class_group.name }}</span><br><span>{{ schedule.title }}</span><br>
-<span>{% if schedule.delivery_mode == 'online' %}🌐 Trực tuyến{% else %}📍 {{ schedule.room|default:schedule.location|default:'Chưa có phòng' }}{% endif %}</span><br>
-<span>{% if schedule.status == 'cancelled' %}Đã hủy{% else %}{{ schedule.display_status }}{% endif %}</span>
-</a>{% empty %}<div class="empty">—</div>{% endfor %}</td>{% endfor %}</tr>{% endfor %}</tbody>
-</table></div>
-{% if not schedules %}<p class="note">Không có buổi học nào trong tuần hoặc bộ lọc đã chọn.</p>{% endif %}
-</div></div></body></html>
+
+<!-- ========================================
+     HEADER
+======================================== -->
+
+<header class="header">
+
+    <div>
+
+        <h1>{{ page_title }}</h1>
+
+        <div class="week-date">
+
+            Tuần {{ start_date|date:"d/m/Y" }}
+            –
+            {{ end_date|date:"d/m/Y" }}
+
+        </div>
+
+    </div>
+
+    <a href="{% url 'accounts:teacher_dashboard' %}">
+
+        ← Về trang cá nhân
+
+    </a>
+
+</header>
+
+
+<main class="container">
+
+    <!-- ========================================
+         ĐIỀU HƯỚNG TUẦN VÀ BỘ LỌC
+    ======================================== -->
+
+    <div class="panel toolbar">
+
+        <!-- CHUYỂN TUẦN -->
+
+        <div class="controls">
+
+            <a class="btn gray"
+               href="?date={{ prev_date|date:'Y-m-d' }}&amp;class_group={{ selected_class|default_if_none:''|urlencode }}">
+
+                ‹ Tuần trước
+
+            </a>
+
+            <a class="btn"
+               href="?date={{ today|date:'Y-m-d' }}&amp;class_group={{ selected_class|default_if_none:''|urlencode }}">
+
+                Hiện tại
+
+            </a>
+
+            <a class="btn gray"
+               href="?date={{ next_date|date:'Y-m-d' }}&amp;class_group={{ selected_class|default_if_none:''|urlencode }}">
+
+                Tuần sau ›
+
+            </a>
+
+        </div>
+
+
+        <!-- BỘ LỌC LỊCH GIẢNG DẠY -->
+
+        <form method="get" class="filters">
+
+            <div>
+
+                <label for="date">
+                    Chọn ngày trong tuần
+                </label>
+
+                <input
+                    id="date"
+                    type="date"
+                    name="date"
+                    value="{{ focus_date|date:'Y-m-d' }}"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label for="class_group">
+                    Lớp học
+                </label>
+
+                <select id="class_group" name="class_group">
+
+                    <option value="">
+                        Tất cả lớp
+                    </option>
+
+                    {% for class_group in classes %}
+
+                        <option
+                            value="{{ class_group.id }}"
+                            {% if selected_class == class_group.id|stringformat:'s' %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ class_group.course.title }}
+                            -
+                            {{ class_group.name }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <button class="btn" type="submit">
+
+                Lọc lịch
+
+            </button>
+
+
+            <a class="btn gray"
+               href="{% url 'courses:teacher_schedule_list' %}">
+
+                Xóa lọc
+
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <!-- ========================================
+         BẢNG THỜI KHÓA BIỂU
+    ======================================== -->
+
+    <div class="panel calendar-panel">
+
+        <div class="scroll">
+
+            <table class="calendar">
+
+                <!-- CHIỀU RỘNG CÁC CỘT -->
+
+                <colgroup>
+
+                    <col class="shift-column">
+
+                    {% for day in days %}
+                        <col>
+                    {% endfor %}
+
+                </colgroup>
+
+
+                <!-- TIÊU ĐỀ CÁC NGÀY -->
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">
+                            Ca học
+                        </th>
+
+                        {% for day in days %}
+
+                            <th
+                                scope="col"
+                                class="{% if day.is_today %}today{% endif %}"
+                            >
+
+                                {{ day.label }}
+
+                                <small>
+                                    {{ day.date|date:'d/m/Y' }}
+                                </small>
+
+                            </th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+
+                <!-- NỘI DUNG THỜI KHÓA BIỂU -->
+
+                <tbody>
+
+                    {% for row in calendar_rows %}
+
+                        <tr>
+
+                            <!-- CA HỌC -->
+
+                            <th scope="row">
+
+                                {{ row.label }}
+
+                            </th>
+
+
+                            <!-- LỊCH GIẢNG DẠY THEO NGÀY -->
+
+                            {% for cell in row.cells %}
+
+                                <td class="schedule-cell">
+
+                                    {% for schedule in cell.schedules %}
+
+                                        {% if schedule.status != 'cancelled' %}
+
+                                            <a
+                                                class="event"
+                                                href="{% url 'courses:schedule_detail' schedule.id %}"
+                                            >
+
+                                                <!-- GIỜ HỌC -->
+
+                                                <span class="time">
+
+                                                    {{ schedule.start_time|time:'H:i' }}
+                                                    –
+                                                    {{ schedule.end_time|time:'H:i' }}
+
+                                                </span>
+
+
+                                                <!-- TÊN MÔN HỌC -->
+
+                                                <strong>
+
+                                                    {{ schedule.class_group.course.title }}
+
+                                                </strong>
+
+
+                                                <!-- TÊN LỚP -->
+
+                                                <span class="class-name">
+
+                                                    {{ schedule.class_group.name }}
+
+                                                </span>
+
+
+                                                <!-- PHÒNG HỌC -->
+
+                                                <span class="room">
+
+                                                    {% if schedule.delivery_mode == 'online' %}
+
+                                                        Trực tuyến
+
+                                                    {% else %}
+
+                                                        Phòng:
+                                                        {% firstof schedule.room schedule.location "Chưa cập nhật" %}
+
+                                                    {% endif %}
+
+                                                </span>
+
+                                            </a>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- THÔNG BÁO KHÔNG CÓ LỊCH -->
+
+        {% if not schedules %}
+
+            <p class="note">
+
+                Không có buổi giảng dạy nào trong tuần
+                hoặc bộ lọc đã chọn.
+
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

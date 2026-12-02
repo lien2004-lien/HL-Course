@@ -1,4 +1,3 @@
-
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 
@@ -15,6 +14,7 @@ from .cong_giang_vien import (
     teacher_assignments,
     teacher_grading,
     teacher_timetable,
+    teacher_attendance,
     teacher_notifications,
     teacher_statistics,
 )
@@ -75,7 +75,7 @@ urlpatterns = [
     ),
 
     # ==========================================
-    # 8 TRANG CHỨC NĂNG GIẢNG VIÊN
+    # 9 TRANG CHỨC NĂNG GIẢNG VIÊN
     # ==========================================
 
     path(
@@ -112,6 +112,14 @@ urlpatterns = [
         "teacher/timetable/",
         teacher_timetable,
         name="teacher_timetable",
+    ),
+
+    # ĐIỂM DANH HỌC VIÊN
+
+    path(
+        "teacher/attendance/",
+        teacher_attendance,
+        name="teacher_attendance",
     ),
 
     path(

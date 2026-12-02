@@ -1,4 +1,3 @@
-
 from django.db import transaction
 
 from apps.enrollments.models import Enrollment
@@ -14,29 +13,46 @@ def assign_enrollment_to_class(enrollment):
 
     Quy tắc:
     - Chỉ phân lớp khi Payment đã PAID.
-    - Một học viên không bị phân lớp hai lần.
-    - Mỗi lớp không vượt quá max_students.
-    - Tự tạo lớp mới khi các lớp hiện tại đã đầy.
-    - Khóa Course để tuần tự hóa việc phân lớp
-      của cùng một khóa học trên MySQL.
+    - Không phân lớp trùng cho học viên.
+    - Lớp chưa đủ sĩ số vẫn tiếp nhận học viên.
+    - Lớp đủ sĩ số tối thiểu được phép mở lớp.
+    - Không vượt quá sĩ số tối đa.
+    - Tự tạo lớp mới khi các lớp đã đầy.
+    - Không phân học viên vào lớp đã đóng.
     """
 
-    # Khóa khóa học trước để tránh nhiều tiến trình
-    # đồng thời tạo lớp hoặc phân lớp vượt sĩ số.
+    # ==========================================
+    # 1. KHÓA KHÓA HỌC
+    # ==========================================
+
+    # Tránh nhiều tiến trình đồng thời phân lớp
+    # vượt sĩ số hoặc tạo lớp trùng.
+
     Course.objects.select_for_update().get(
         pk=enrollment.course_id
     )
 
-    # Đọc lại Enrollment từ database.
+    # ==========================================
+    # 2. ĐỌC LẠI THÔNG TIN ĐĂNG KÝ
+    # ==========================================
+
     enrollment = (
         Enrollment.objects.select_for_update()
-        .select_related("course", "student", "class_group")
+        .select_related(
+            "course",
+            "student",
+            "class_group",
+        )
         .get(pk=enrollment.pk)
     )
 
-    # Kiểm tra Payment đã được xác nhận.
+    # ==========================================
+    # 3. KIỂM TRA THANH TOÁN
+    # ==========================================
+
     payment = (
-        Payment.objects.filter(enrollment=enrollment)
+        Payment.objects
+        .filter(enrollment=enrollment)
         .first()
     )
 
@@ -46,30 +62,50 @@ def assign_enrollment_to_class(enrollment):
     if payment.status != Payment.Status.PAID:
         return None
 
-    # Đảm bảo Payment thuộc đúng đăng ký.
+    # Kiểm tra thông tin thanh toán có khớp
+    # với thông tin đăng ký khóa học hay không.
+
     if (
         payment.student_id != enrollment.student_id
         or payment.course_id != enrollment.course_id
     ):
         raise ValueError(
-            "Thông tin thanh toán không khớp với đăng ký học."
+            "Thông tin thanh toán không khớp "
+            "với đăng ký học."
         )
 
-    # Đã được phân lớp thì không phân lại.
+    # ==========================================
+    # 4. KIỂM TRA HỌC VIÊN ĐÃ ĐƯỢC PHÂN LỚP
+    # ==========================================
+
     if enrollment.class_group_id:
+
         if (
             enrollment.class_group.course_id
             != enrollment.course_id
         ):
             raise ValueError(
-                "Lớp hiện tại không thuộc khóa học đã đăng ký."
+                "Lớp hiện tại không thuộc "
+                "khóa học đã đăng ký."
             )
 
         return enrollment.class_group
 
     course = enrollment.course
 
-    # Tìm các lớp đang hoạt động của khóa học.
+    # ==========================================
+    # 5. TÌM LỚP CÒN KHẢ NĂNG TIẾP NHẬN
+    # ==========================================
+
+    # is_active=True nghĩa là lớp chưa bị đóng.
+    #
+    # Bao gồm cả:
+    # - Lớp đang chờ đủ sĩ số.
+    # - Lớp đã mở nhưng vẫn còn chỗ trống.
+    #
+    # Không sử dụng is_open để lọc phân lớp,
+    # vì lớp chưa đủ sĩ số vẫn cần nhận học viên.
+
     classes = (
         CourseClass.objects.filter(
             course=course,
@@ -79,24 +115,48 @@ def assign_enrollment_to_class(enrollment):
     )
 
     for class_group in classes:
-        if class_group.student_count < class_group.max_students:
+
+        # Kiểm tra lớp chưa đóng và chưa đầy.
+
+        if class_group.can_accept_students:
+
             enrollment.class_group = class_group
-            enrollment.save(update_fields=["class_group"])
+
+            enrollment.save(
+                update_fields=["class_group"]
+            )
+
+            # Khi sĩ số đạt min_students,
+            # thuộc tính is_open tự động trả về True.
+            #
+            # Không cần thay đổi is_active
+            # hoặc cập nhật trạng thái trong database.
+
             return class_group
 
-    # Không còn lớp nào có chỗ: tạo lớp mới.
-    # Khóa Course ở trên giúp tránh tạo trùng
-    # khi nhiều giao dịch cùng phân lớp.
+    # ==========================================
+    # 6. TẠO LỚP MỚI KHI KHÔNG CÒN CHỖ
+    # ==========================================
+
     existing_names = set(
         CourseClass.objects.filter(
             course=course
-        ).values_list("name", flat=True)
+        ).values_list(
+            "name",
+            flat=True,
+        )
     )
 
     class_number = 1
 
+    # Tìm tên lớp chưa được sử dụng.
+
     while f"Lớp {class_number:02d}" in existing_names:
         class_number += 1
+
+    # Lớp mới được phép tiếp nhận học viên,
+    # nhưng chưa được phép tổ chức giảng dạy
+    # nếu chưa đủ sĩ số tối thiểu.
 
     class_group = CourseClass.objects.create(
         name=f"Lớp {class_number:02d}",
@@ -107,7 +167,14 @@ def assign_enrollment_to_class(enrollment):
         is_active=True,
     )
 
+    # ==========================================
+    # 7. PHÂN HỌC VIÊN VÀO LỚP MỚI
+    # ==========================================
+
     enrollment.class_group = class_group
-    enrollment.save(update_fields=["class_group"])
+
+    enrollment.save(
+        update_fields=["class_group"]
+    )
 
     return class_group

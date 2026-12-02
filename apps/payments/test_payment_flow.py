@@ -1,4 +1,3 @@
-
 import tempfile
 from io import BytesIO
 
@@ -25,23 +24,26 @@ class PaymentFlowTests(TestCase):
         )
         self.media_override.enable()
 
-        self.addCleanup(self.media_override.disable)
         self.addCleanup(self.temp_media.cleanup)
+        self.addCleanup(self.media_override.disable)
 
         self.student = User.objects.create_user(
             username="payment_flow_student",
+            email="payment_flow_student@example.com",
             password="StrongPass123",
             role="student",
         )
 
         self.other_student = User.objects.create_user(
             username="payment_flow_other",
+            email="payment_flow_other@example.com",
             password="StrongPass123",
             role="student",
         )
 
         self.teacher = User.objects.create_user(
             username="payment_flow_teacher",
+            email="payment_flow_teacher@example.com",
             password="StrongPass123",
             role="teacher",
         )

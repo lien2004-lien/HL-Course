@@ -1,4 +1,3 @@
-
 {% load static %}
 {% load dinh_dang_tien %}
 
@@ -11,12 +10,250 @@
 
     <title>Khóa học | HL-Course</title>
 
-    <link rel="stylesheet" href="{% static 'css/course.css' %}">
+    <link rel="stylesheet" href="{% static 'css/course.css' %}?v=2026112702">
+
+    <style>
+        /* ========================================
+           SỬA LỖI HIỂN THỊ DANH SÁCH KHÓA HỌC
+        ======================================== */
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .course-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 16px;
+        }
+
+        /* ẢNH ĐẠI DIỆN */
+
+        .course-card .course-icon {
+            position: relative;
+            width: 100%;
+            height: 190px;
+            min-height: 190px;
+            max-height: 190px;
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            background: #eaf2ff;
+        }
+
+        .course-card .course-icon img.course-thumbnail {
+            position: static;
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+
+            object-fit: cover;
+            object-position: center;
+
+            margin: 0;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .course-card .course-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+            height: 100%;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #4f46e5
+            );
+
+            color: #ffffff;
+            font-size: 48px;
+            font-weight: 700;
+        }
+
+        /* NỘI DUNG KHÓA HỌC */
+
+        .course-card .course-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+
+            min-width: 0;
+            padding: 25px;
+            background: #ffffff;
+        }
+
+        .course-card .course-content h2 {
+            font-size: 21px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            color: #172033;
+            overflow-wrap: anywhere;
+        }
+
+        .course-card .course-description {
+            flex: 1;
+            min-height: 75px;
+
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* THÔNG TIN KHÓA HỌC */
+
+        .course-card .course-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+
+            margin: 25px 0;
+            padding-top: 18px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .course-card .info-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .course-card .course-info strong {
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .course-card .price {
+            color: #2563eb;
+        }
+
+        /* CÁC NÚT CHỨC NĂNG */
+
+        .course-card .course-actions {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .course-card .course-actions > a,
+        .course-card .course-actions > form {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .course-card .course-actions form {
+            display: flex;
+            padding: 0;
+            margin: 0;
+        }
+
+        .course-card .course-actions a,
+        .course-card .course-actions button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+            min-height: 44px;
+
+            padding: 11px 10px;
+            border-radius: 8px;
+
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+
+            text-align: center;
+            text-decoration: none;
+
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .course-card .course-actions .btn-detail {
+            background: #ffffff;
+            border: 1px solid #dbe2ea;
+            color: #334155;
+        }
+
+        .course-card .course-actions .btn-detail:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .course-card .course-actions .btn-enroll {
+            appearance: none;
+            -webkit-appearance: none;
+
+            background: #2563eb;
+            border: 1px solid #2563eb;
+            color: #ffffff;
+        }
+
+        .course-card .course-actions .btn-enroll:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .course-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .course-card .course-content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .course-card .course-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
 
+<!-- ========================================
+     HEADER
+======================================== -->
+
 <header class="course-header">
+
     <div class="container header-inner">
 
         <a href="{% url 'home' %}" class="logo">
@@ -24,6 +261,7 @@
         </a>
 
         <nav>
+
             <a href="{% url 'home' %}">
                 Trang chủ
             </a>
@@ -35,9 +273,11 @@
             {% if user.is_authenticated %}
 
                 {% if user.role == "student" %}
+
                     <a href="{% url 'accounts:student_dashboard' %}">
                         Dashboard
                     </a>
+
                 {% endif %}
 
                 <a href="{% url 'accounts:logout' %}">
@@ -50,20 +290,26 @@
                     Đăng nhập
                 </a>
 
-                <a href="{% url 'accounts:register' %}" class="btn-register">
+                <a href="{% url 'accounts:register' %}"
+                   class="btn-register">
                     Đăng ký
                 </a>
 
             {% endif %}
+
         </nav>
 
     </div>
+
 </header>
 
 
 <main>
 
-    <!-- HERO -->
+    <!-- ========================================
+         HERO
+    ======================================== -->
+
     <section class="course-hero">
 
         <div class="container">
@@ -85,7 +331,10 @@
     </section>
 
 
-    <!-- COURSE LIST -->
+    <!-- ========================================
+         DANH SÁCH KHÓA HỌC
+    ======================================== -->
+
     <section class="courses-section">
 
         <div class="container">
@@ -98,7 +347,8 @@
 
                         <article class="course-card">
 
-                            <!-- ẢNH KHÓA HỌC -->
+                            <!-- ẢNH ĐẠI DIỆN KHÓA HỌC -->
+
                             <div class="course-icon">
 
                                 {% if course.image %}
@@ -121,6 +371,8 @@
                             </div>
 
 
+                            <!-- NỘI DUNG KHÓA HỌC -->
+
                             <div class="course-content">
 
                                 <h2>
@@ -132,9 +384,12 @@
                                 </p>
 
 
+                                <!-- THÔNG TIN KHÓA HỌC -->
+
                                 <div class="course-info">
 
                                     <!-- GIẢNG VIÊN -->
+
                                     <div>
 
                                         <span class="info-label">
@@ -142,17 +397,24 @@
                                         </span>
 
                                         <strong>
+
                                             {% if course.teacher %}
+
                                                 {{ course.teacher.get_full_name|default:course.teacher.username }}
+
                                             {% else %}
+
                                                 Đang cập nhật
+
                                             {% endif %}
+
                                         </strong>
 
                                     </div>
 
 
                                     <!-- HỌC PHÍ -->
+
                                     <div>
 
                                         <span class="info-label">
@@ -169,6 +431,7 @@
 
 
                                 <!-- CÁC NÚT CHỨC NĂNG -->
+
                                 <div class="course-actions">
 
                                     <a
@@ -234,12 +497,20 @@
 </main>
 
 
+<!-- ========================================
+     FOOTER
+======================================== -->
+
 <footer>
+
     <div class="container">
+
         <p>
             © 2026 HL-Course. Nền tảng học lập trình.
         </p>
+
     </div>
+
 </footer>
 
 </body>

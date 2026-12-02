@@ -1,0 +1,329 @@
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
+{% block content %}
+
+<style>
+    .result-back {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+    .result-header {
+        padding: 16px 20px;
+        margin-bottom: 14px;
+    }
+
+    .result-header h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+    }
+
+    .result-header p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .result-metrics {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .result-metric {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 12px 14px;
+    }
+
+    .result-metric span {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .result-metric strong {
+        display: block;
+        font-size: 24px;
+        color: #2563eb;
+        margin-top: 6px;
+    }
+
+    .result-panel {
+        padding: 18px;
+        margin-bottom: 0;
+    }
+
+    .result-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .result-heading h2 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .result-tablewrap {
+        overflow: auto;
+        max-height: 48vh;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .result-table {
+        width: 100%;
+        min-width: 650px;
+        font-size: 13px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .result-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f1f5f9;
+        white-space: nowrap;
+    }
+
+    .result-table td {
+        padding: 11px 10px;
+        vertical-align: middle;
+    }
+
+    .result-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .result-status.present {
+        background: #ecfdf5;
+        color: #15803d;
+    }
+
+    .result-status.absent {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .result-status.late {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .result-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .result-empty {
+        text-align: center;
+        color: #64748b;
+        padding: 24px !important;
+    }
+
+    @media (max-width: 1100px) {
+        .result-metrics {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .result-metrics {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+
+<a class="result-back"
+   href="{% url 'diem_danh:danh_sach_buoi_hoc' lop_hoc.id %}">
+    ← Quay lại danh sách buổi học
+</a>
+
+
+<div class="panel result-header">
+
+    <h2>
+        📚 {{ lop_hoc.course.title }} — {{ lop_hoc.name }}
+    </h2>
+
+    <p>
+        {{ buoi_hoc.class_date|date:"d/m/Y" }}
+        &nbsp; | &nbsp;
+        {{ buoi_hoc.start_time|time:"H:i" }}
+        -
+        {{ buoi_hoc.end_time|time:"H:i" }}
+    </p>
+
+</div>
+
+
+<div class="result-metrics">
+
+    <div class="result-metric">
+        <span>Đã ghi nhận</span>
+        <strong>{{ tong }}</strong>
+    </div>
+
+    <div class="result-metric">
+        <span>Có mặt</span>
+        <strong>{{ co_mat }}</strong>
+    </div>
+
+    <div class="result-metric">
+        <span>Vắng mặt</span>
+        <strong>{{ vang_mat }}</strong>
+    </div>
+
+    <div class="result-metric">
+        <span>Đi muộn</span>
+        <strong>{{ di_muon }}</strong>
+    </div>
+
+    <div class="result-metric">
+        <span>Vắng có phép</span>
+        <strong>{{ co_phep }}</strong>
+    </div>
+
+    <div class="result-metric">
+        <span>Tỷ lệ tham dự</span>
+        <strong>{{ ty_le }}%</strong>
+    </div>
+
+</div>
+
+
+<div class="panel result-panel">
+
+    <div class="result-heading">
+
+        <h2>Danh sách điểm danh</h2>
+
+        {% if ket_qua %}
+
+            <a class="btn btn-outline"
+               href="?export=excel">
+                ↓ Xuất Excel
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="result-tablewrap">
+
+        <table class="result-table">
+
+            <thead>
+
+                <tr>
+                    <th>STT</th>
+                    <th>Học viên</th>
+                    <th>Trạng thái</th>
+                    <th>Ghi chú</th>
+                    <th>Cập nhật lúc</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in ket_qua %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+
+                            <strong>
+                                {{ item.hoc_vien.get_full_name|default:item.hoc_vien.username }}
+                            </strong>
+
+                            <div class="small muted">
+                                {{ item.hoc_vien.email }}
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="result-status {{ item.trang_thai }}">
+                                {{ item.get_trang_thai_display }}
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ item.ghi_chu|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ item.thoi_gian_diem_danh|date:"H:i d/m/Y" }}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="result-empty">
+                            Buổi học này chưa có kết quả điểm danh.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="result-footer">
+
+        <span class="small muted">
+            Đã ghi nhận {{ tong }} học viên
+        </span>
+
+        {% if buoi_hoc.status != "cancelled" %}
+
+            <a class="btn"
+               href="{% url 'diem_danh:diem_danh_buoi_hoc' buoi_hoc.id %}">
+
+                {% if ket_qua %}
+                    Chỉnh sửa điểm danh
+                {% else %}
+                    Thực hiện điểm danh
+                {% endif %}
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

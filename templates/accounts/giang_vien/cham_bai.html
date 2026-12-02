@@ -1,4 +1,1304 @@
 {% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
 {% block content %}
-<div class="panel"><div class="filters"><a class="btn {% if status != 'pending' %}btn-outline{% endif %}" href="?status=pending">Chờ chấm</a><a class="btn {% if status != 'graded' %}btn-outline{% endif %}" href="?status=graded">Đã chấm</a><a class="btn {% if status != 'all' %}btn-outline{% endif %}" href="?status=all">Tất cả</a></div><div class="tablewrap"><table><tr><th>Học viên</th><th>Bài tập</th><th>Lớp</th><th>Ngày nộp</th><th>Điểm</th><th>Thao tác</th></tr>{% for n in submissions %}<tr><td>{{ n.hoc_vien.username }}</td><td>{{ n.bai_tap.tieu_de }}</td><td>{{ n.bai_tap.lop_hoc.name }}</td><td>{{ n.thoi_gian_nop|date:"H:i d/m/Y" }}</td><td>{{ n.diem|default_if_none:"Chưa chấm" }}</td><td><a class="btn" href="{% url 'bai_tap:danh_sach_bai_nop' n.bai_tap_id %}">Mở chấm bài</a></td></tr>{% empty %}<tr><td colspan="6">Không có bài nộp.</td></tr>{% endfor %}</table></div></div>
+
+<style>
+
+    /* ==========================================
+       THỐNG KÊ TỔNG QUAN
+    ========================================== */
+
+    .grading-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .grading-metric {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 18px;
+        text-decoration: none;
+        transition: 0.15s;
+    }
+
+    .grading-metric:hover {
+        border-color: #93c5fd;
+        background: #f8faff;
+    }
+
+    .grading-metric.selected {
+        border-color: #93c5fd;
+        background: #eff6ff;
+    }
+
+    .grading-metric span {
+        display: block;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .grading-metric strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 26px;
+        color: #2563eb;
+    }
+
+
+    /* ==========================================
+       KHUNG NỘI DUNG
+    ========================================== */
+
+    .grading-panel {
+        padding: 18px;
+        margin-bottom: 0;
+    }
+
+    .grading-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .grading-heading h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #1e293b;
+    }
+
+
+    /* ==========================================
+       THANH CHỌN TRẠNG THÁI
+    ========================================== */
+
+    .grading-tabs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .grading-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 8px;
+        background: #e8eefb;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .grading-tab:hover {
+        background: #dbeafe;
+    }
+
+    .grading-tab.active {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .grading-tab-count {
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: rgba(37, 99, 235, 0.1);
+        font-size: 11px;
+    }
+
+    .grading-tab.active .grading-tab-count {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+
+    /* ==========================================
+       TÌM KIẾM BÀI NỘP
+    ========================================== */
+
+    .grading-search-form {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .grading-search-form input[type="text"] {
+        box-sizing: border-box;
+        flex: 1;
+        min-width: 180px;
+        max-width: 350px;
+        height: 36px;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .grading-search-form input[type="text"]:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px #dbeafe;
+    }
+
+
+    /* ==========================================
+       DANH SÁCH KHÓA HỌC
+    ========================================== */
+
+    .grading-course-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 48vh;
+        overflow-y: auto;
+        padding-right: 3px;
+    }
+
+    .grading-course {
+        flex-shrink: 0;
+        background: #ffffff;
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .grading-course-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 18px;
+        background: #f8fafc;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+        transition: 0.15s;
+    }
+
+    .grading-course-summary::-webkit-details-marker,
+    .grading-class-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .grading-course-summary::marker,
+    .grading-class-summary::marker {
+        content: "";
+    }
+
+    .grading-course-summary:hover,
+    .grading-course[open] > .grading-course-summary {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .grading-course-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .grading-summary-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .grading-arrow {
+        display: inline-block;
+        color: #64748b;
+        font-size: 13px;
+        transition: transform 0.15s;
+    }
+
+    .grading-course[open]
+    > .grading-course-summary
+    .grading-arrow {
+        transform: rotate(180deg);
+    }
+
+
+    /* ==========================================
+       THÔNG BÁO BÀI CHỜ CHẤM
+    ========================================== */
+
+    .grading-notification {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-width: 23px;
+        height: 23px;
+        padding: 0 7px;
+        border-radius: 20px;
+        background: #dc2626;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .grading-pending-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: 6px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .grading-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #dc2626;
+        flex-shrink: 0;
+    }
+
+    .grading-neutral-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+
+    /* ==========================================
+       DANH SÁCH LỚP HỌC
+    ========================================== */
+
+    .grading-classes {
+        padding: 6px 14px;
+        background: #ffffff;
+    }
+
+    .grading-class {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .grading-class:last-child {
+        border-bottom: none;
+    }
+
+    .grading-class-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 10px;
+        font-size: 13px;
+        cursor: pointer;
+        list-style: none;
+        border-radius: 7px;
+    }
+
+    .grading-class-summary:hover,
+    .grading-class[open] > .grading-class-summary {
+        background: #f8fafc;
+    }
+
+    .grading-class-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .grading-class[open]
+    > .grading-class-summary
+    .grading-arrow {
+        transform: rotate(180deg);
+    }
+
+    .grading-class-content {
+        padding: 8px 10px 12px;
+    }
+
+
+    /* ==========================================
+       NÚT THAO TÁC
+    ========================================== */
+
+    .grading-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: 0.15s;
+    }
+
+    .grading-primary {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .grading-primary:hover {
+        background: #1d4ed8;
+        color: #ffffff;
+    }
+
+    .grading-outline {
+        background: #e8eefb;
+        color: #1d4ed8;
+    }
+
+    .grading-outline:hover {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .grading-reset {
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        color: #475569;
+    }
+
+    .grading-reset:hover {
+        background: #e2e8f0;
+    }
+
+    .grading-collapse-text {
+        display: none;
+    }
+
+    .grading-class[open]
+    > .grading-class-summary
+    .grading-expand-text {
+        display: none;
+    }
+
+    .grading-class[open]
+    > .grading-class-summary
+    .grading-collapse-text {
+        display: inline;
+    }
+
+
+    /* ==========================================
+       BẢNG DANH SÁCH BÀI NỘP
+    ========================================== */
+
+    .grading-tablewrap {
+        max-height: 34vh;
+        overflow: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .grading-table {
+        width: 100%;
+        min-width: 620px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+    }
+
+    .grading-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 10px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .grading-table td {
+        padding: 10px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .grading-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .grading-table tbody tr:hover td {
+        background: #f8faff;
+    }
+
+    .grading-main-text {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1e293b;
+        overflow-wrap: anywhere;
+    }
+
+    .grading-sub-text {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: #64748b;
+        overflow-wrap: anywhere;
+    }
+
+    .grading-center {
+        text-align: center;
+    }
+
+    .grading-nowrap {
+        white-space: nowrap;
+    }
+
+
+    /* ==========================================
+       ĐIỂM SỐ VÀ TRẠNG THÁI
+    ========================================== */
+
+    .grading-score {
+        color: #2563eb;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .grading-ungraded {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .grading-graded {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: #f0fdf4;
+        color: #15803d;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+
+    /* ==========================================
+       TRẠNG THÁI KHÔNG CÓ BÀI NỘP
+    ========================================== */
+
+    .grading-empty {
+        padding: 30px 15px;
+        text-align: center;
+        border: 1px dashed #dbe3ee;
+        border-radius: 9px;
+        background: #f8fafc;
+    }
+
+    .grading-empty-icon {
+        margin-bottom: 10px;
+        font-size: 28px;
+        color: #2563eb;
+    }
+
+    .grading-empty-title {
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .grading-empty-text {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .grading-footer {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+
+    /* ==========================================
+       RESPONSIVE
+    ========================================== */
+
+    @media (max-width: 1100px) {
+
+        .grading-metrics {
+            gap: 8px;
+        }
+
+        .grading-metric {
+            padding: 10px 14px;
+        }
+
+        .grading-metric strong {
+            font-size: 23px;
+        }
+
+    }
+
+    @media (max-width: 700px) {
+
+        .grading-metrics {
+            gap: 6px;
+        }
+
+        .grading-metric {
+            padding: 10px;
+        }
+
+        .grading-metric span {
+            font-size: 12px;
+        }
+
+        .grading-metric strong {
+            font-size: 21px;
+        }
+
+        .grading-panel {
+            padding: 12px;
+        }
+
+        .grading-course-summary {
+            padding: 12px;
+        }
+
+        .grading-class-summary {
+            flex-wrap: wrap;
+        }
+
+        .grading-classes {
+            padding: 6px;
+        }
+
+        .grading-class-content {
+            padding: 6px 0 10px;
+        }
+
+        .grading-search-form input[type="text"] {
+            max-width: none;
+        }
+
+        .grading-course-list {
+            max-height: 55vh;
+        }
+
+    }
+
+</style>
+
+
+<!-- ==========================================
+     THỐNG KÊ TỔNG QUAN
+========================================== -->
+
+<div class="grading-metrics">
+
+    <a
+        href="?status=all"
+        class="grading-metric {% if status == 'all' %}selected{% endif %}"
+    >
+
+        <span>Tổng bài nộp</span>
+
+        <strong>{{ total_count }}</strong>
+
+    </a>
+
+
+    <a
+        href="?status=pending"
+        class="grading-metric {% if status == 'pending' %}selected{% endif %}"
+    >
+
+        <span>Chờ chấm</span>
+
+        <strong>{{ pending_count }}</strong>
+
+    </a>
+
+
+    <a
+        href="?status=graded"
+        class="grading-metric {% if status == 'graded' %}selected{% endif %}"
+    >
+
+        <span>Đã chấm</span>
+
+        <strong>{{ graded_count }}</strong>
+
+    </a>
+
+</div>
+
+
+<!-- ==========================================
+     KHUNG QUẢN LÝ CHẤM BÀI
+========================================== -->
+
+<div class="panel grading-panel">
+
+
+    <!-- THANH CHỌN TRẠNG THÁI -->
+
+    <div class="grading-tabs">
+
+        <a
+            class="grading-tab {% if status == 'pending' %}active{% endif %}"
+            href="?status=pending&q={{ keyword|urlencode }}"
+        >
+
+            Chờ chấm
+
+            <span class="grading-tab-count">
+                {{ pending_count }}
+            </span>
+
+        </a>
+
+
+        <a
+            class="grading-tab {% if status == 'graded' %}active{% endif %}"
+            href="?status=graded&q={{ keyword|urlencode }}"
+        >
+
+            Đã chấm
+
+            <span class="grading-tab-count">
+                {{ graded_count }}
+            </span>
+
+        </a>
+
+
+        <a
+            class="grading-tab {% if status == 'all' %}active{% endif %}"
+            href="?status=all&q={{ keyword|urlencode }}"
+        >
+
+            Tất cả
+
+            <span class="grading-tab-count">
+                {{ total_count }}
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <!-- TIÊU ĐỀ DANH SÁCH -->
+
+    <div class="grading-heading">
+
+        <h2>
+
+            {% if status == "pending" %}
+
+                Khóa học có bài chờ chấm
+
+            {% elif status == "graded" %}
+
+                Khóa học có bài đã chấm
+
+            {% else %}
+
+                Danh sách bài nộp theo khóa học
+
+            {% endif %}
+
+        </h2>
+
+    </div>
+
+
+    <!-- TÌM KIẾM -->
+
+    <form method="get" class="grading-search-form">
+
+        <input
+            type="hidden"
+            name="status"
+            value="{{ status }}"
+        >
+
+        <input
+            type="text"
+            name="q"
+            value="{{ keyword }}"
+            placeholder="Tìm khóa học, lớp, học viên, bài tập..."
+            aria-label="Tìm kiếm bài nộp"
+        >
+
+        <button
+            type="submit"
+            class="grading-button grading-primary"
+        >
+
+            Tìm kiếm
+
+        </button>
+
+
+        {% if keyword %}
+
+            <a
+                class="grading-button grading-reset"
+                href="?status={{ status }}"
+            >
+
+                Đặt lại
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+
+    <!-- ==========================================
+         DANH SÁCH KHÓA HỌC
+    ========================================== -->
+
+    <div class="grading-course-list">
+
+        {% for course in course_groups %}
+
+            <details
+                class="grading-course"
+                name="grading-course"
+            >
+
+
+                <!-- TÊN KHÓA HỌC -->
+
+                <summary class="grading-course-summary">
+
+                    <span class="grading-course-name">
+
+                        📚 {{ course.title }}
+
+                    </span>
+
+
+                    <span class="grading-summary-right">
+
+                        {% if course.pending_count and status != "graded" %}
+
+                            <span
+                                class="grading-notification"
+                                title="{{ course.pending_count }} bài chờ chấm"
+                                aria-label="{{ course.pending_count }} bài chờ chấm"
+                            >
+
+                                {{ course.pending_count }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="grading-neutral-label">
+
+                                {{ course.total }} bài nộp
+
+                            </span>
+
+                        {% endif %}
+
+
+                        <span class="grading-arrow">
+
+                            ▾
+
+                        </span>
+
+                    </span>
+
+                </summary>
+
+
+                <!-- ==========================================
+                     DANH SÁCH LỚP THUỘC KHÓA HỌC
+                ========================================== -->
+
+                <div class="grading-classes">
+
+                    {% for lop in course.classes %}
+
+                        <details
+                            class="grading-class"
+                            name="grading-class-{{ course.id }}"
+                        >
+
+
+                            <!-- TÊN LỚP HỌC -->
+
+                            <summary class="grading-class-summary">
+
+                                <span class="grading-class-name">
+
+                                    👥 {{ lop.name }}
+
+                                </span>
+
+
+                                <span class="grading-summary-right">
+
+                                    {% if lop.pending_count and status != "graded" %}
+
+                                        <span class="grading-pending-label">
+
+                                            <span class="grading-dot"></span>
+
+                                            {{ lop.pending_count }} bài chờ chấm
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="grading-neutral-label">
+
+                                            {{ lop.total }} bài nộp
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                    <span class="grading-button grading-outline">
+
+                                        <span class="grading-expand-text">
+
+                                            Xem bài nộp
+
+                                        </span>
+
+                                        <span class="grading-collapse-text">
+
+                                            Thu gọn
+
+                                        </span>
+
+                                    </span>
+
+
+                                    <span class="grading-arrow">
+
+                                        ▾
+
+                                    </span>
+
+                                </span>
+
+                            </summary>
+
+
+                            <!-- ==========================================
+                                 DANH SÁCH BÀI NỘP CỦA LỚP
+                            ========================================== -->
+
+                            <div class="grading-class-content">
+
+                                <div class="grading-tablewrap">
+
+                                    <table class="grading-table">
+
+                                        <thead>
+
+                                            <tr>
+
+                                                <th
+                                                    class="grading-center"
+                                                    style="width: 40px;"
+                                                >
+
+                                                    STT
+
+                                                </th>
+
+                                                <th>Học viên</th>
+
+                                                <th>Bài tập</th>
+
+                                                <th>Ngày nộp</th>
+
+                                                <th class="grading-center">
+
+                                                    Điểm
+
+                                                </th>
+
+                                                <th class="grading-center">
+
+                                                    Thao tác
+
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+
+                                        <tbody>
+
+                                            {% for n in lop.submissions %}
+
+                                                <tr>
+
+
+                                                    <!-- STT -->
+
+                                                    <td class="grading-center">
+
+                                                        {{ forloop.counter }}
+
+                                                    </td>
+
+
+                                                    <!-- THÔNG TIN HỌC VIÊN -->
+
+                                                    <td>
+
+                                                        <span class="grading-main-text">
+
+                                                            {{ n.hoc_vien.get_full_name|default:n.hoc_vien.username }}
+
+                                                        </span>
+
+                                                        <span class="grading-sub-text">
+
+                                                            {{ n.hoc_vien.email }}
+
+                                                        </span>
+
+                                                    </td>
+
+
+                                                    <!-- TÊN BÀI TẬP -->
+
+                                                    <td>
+
+                                                        <span class="grading-main-text">
+
+                                                            {{ n.bai_tap.tieu_de }}
+
+                                                        </span>
+
+                                                    </td>
+
+
+                                                    <!-- THỜI GIAN NỘP -->
+
+                                                    <td class="grading-nowrap">
+
+                                                        <span class="grading-main-text">
+
+                                                            {{ n.thoi_gian_nop|date:"d/m/Y" }}
+
+                                                        </span>
+
+                                                        <span class="grading-sub-text">
+
+                                                            {{ n.thoi_gian_nop|date:"H:i" }}
+
+                                                        </span>
+
+                                                    </td>
+
+
+                                                    <!-- ĐIỂM SỐ -->
+
+                                                    <td class="grading-center">
+
+                                                        {% if n.diem != None %}
+
+                                                            <span class="grading-score">
+
+                                                                {{ n.diem }}/10
+
+                                                            </span>
+
+                                                        {% elif n.thoi_gian_cham %}
+
+                                                            <span class="grading-graded">
+
+                                                                Đã chấm
+
+                                                            </span>
+
+                                                        {% else %}
+
+                                                            <span class="grading-ungraded">
+
+                                                                Chưa chấm
+
+                                                            </span>
+
+                                                        {% endif %}
+
+                                                    </td>
+
+
+                                                    <!-- THAO TÁC CHẤM BÀI -->
+
+                                                    <td class="grading-center">
+
+                                                        {% if n.diem != None or n.thoi_gian_cham %}
+
+                                                            <a
+                                                                class="grading-button grading-outline"
+                                                                href="{% url 'bai_tap:danh_sach_bai_nop' n.bai_tap_id %}"
+                                                            >
+
+                                                                Xem kết quả
+
+                                                            </a>
+
+                                                        {% else %}
+
+                                                            <a
+                                                                class="grading-button grading-primary"
+                                                                href="{% url 'bai_tap:danh_sach_bai_nop' n.bai_tap_id %}"
+                                                            >
+
+                                                                Chấm bài
+
+                                                            </a>
+
+                                                        {% endif %}
+
+                                                    </td>
+
+                                                </tr>
+
+
+                                            {% empty %}
+
+                                                <tr>
+
+                                                    <td
+                                                        colspan="6"
+                                                        class="grading-center"
+                                                    >
+
+                                                        Không có bài nộp.
+
+                                                    </td>
+
+                                                </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+
+                                <!-- SỐ LƯỢNG BÀI NỘP CỦA LỚP -->
+
+                                <div class="grading-footer">
+
+                                    {{ lop.total }} bài nộp
+
+                                </div>
+
+                            </div>
+
+                        </details>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+
+        {% empty %}
+
+
+            <!-- ==========================================
+                 KHÔNG CÓ BÀI NỘP
+            ========================================== -->
+
+            <div class="grading-empty">
+
+                <div class="grading-empty-icon">
+
+                    {% if status == "pending" and not keyword %}
+
+                        ✓
+
+                    {% else %}
+
+                        📋
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="grading-empty-title">
+
+                    {% if keyword %}
+
+                        Không tìm thấy bài nộp phù hợp
+
+                    {% elif status == "pending" %}
+
+                        Không có bài nộp chờ chấm
+
+                    {% elif status == "graded" %}
+
+                        Chưa có bài nộp đã chấm
+
+                    {% else %}
+
+                        Chưa có bài nộp
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="grading-empty-text">
+
+                    {% if keyword %}
+
+                        Hãy thử thay đổi từ khóa tìm kiếm.
+
+                    {% elif status == "pending" %}
+
+                        Bạn không còn bài nộp nào cần chấm.
+
+                    {% else %}
+
+                        Bài nộp của học viên sẽ được hiển thị tại đây.
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ==========================================
+         THỐNG KÊ CUỐI TRANG
+    ========================================== -->
+
+    <div class="grading-footer">
+
+        {{ course_groups|length }} khóa học
+
+        ·
+
+        {{ filtered_count }} bài nộp
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     JAVASCRIPT ĐÓNG MỞ KHÓA HỌC VÀ LỚP
+========================================== -->
+
+<script>
+
+    // Chỉ mở một khóa học tại một thời điểm.
+
+    const gradingCourses = document.querySelectorAll(
+        ".grading-course"
+    );
+
+    gradingCourses.forEach(function(course) {
+
+        course.addEventListener("toggle", function() {
+
+            if (!course.open) {
+
+                return;
+
+            }
+
+            gradingCourses.forEach(function(otherCourse) {
+
+                if (otherCourse !== course) {
+
+                    otherCourse.open = false;
+
+                }
+
+            });
+
+        });
+
+    });
+
+
+    // Chỉ mở một lớp trong cùng khóa học.
+
+    document.querySelectorAll(
+        ".grading-classes"
+    ).forEach(function(container) {
+
+        const classes = container.querySelectorAll(
+            ".grading-class"
+        );
+
+        classes.forEach(function(lop) {
+
+            lop.addEventListener("toggle", function() {
+
+                if (!lop.open) {
+
+                    return;
+
+                }
+
+                classes.forEach(function(otherClass) {
+
+                    if (otherClass !== lop) {
+
+                        otherClass.open = false;
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    });
+
+</script>
+
 {% endblock %}

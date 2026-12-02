@@ -1,4 +1,437 @@
 {% extends "accounts/giang_vien/khung_giang_vien.html" %}
+
 {% block content %}
-<div class="panel"><h2>Giao bài tập mới</h2>{% for c in classes %}<a class="btn" href="{% url 'bai_tap:giao_bai_tap' c.id %}">+ {{ c.name }}</a>{% empty %}<p>Chưa có lớp đang hoạt động.</p>{% endfor %}</div><div class="panel"><h2>Bài tập đã giao</h2><div class="tablewrap"><table><tr><th>Bài tập</th><th>Lớp</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr>{% for b in assignments %}<tr><td>{{ b.tieu_de }}</td><td>{{ b.lop_hoc.name }}</td><td>{{ b.han_nop|date:"H:i d/m/Y" }}</td><td>{% if b.dang_hoat_dong %}Đang mở{% else %}Đã đóng{% endif %}</td><td><a class="btn" href="{% url 'bai_tap:danh_sach_bai_nop' b.id %}">Xem bài nộp</a></td></tr>{% empty %}<tr><td colspan="5">Chưa giao bài tập.</td></tr>{% endfor %}</table></div></div>
+
+<style>
+
+    /* ========================================
+       DANH SÁCH MÔN HỌC
+    ======================================== */
+
+    .assignment-courses {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .assignment-group {
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .assignment-group summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+
+        padding: 13px 18px;
+
+        background: #f8fafc;
+        color: #1e293b;
+
+        font-size: 15px;
+        font-weight: 600;
+
+        cursor: pointer;
+        list-style: none;
+        transition: 0.2s;
+    }
+
+    .assignment-group summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .assignment-group summary::after {
+        content: "▾";
+        color: #64748b;
+        font-size: 18px;
+    }
+
+    .assignment-group summary:hover {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .assignment-group[open] summary {
+        background: #eff6ff;
+        color: #2563eb;
+        border-bottom: 1px solid #dbe3ee;
+    }
+
+    .assignment-group[open] summary::after {
+        content: "▴";
+    }
+
+
+    /* ========================================
+       DANH SÁCH LỚP
+    ======================================== */
+
+    .assignment-classes {
+        padding: 4px 18px;
+    }
+
+    .assignment-class-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+
+        gap: 10px;
+        padding: 12px 0;
+
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .assignment-class-item:last-child {
+        border-bottom: none;
+    }
+
+    .assignment-class-item .class-name {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .assignment-class-item .btn {
+        padding: 9px 14px;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .assignment-hint {
+        color: #64748b;
+        font-size: 14px;
+        margin: 8px 0 0;
+    }
+
+
+    /* ========================================
+       BẢNG BÀI TẬP ĐÃ GIAO
+    ======================================== */
+
+    .assignment-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .assignment-table th,
+    .assignment-table td {
+        padding: 12px;
+        font-size: 14px;
+        vertical-align: middle;
+        line-height: 1.5;
+    }
+
+    .assignment-course-name {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .assignment-class-name {
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .assignment-deadline {
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .assignment-status-open {
+        color: #15803d;
+        font-weight: 600;
+    }
+
+    .assignment-status-closed {
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .assignment-empty {
+        text-align: center;
+        color: #64748b;
+        padding: 25px !important;
+    }
+
+
+    /* RESPONSIVE */
+
+    @media (max-width: 600px) {
+
+        .assignment-group summary {
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .assignment-classes {
+            padding: 4px 12px;
+        }
+
+    }
+
+</style>
+
+
+<!-- ========================================
+     GIAO BÀI TẬP MỚI
+======================================== -->
+
+<div class="panel">
+
+    <h2>Giao bài tập mới</h2>
+
+    <p class="assignment-hint">
+        Chọn môn học để xem danh sách lớp cần giao bài tập.
+    </p>
+
+    {% regroup classes|dictsort:"course.id" by course as course_groups %}
+
+    <div class="assignment-courses">
+
+        {% for group in course_groups %}
+
+            <details
+                class="assignment-group"
+                name="assignment-course"
+            >
+
+                <!-- TÊN MÔN HỌC -->
+
+                <summary>
+
+                    <span>
+                        📚 {{ group.grouper.title }}
+                    </span>
+
+                </summary>
+
+
+                <!-- DANH SÁCH LỚP THUỘC MÔN HỌC -->
+
+                <div class="assignment-classes">
+
+                    {% for c in group.list %}
+
+                        <div class="assignment-class-item">
+
+                            <span class="class-name">
+
+                                👥 {{ c.name }}
+
+                            </span>
+
+                            <a
+                                class="btn"
+                                href="{% url 'bai_tap:giao_bai_tap' c.id %}"
+                            >
+
+                                + Giao bài tập
+
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+        {% empty %}
+
+            <p class="assignment-hint">
+
+                Chưa có lớp đang hoạt động.
+
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- ========================================
+     DANH SÁCH BÀI TẬP ĐÃ GIAO
+======================================== -->
+
+<div class="panel">
+
+    <h2>Bài tập đã giao</h2>
+
+    <div class="tablewrap">
+
+        <table class="assignment-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Bài tập</th>
+
+                    <th>Môn học</th>
+
+                    <th>Lớp</th>
+
+                    <th>Hạn nộp</th>
+
+                    <th>Trạng thái</th>
+
+                    <th>Thao tác</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for b in assignments %}
+
+                    <tr>
+
+                        <!-- TÊN BÀI TẬP -->
+
+                        <td>
+
+                            {{ b.tieu_de }}
+
+                        </td>
+
+
+                        <!-- TÊN MÔN HỌC -->
+
+                        <td class="assignment-course-name">
+
+                            {{ b.lop_hoc.course.title }}
+
+                        </td>
+
+
+                        <!-- TÊN LỚP -->
+
+                        <td class="assignment-class-name">
+
+                            {{ b.lop_hoc.name }}
+
+                        </td>
+
+
+                        <!-- HẠN NỘP -->
+
+                        <td class="assignment-deadline">
+
+                            {{ b.han_nop|date:"H:i" }}
+
+                            <br>
+
+                            {{ b.han_nop|date:"d/m/Y" }}
+
+                        </td>
+
+
+                        <!-- TRẠNG THÁI -->
+
+                        <td>
+
+                            {% if b.dang_hoat_dong %}
+
+                                <span class="assignment-status-open">
+
+                                    Đang mở
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="assignment-status-closed">
+
+                                    Đã đóng
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- THAO TÁC -->
+
+                        <td>
+
+                            <a
+                                class="btn"
+                                href="{% url 'bai_tap:danh_sach_bai_nop' b.id %}"
+                            >
+
+                                Xem bài nộp
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="assignment-empty">
+
+                            Chưa giao bài tập.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================
+     CHỈ MỞ MỘT MÔN HỌC TẠI MỘT THỜI ĐIỂM
+======================================== -->
+
+<script>
+
+    const assignmentGroups = document.querySelectorAll(
+        ".assignment-group"
+    );
+
+    assignmentGroups.forEach(function (group) {
+
+        group.addEventListener("toggle", function () {
+
+            if (group.open) {
+
+                assignmentGroups.forEach(function (otherGroup) {
+
+                    if (otherGroup !== group) {
+
+                        otherGroup.open = false;
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+</script>
+
 {% endblock %}

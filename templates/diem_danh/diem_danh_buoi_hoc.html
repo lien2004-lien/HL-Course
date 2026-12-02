@@ -1,253 +1,1018 @@
+{% extends "accounts/giang_vien/khung_giang_vien.html" %}
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Điểm danh buổi học | HL-Course</title>
+{% block content %}
 
-    <style>
-        * {
-            box-sizing: border-box;
+<style>
+
+    /* ========================================
+       NÚT QUAY LẠI
+    ======================================== */
+
+    .dd-back {
+        display: inline-block;
+        margin-bottom: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #2563eb;
+    }
+
+    .dd-back:hover {
+        color: #1d4ed8;
+    }
+
+
+    /* ========================================
+       THÔNG TIN BUỔI HỌC
+    ======================================== */
+
+    .dd-header {
+        padding: 16px 20px;
+        margin-bottom: 14px;
+    }
+
+    .dd-header h2 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        color: #1e293b;
+    }
+
+    .dd-information {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .dd-information strong {
+        color: #334155;
+    }
+
+
+    /* ========================================
+       THỐNG KÊ ĐIỂM DANH
+    ======================================== */
+
+    .dd-metrics {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .dd-metric {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 16px;
+    }
+
+    .dd-metric span {
+        display: block;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .dd-metric strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 25px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+
+    /* ========================================
+       KHUNG DANH SÁCH HỌC VIÊN
+    ======================================== */
+
+    .dd-panel {
+        padding: 18px;
+        margin-bottom: 0;
+    }
+
+    .dd-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .dd-heading h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #1e293b;
+    }
+
+    .dd-heading-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+
+    /* ========================================
+       NÚT THAO TÁC
+    ======================================== */
+
+    .dd-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        padding: 9px 14px;
+
+        border: 1px solid transparent;
+        border-radius: 8px;
+
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: 0.15s;
+    }
+
+    .dd-button-primary {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .dd-button-primary:hover {
+        background: #1d4ed8;
+        color: #ffffff;
+    }
+
+    .dd-button-outline {
+        background: #eff6ff;
+        border-color: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .dd-button-outline:hover {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .dd-button-secondary {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #475569;
+    }
+
+    .dd-button-secondary:hover {
+        background: #f1f5f9;
+    }
+
+
+    /* ========================================
+       BẢNG DANH SÁCH HỌC VIÊN
+    ======================================== */
+
+    .dd-tablewrap {
+        max-height: 48vh;
+        overflow: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .dd-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+    }
+
+    .dd-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+
+        padding: 12px 10px;
+
+        background: #f1f5f9;
+        color: #334155;
+
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .dd-table td {
+        padding: 10px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .dd-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .dd-table tbody tr:hover td {
+        background: #f8faff;
+    }
+
+    .dd-center {
+        text-align: center;
+    }
+
+    .dd-student-name {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .dd-student-email {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: #64748b;
+        overflow-wrap: anywhere;
+    }
+
+
+    /* ========================================
+       Ô CHỌN TRẠNG THÁI VÀ GHI CHÚ
+    ======================================== */
+
+    .dd-select,
+    .dd-note {
+        width: 100%;
+        height: 36px;
+
+        padding: 7px 10px;
+
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+
+        font-family: inherit;
+        font-size: 13px;
+
+        background: #ffffff;
+        color: #334155;
+
+        outline: none;
+    }
+
+    .dd-select {
+        min-width: 140px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .dd-note {
+        min-width: 160px;
+    }
+
+    .dd-select:focus,
+    .dd-note:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px #dbeafe;
+    }
+
+
+    /* Màu trạng thái nhẹ, không quá sặc sỡ */
+
+    .dd-select[data-status="present"] {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+    }
+
+    .dd-select[data-status="absent"] {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+
+    .dd-select[data-status="late"] {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    .dd-select[data-status="excused"] {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        color: #475569;
+    }
+
+
+    /* ========================================
+       THÔNG BÁO
+    ======================================== */
+
+    .dd-alert {
+        padding: 12px 15px;
+        margin-bottom: 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .dd-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+    }
+
+    .dd-notice {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+    }
+
+
+    /* ========================================
+       KHU VỰC CUỐI BẢNG
+    ======================================== */
+
+    .dd-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+
+        gap: 12px;
+        padding-top: 16px;
+    }
+
+    .dd-footer-info {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .dd-footer-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .dd-empty {
+        padding: 30px 15px;
+        text-align: center;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+
+    /* ========================================
+       RESPONSIVE
+    ======================================== */
+
+    @media (max-width: 1100px) {
+
+        .dd-metrics {
+            gap: 8px;
         }
 
-        body {
-            margin: 0;
-            padding: 30px;
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #263238;
+        .dd-metric {
+            padding: 10px 12px;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            background: white;
-            padding: 28px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+        .dd-metric span {
+            font-size: 12px;
         }
 
-        h1 {
-            margin-top: 0;
-            color: #174ea6;
+        .dd-metric strong {
+            font-size: 22px;
         }
 
-        .thong-tin {
-            margin-bottom: 22px;
-            padding: 16px;
-            background: #eef5ff;
-            border-radius: 8px;
-            line-height: 1.8;
+    }
+
+    @media (max-width: 700px) {
+
+        .dd-metrics {
+            grid-template-columns: repeat(2, 1fr);
         }
 
-        .thong-bao {
-            padding: 12px;
-            margin-bottom: 16px;
-            border-radius: 6px;
-            background: #fff3cd;
-            color: #856404;
+        .dd-header,
+        .dd-panel {
+            padding: 14px;
         }
 
-        .loi {
-            padding: 12px;
-            margin-bottom: 16px;
-            border-radius: 6px;
-            background: #f8d7da;
-            color: #842029;
+        .dd-header h2 {
+            font-size: 18px;
         }
 
-        .bang {
+        .dd-information {
+            gap: 8px 14px;
+        }
+
+        .dd-tablewrap {
+            max-height: 55vh;
+        }
+
+        .dd-footer-actions {
             width: 100%;
-            border-collapse: collapse;
         }
 
-        .bang th,
-        .bang td {
-            padding: 13px;
-            border: 1px solid #dee2e6;
-            text-align: left;
+        .dd-footer-actions .dd-button {
+            flex: 1;
         }
 
-        .bang th {
-            background: #174ea6;
-            color: white;
-        }
+    }
 
-        .bang tr:nth-child(even) {
-            background: #f8f9fa;
-        }
+</style>
 
-        select,
-        input[type="text"] {
-            width: 100%;
-            padding: 9px;
-            border: 1px solid #ced4da;
-            border-radius: 5px;
-        }
 
-        .nut-luu {
-            display: block;
-            margin: 25px 0 0 auto;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 6px;
-            background: #198754;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
+<!-- ========================================
+     QUAY LẠI DANH SÁCH BUỔI HỌC
+======================================== -->
 
-        .nut-luu:hover {
-            background: #146c43;
-        }
+<a
+    class="dd-back"
+    href="{% url 'diem_danh:danh_sach_buoi_hoc' lop_hoc.id %}"
+>
+    ← Quay lại danh sách buổi học
+</a>
 
-        .nut-quay-lai {
-            display: inline-block;
-            margin-top: 20px;
-            color: #174ea6;
-            text-decoration: none;
-        }
 
-        .rong {
-            padding: 25px;
-            text-align: center;
-            color: #6c757d;
-        }
+<!-- ========================================
+     THÔNG TIN KHÓA HỌC VÀ LỚP
+======================================== -->
 
-        @media (max-width: 700px) {
-            body {
-                padding: 10px;
-            }
+<div class="panel dd-header">
 
-            .container {
-                padding: 15px;
-                overflow-x: auto;
-            }
+    <h2>
+        📚 {{ lop_hoc.course.title }} — {{ lop_hoc.name }}
+    </h2>
 
-            .bang {
-                min-width: 750px;
-            }
-        }
-    </style>
-</head>
+    <div class="dd-information">
 
-<body>
-<div class="container">
-
-    <h1>Điểm danh buổi học</h1>
-
-    <div class="thong-tin">
-        <div>
-            <strong>Khóa học:</strong>
-            {{ lop_hoc.course.title }}
-        </div>
-
-        <div>
-            <strong>Lớp học:</strong>
-            {{ lop_hoc.name }}
-        </div>
-
-        <div>
+        <span>
             <strong>Buổi học:</strong>
-            {{ buoi_hoc.title }}
-        </div>
+            {{ buoi_hoc.title|default:"Buổi học" }}
+        </span>
 
-        <div>
+        <span>
             <strong>Ngày học:</strong>
             {{ buoi_hoc.class_date|date:"d/m/Y" }}
-        </div>
+        </span>
 
-        <div>
+        <span>
             <strong>Thời gian:</strong>
+
             {{ buoi_hoc.start_time|time:"H:i" }}
             -
             {{ buoi_hoc.end_time|time:"H:i" }}
-        </div>
+        </span>
 
-        <div>
-            <strong>Số học viên:</strong>
-            {{ danh_sach_hoc_vien|length }}
-        </div>
+        <span>
+            <strong>Phòng:</strong>
+
+            {{ buoi_hoc.room|default:buoi_hoc.location|default:"—" }}
+        </span>
+
     </div>
 
-    {% if loi %}
-        <div class="loi">{{ loi }}</div>
-    {% endif %}
+</div>
 
-    {% if thong_bao %}
-        <div class="thong-bao">{{ thong_bao }}</div>
-    {% endif %}
 
-    {% if danh_sach_hoc_vien %}
-        <form method="post">
-            {% csrf_token %}
+<!-- ========================================
+     HIỂN THỊ LỖI VÀ THÔNG BÁO
+======================================== -->
 
-            <table class="bang">
-                <thead>
-                    <tr>
-                        <th>STT</th>
-                        <th>Học viên</th>
-                        <th>Email</th>
-                        <th>Trạng thái điểm danh</th>
-                        <th>Ghi chú</th>
-                    </tr>
-                </thead>
+{% if loi %}
 
-                <tbody>
-                    {% for dong in danh_sach_hoc_vien %}
-                        <tr>
-                            <td>{{ forloop.counter }}</td>
+    <div class="dd-alert dd-error" role="alert">
+        {{ loi }}
+    </div>
 
-                            <td>
-                                {{ dong.hoc_vien.get_full_name|default:dong.hoc_vien.username }}
-                            </td>
+{% endif %}
 
-                            <td>{{ dong.hoc_vien.email }}</td>
 
-                            <td>
-                                <select name="trang_thai_{{ dong.hoc_vien.id }}" required>
-                                    {% for ma, ten in cac_trang_thai %}
-                                        <option
-                                            value="{{ ma }}"
-                                            {% if dong.trang_thai_hien_tai == ma %}
-                                                selected
-                                            {% endif %}
-                                        >
-                                            {{ ten }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </td>
+{% if thong_bao %}
 
-                            <td>
-                                <input
-                                    type="text"
-                                    name="ghi_chu_{{ dong.hoc_vien.id }}"
-                                    value="{{ dong.ghi_chu_hien_tai }}"
-                                    placeholder="Nhập ghi chú..."
-                                >
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <div class="dd-alert dd-notice">
+        {{ thong_bao }}
+    </div>
 
-            <button type="submit" class="nut-luu">
-                Lưu điểm danh
-            </button>
-        </form>
-    {% else %}
-        <div class="rong">
-            Chưa có học viên đủ điều kiện trong lớp học này.
-        </div>
-    {% endif %}
+{% endif %}
 
-  <a href="{% url 'accounts:teacher_dashboard' %}"
-   class="nut-quay-lai">
-    ← Quay lại Dashboard giảng viên
-</a>
+
+<!-- ========================================
+     THỐNG KÊ TRẠNG THÁI ĐANG CHỌN
+======================================== -->
+
+<div class="dd-metrics">
+
+    <div class="dd-metric">
+
+        <span>Tổng học viên</span>
+
+        <strong id="totalCount">
+            {{ danh_sach_hoc_vien|length }}
+        </strong>
+
+    </div>
+
+    <div class="dd-metric">
+
+        <span>Có mặt</span>
+
+        <strong id="presentCount">0</strong>
+
+    </div>
+
+    <div class="dd-metric">
+
+        <span>Vắng mặt</span>
+
+        <strong id="absentCount">0</strong>
+
+    </div>
+
+    <div class="dd-metric">
+
+        <span>Đi muộn</span>
+
+        <strong id="lateCount">0</strong>
+
+    </div>
+
+    <div class="dd-metric">
+
+        <span>Vắng có phép</span>
+
+        <strong id="excusedCount">0</strong>
+
+    </div>
 
 </div>
-</body>
-</html>
+
+
+<!-- ========================================
+     DANH SÁCH ĐIỂM DANH
+======================================== -->
+
+<div class="panel dd-panel">
+
+    <div class="dd-heading">
+
+        <h2>Danh sách học viên</h2>
+
+        <div class="dd-heading-actions">
+
+            {% if danh_sach_hoc_vien %}
+
+                <button
+                    type="button"
+                    class="dd-button dd-button-outline"
+                    id="markAllPresent"
+                >
+                    ✓ Tất cả có mặt
+                </button>
+
+                <button
+                    type="button"
+                    class="dd-button dd-button-secondary"
+                    id="resetAttendance"
+                >
+                    Đặt lại
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    {% if danh_sach_hoc_vien %}
+
+        <form method="post" id="attendanceForm">
+
+            {% csrf_token %}
+
+
+            <!-- BẢNG HỌC VIÊN -->
+
+            <div class="dd-tablewrap">
+
+                <table class="dd-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th
+                                class="dd-center"
+                                style="width: 55px;"
+                            >
+                                STT
+                            </th>
+
+                            <th style="width: 35%;">
+                                Học viên
+                            </th>
+
+                            <th style="width: 25%;">
+                                Trạng thái điểm danh
+                            </th>
+
+                            <th>
+                                Ghi chú
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for dong in danh_sach_hoc_vien %}
+
+                            <tr>
+
+                                <!-- STT -->
+
+                                <td class="dd-center">
+
+                                    {{ forloop.counter }}
+
+                                </td>
+
+
+                                <!-- THÔNG TIN HỌC VIÊN -->
+
+                                <td>
+
+                                    <span class="dd-student-name">
+
+                                        {{ dong.hoc_vien.get_full_name|default:dong.hoc_vien.username }}
+
+                                    </span>
+
+                                    <span class="dd-student-email">
+
+                                        {{ dong.hoc_vien.email }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- TRẠNG THÁI ĐIỂM DANH -->
+
+                                <td>
+
+                                    <select
+                                        class="dd-select"
+                                        name="trang_thai_{{ dong.hoc_vien.id }}"
+                                        aria-label="Trạng thái của {{ dong.hoc_vien.username }}"
+                                        required
+                                    >
+
+                                        {% for ma, ten in cac_trang_thai %}
+
+                                            <option
+                                                value="{{ ma }}"
+
+                                                {% if dong.trang_thai_hien_tai == ma %}
+                                                    selected
+                                                {% endif %}
+                                            >
+
+                                                {{ ten }}
+
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                </td>
+
+
+                                <!-- GHI CHÚ -->
+
+                                <td>
+
+                                    <input
+                                        class="dd-note"
+                                        type="text"
+                                        name="ghi_chu_{{ dong.hoc_vien.id }}"
+                                        value="{{ dong.ghi_chu_hien_tai }}"
+                                        placeholder="Nhập ghi chú..."
+                                        aria-label="Ghi chú của {{ dong.hoc_vien.username }}"
+                                    >
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- KHU VỰC LƯU ĐIỂM DANH -->
+
+            <div class="dd-footer">
+
+                <div class="dd-footer-info">
+
+                    {{ danh_sach_hoc_vien|length }} học viên
+
+                    <span> · </span>
+
+                    {% if da_diem_danh %}
+
+                        Đang chỉnh sửa kết quả đã lưu
+
+                    {% else %}
+
+                        Chưa lưu kết quả điểm danh
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="dd-footer-actions">
+
+                    {% if da_diem_danh %}
+
+                        <a
+                            class="dd-button dd-button-secondary"
+                            href="{% url 'diem_danh:ket_qua_diem_danh' buoi_hoc.id %}"
+                        >
+                            Xem kết quả
+                        </a>
+
+                    {% endif %}
+
+
+                    <button
+                        type="submit"
+                        class="dd-button dd-button-primary"
+                        id="saveAttendance"
+                    >
+
+                        {% if da_diem_danh %}
+
+                            Lưu thay đổi
+
+                        {% else %}
+
+                            Lưu điểm danh
+
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+
+    {% else %}
+
+        <div class="dd-empty">
+
+            Chưa có học viên đủ điều kiện điểm danh
+            trong lớp học này.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ========================================
+     JAVASCRIPT XỬ LÝ ĐIỂM DANH NHANH
+======================================== -->
+
+<script>
+
+    const attendanceSelects = document.querySelectorAll(
+        ".dd-select"
+    );
+
+    const attendanceForm = document.getElementById(
+        "attendanceForm"
+    );
+
+    const markAllPresent = document.getElementById(
+        "markAllPresent"
+    );
+
+    const resetAttendance = document.getElementById(
+        "resetAttendance"
+    );
+
+    const saveAttendance = document.getElementById(
+        "saveAttendance"
+    );
+
+
+    /* ========================================
+       CẬP NHẬT SỐ LƯỢNG THEO TRẠNG THÁI
+    ======================================== */
+
+    function updateAttendanceStatistics() {
+
+        let present = 0;
+
+        let absent = 0;
+
+        let late = 0;
+
+        let excused = 0;
+
+
+        attendanceSelects.forEach(function(select) {
+
+            const status = select.value;
+
+            select.dataset.status = status;
+
+
+            switch (status) {
+
+                case "present":
+
+                    present++;
+
+                    break;
+
+
+                case "absent":
+
+                    absent++;
+
+                    break;
+
+
+                case "late":
+
+                    late++;
+
+                    break;
+
+
+                case "excused":
+
+                    excused++;
+
+                    break;
+
+            }
+
+        });
+
+
+        document.getElementById(
+            "totalCount"
+        ).textContent = attendanceSelects.length;
+
+
+        document.getElementById(
+            "presentCount"
+        ).textContent = present;
+
+
+        document.getElementById(
+            "absentCount"
+        ).textContent = absent;
+
+
+        document.getElementById(
+            "lateCount"
+        ).textContent = late;
+
+
+        document.getElementById(
+            "excusedCount"
+        ).textContent = excused;
+
+    }
+
+
+    /* ========================================
+       CẬP NHẬT KHI THAY ĐỔI TRẠNG THÁI
+    ======================================== */
+
+    attendanceSelects.forEach(function(select) {
+
+        select.addEventListener(
+            "change",
+            updateAttendanceStatistics
+        );
+
+    });
+
+
+    /* ========================================
+       CHỌN TẤT CẢ HỌC VIÊN CÓ MẶT
+    ======================================== */
+
+    if (markAllPresent) {
+
+        markAllPresent.addEventListener(
+            "click",
+            function() {
+
+                attendanceSelects.forEach(
+                    function(select) {
+
+                        select.value = "present";
+
+                    }
+                );
+
+                updateAttendanceStatistics();
+
+            }
+        );
+
+    }
+
+
+    /* ========================================
+       KHÔI PHỤC DỮ LIỆU BAN ĐẦU
+    ======================================== */
+
+    if (resetAttendance && attendanceForm) {
+
+        resetAttendance.addEventListener(
+            "click",
+            function() {
+
+                attendanceForm.reset();
+
+                updateAttendanceStatistics();
+
+            }
+        );
+
+    }
+
+
+    /* ========================================
+       HẠN CHẾ NHẤN LƯU NHIỀU LẦN
+    ======================================== */
+
+    if (attendanceForm && saveAttendance) {
+
+        attendanceForm.addEventListener(
+            "submit",
+            function() {
+
+                saveAttendance.disabled = true;
+
+                saveAttendance.textContent =
+                    "Đang lưu...";
+
+                saveAttendance.style.opacity = "0.7";
+
+                saveAttendance.style.cursor = "wait";
+
+            }
+        );
+
+        window.addEventListener(
+            "pageshow",
+            function() {
+
+                saveAttendance.disabled = false;
+
+                saveAttendance.style.opacity = "1";
+
+                saveAttendance.style.cursor = "pointer";
+
+                saveAttendance.textContent =
+                    "{% if da_diem_danh %}Lưu thay đổi{% else %}Lưu điểm danh{% endif %}";
+
+            }
+        );
+
+    }
+
+
+    /* KHỞI TẠO THỐNG KÊ KHI MỞ TRANG */
+
+    updateAttendanceStatistics();
+
+</script>
+
+{% endblock %}

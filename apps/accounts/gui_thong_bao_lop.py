@@ -12,7 +12,7 @@ from django.shortcuts import (
     render,
 )
 
-from apps.courses.models import CourseClass
+from apps.courses.models import Course, CourseClass
 from apps.enrollments.models import Enrollment
 from apps.notifications.models import Notification
 from apps.payments.models import Payment
@@ -85,51 +85,42 @@ class ClassNotificationForm(forms.Form):
 
 
 # ==========================================================
-# 2. GIẢNG VIÊN GỬI THÔNG BÁO CHO LỚP
+# 2. KIỂM TRA ĐIỀU KIỆN MỞ LỚP
 # ==========================================================
 
-@login_required
-def send_class_notification(request, class_id):
+def check_class_open(class_group):
 
-    # ======================================================
-    # 2.1. KIỂM TRA QUYỀN GIẢNG VIÊN
-    # ======================================================
+    # Kiểm tra lớp đã bị đóng hay chưa.
 
-    if request.user.role != "teacher":
+    if not class_group.is_active:
 
         raise PermissionDenied(
-            "Chỉ giảng viên mới được gửi thông báo."
+            "Lớp học đã đóng. "
+            "Không thể gửi thông báo."
         )
 
-    teacher = request.user
+    # Kiểm tra sĩ số tối thiểu.
 
-    # ======================================================
-    # 2.2. KIỂM TRA LỚP THUỘC GIẢNG VIÊN
-    # ======================================================
+    if not class_group.is_open:
 
-    class_group = get_object_or_404(
-        CourseClass.objects.select_related(
-            "course",
-            "teacher",
-        ),
-        pk=class_id,
-        teacher=teacher,
-        is_active=True,
-    )
+        raise PermissionDenied(
+            f"Lớp {class_group.name} hiện có "
+            f"{class_group.student_count}/"
+            f"{class_group.min_students} "
+            f"học viên đã thanh toán. "
+            f"Chưa đủ sĩ số để mở lớp "
+            f"và gửi thông báo."
+        )
 
-    # ======================================================
-    # 2.3. LẤY DANH SÁCH HỌC VIÊN ĐỦ ĐIỀU KIỆN
-    # ======================================================
 
-    # Khóa học có phí:
-    #   Học viên phải thanh toán thành công.
-    #
-    # Khóa học miễn phí:
-    #   Học viên đã đăng ký và được phân lớp.
-    #
-    # Chỉ lấy học viên thuộc lớp đang được chọn.
+# ==========================================================
+# 3. LẤY DANH SÁCH HỌC VIÊN NHẬN THÔNG BÁO
+# ==========================================================
 
-    student_ids = list(
+def get_eligible_student_ids(class_group):
+
+    return list(
+
         Enrollment.objects
         .filter(
             class_group=class_group
@@ -143,17 +134,71 @@ def send_class_notification(request, class_id):
                 course__price=0
             )
         )
+        .order_by()
         .values_list(
             "student_id",
             flat=True,
         )
         .distinct()
+
+    )
+
+
+# ==========================================================
+# 4. GIẢNG VIÊN GỬI THÔNG BÁO CHO LỚP
+# ==========================================================
+
+@login_required
+def send_class_notification(request, class_id):
+
+    # ======================================================
+    # 4.1. KIỂM TRA QUYỀN GIẢNG VIÊN
+    # ======================================================
+
+    if request.user.role != "teacher":
+
+        raise PermissionDenied(
+            "Chỉ giảng viên mới được gửi thông báo."
+        )
+
+    teacher = request.user
+
+    # ======================================================
+    # 4.2. KIỂM TRA LỚP THUỘC GIẢNG VIÊN
+    # ======================================================
+
+    class_group = get_object_or_404(
+        CourseClass.objects.select_related(
+            "course",
+            "teacher",
+        ),
+        pk=class_id,
+        teacher=teacher,
+    )
+
+    # ======================================================
+    # 4.3. KIỂM TRA ĐIỀU KIỆN MỞ LỚP
+    # ======================================================
+
+    # Lớp phải chưa bị đóng và đủ sĩ số tối thiểu.
+    #
+    # Kiểm tra ngay khi truy cập trang để ngăn
+    # giảng viên truy cập trực tiếp bằng URL.
+
+    check_class_open(class_group)
+
+    # ======================================================
+    # 4.4. LẤY DANH SÁCH HỌC VIÊN ĐỦ ĐIỀU KIỆN
+    # ======================================================
+
+    student_ids = get_eligible_student_ids(
+        class_group
     )
 
     total_students = len(student_ids)
 
     # ======================================================
-    # 2.4. XỬ LÝ FORM GỬI THÔNG BÁO
+    # 4.5. XỬ LÝ FORM GỬI THÔNG BÁO
     # ======================================================
 
     if request.method == "POST":
@@ -165,72 +210,112 @@ def send_class_notification(request, class_id):
         if form.is_valid():
 
             # ==============================================
-            # KIỂM TRA DANH SÁCH NGƯỜI NHẬN
+            # KHÓA GIAO DỊCH VÀ KIỂM TRA LẠI LỚP
             # ==============================================
 
-            if total_students == 0:
+            with transaction.atomic():
 
-                form.add_error(
-                    None,
-                    (
-                        "Lớp chưa có học viên đủ "
-                        "điều kiện nhận thông báo."
-                    ),
+                # Khóa khóa học trước, thống nhất
+                # với thuật toán phân lớp tự động.
+
+                Course.objects.select_for_update().get(
+                    pk=class_group.course_id
                 )
 
-            else:
+                # Đọc lại thông tin lớp từ database.
+
+                class_group = get_object_or_404(
+
+                    CourseClass.objects.select_for_update(),
+
+                    pk=class_id,
+
+                    teacher=teacher,
+
+                    course_id=class_group.course_id,
+                )
+
+                # Kiểm tra lại điều kiện mở lớp
+                # trước khi thực hiện gửi thông báo.
+
+                check_class_open(class_group)
+
+                # Cập nhật lại danh sách học viên
+                # tại thời điểm gửi thông báo.
+
+                student_ids = get_eligible_student_ids(
+                    class_group
+                )
+
+                total_students = len(student_ids)
 
                 # ==========================================
-                # LẤY DỮ LIỆU FORM
+                # KIỂM TRA DANH SÁCH NGƯỜI NHẬN
                 # ==========================================
 
-                title = form.cleaned_data["title"]
+                if total_students == 0:
 
-                content = form.cleaned_data["message"]
-
-                # ==========================================
-                # TẠO MÃ ĐỢT GỬI
-                # ==========================================
-
-                batch_id = uuid.uuid4()
-
-                # Mỗi lần gửi có một batch_id mới.
-                #
-                # Các thông báo gửi trong cùng một lần
-                # sẽ sử dụng chung batch_id.
-                #
-                # Giữ nguyên cơ chế này để tương thích
-                # với chức năng lịch sử thông báo.
-
-                # ==========================================
-                # TẠO DANH SÁCH THÔNG BÁO
-                # ==========================================
-
-                notifications = [
-                    Notification(
-                        recipient_id=student_id,
-                        sender=teacher,
-                        class_group=class_group,
-                        title=title,
-                        message=content,
-                        batch_id=batch_id,
+                    form.add_error(
+                        None,
+                        (
+                            "Lớp chưa có học viên đủ "
+                            "điều kiện nhận thông báo."
+                        ),
                     )
-                    for student_id in student_ids
-                ]
 
-                # ==========================================
-                # LƯU THÔNG BÁO VÀO DATABASE
-                # ==========================================
+                else:
 
-                with transaction.atomic():
+                    # ======================================
+                    # LẤY DỮ LIỆU FORM
+                    # ======================================
+
+                    title = form.cleaned_data["title"]
+
+                    content = form.cleaned_data["message"]
+
+                    # ======================================
+                    # TẠO MÃ ĐỢT GỬI
+                    # ======================================
+
+                    # Các thông báo trong cùng một lần gửi
+                    # sử dụng chung batch_id.
+                    #
+                    # Giữ nguyên cơ chế lịch sử thông báo.
+
+                    batch_id = uuid.uuid4()
+
+                    # ======================================
+                    # TẠO DANH SÁCH THÔNG BÁO
+                    # ======================================
+
+                    notifications = [
+
+                        Notification(
+                            recipient_id=student_id,
+                            sender=teacher,
+                            class_group=class_group,
+                            title=title,
+                            message=content,
+                            batch_id=batch_id,
+                        )
+
+                        for student_id in student_ids
+
+                    ]
+
+                    # ======================================
+                    # LƯU THÔNG BÁO VÀO DATABASE
+                    # ======================================
 
                     Notification.objects.bulk_create(
                         notifications
                     )
 
-                # ==========================================
-                # HIỂN THỊ THÔNG BÁO THÀNH CÔNG
-                # ==========================================
+            # ==============================================
+            # THÔNG BÁO KẾT QUẢ
+            # ==============================================
+
+            if total_students > 0:
 
                 messages.success(
                     request,
@@ -239,10 +324,6 @@ def send_class_notification(request, class_id):
                         f"cho {total_students} học viên."
                     ),
                 )
-
-                # ==========================================
-                # CHUYỂN VỀ DASHBOARD GIẢNG VIÊN
-                # ==========================================
 
                 return redirect(
                     "accounts:teacher_dashboard"
@@ -257,7 +338,7 @@ def send_class_notification(request, class_id):
         form = ClassNotificationForm()
 
     # ======================================================
-    # 2.5. HIỂN THỊ GIAO DIỆN GỬI THÔNG BÁO
+    # 4.6. HIỂN THỊ GIAO DIỆN GỬI THÔNG BÁO
     # ======================================================
 
     context = {
