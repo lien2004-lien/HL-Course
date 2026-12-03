@@ -20,3 +20,16 @@ __pycache__/
 *.pyc
 
 .env
+# Local backups and temporary scripts
+backups/
+*.bak
+*.sql
+restore_payments*.py
+update_payment_html.py
+update_payment_success.py
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc

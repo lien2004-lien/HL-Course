@@ -1,0 +1,1621 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block title %}
+Đối soát giao dịch SePay | {{ site_title }}
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<style>
+    /* ======================================
+       1. KHUNG GIAO DIỆN
+       ====================================== */
+
+    #hl-reconcile {
+        --hl-blue: #2563eb;
+        --hl-navy: #172b4d;
+        --hl-green: #15803d;
+        --hl-orange: #b45309;
+        --hl-red: #dc2626;
+        --hl-border: #e2e8f0;
+        --hl-muted: #64748b;
+
+        width: 100%;
+        max-width: 1000px;
+        margin: 12px auto 24px !important;
+        padding: 0 !important;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--hl-navy);
+    }
+
+    #hl-reconcile * {
+        box-sizing: border-box;
+    }
+
+    #hl-reconcile h1,
+    #hl-reconcile h2,
+    #hl-reconcile h3,
+    #hl-reconcile p {
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1.5 !important;
+    }
+
+    /* ======================================
+       2. TIÊU ĐỀ
+       ====================================== */
+
+    #hl-reconcile .hl-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        background: #172b4d;
+        border-radius: 10px;
+    }
+
+    #hl-reconcile .hl-header h1 {
+        color: #ffffff !important;
+        font-size: 20px !important;
+        font-weight: 700 !important;
+    }
+
+    #hl-reconcile .hl-header p {
+        color: #cbd5e1 !important;
+        font-size: 12px !important;
+        margin-top: 3px !important;
+    }
+
+    #hl-reconcile .hl-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: 6px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* ======================================
+       3. THÔNG TIN TỔNG QUAN
+       ====================================== */
+
+    #hl-reconcile .hl-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    #hl-reconcile .hl-stat {
+        min-width: 0;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid var(--hl-border);
+        border-radius: 8px;
+    }
+
+    #hl-reconcile .hl-stat-label {
+        color: var(--hl-muted);
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+
+    #hl-reconcile .hl-stat-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--hl-navy);
+        overflow-wrap: anywhere;
+    }
+
+    #hl-reconcile .hl-green {
+        color: var(--hl-green) !important;
+    }
+
+    #hl-reconcile .hl-blue {
+        color: var(--hl-blue) !important;
+    }
+
+    #hl-reconcile .hl-orange {
+        color: var(--hl-orange) !important;
+    }
+
+    #hl-reconcile .hl-red {
+        color: var(--hl-red) !important;
+    }
+
+    /* ======================================
+       4. BỐ CỤC HAI CỘT
+       ====================================== */
+
+    #hl-reconcile .hl-two-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    #hl-reconcile .hl-panel {
+        min-width: 0;
+        background: #ffffff;
+        border: 1px solid var(--hl-border);
+        border-radius: 9px;
+        overflow: hidden;
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+    }
+
+    #hl-reconcile .hl-two-columns .hl-panel {
+        margin-bottom: 0 !important;
+    }
+
+    #hl-reconcile .hl-panel-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 14px !important;
+        background: #f8fafc !important;
+        border-bottom: 1px solid var(--hl-border);
+        color: var(--hl-navy) !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+    }
+
+    #hl-reconcile .hl-panel-body {
+        padding: 6px 14px 10px !important;
+    }
+
+    #hl-reconcile .hl-number {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    /* ======================================
+       5. DÒNG THÔNG TIN
+       ====================================== */
+
+    #hl-reconcile .hl-data-row {
+        display: grid !important;
+        grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+        align-items: start !important;
+        gap: 0 !important;
+        min-height: 0 !important;
+        padding: 8px 0 !important;
+        margin: 0 !important;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    #hl-reconcile .hl-data-row:last-child {
+        border-bottom: none;
+    }
+
+    #hl-reconcile .hl-data-label {
+        color: var(--hl-muted) !important;
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        padding: 0 8px 0 0 !important;
+        margin: 0 !important;
+        width: auto !important;
+        min-height: 0 !important;
+        text-align: left !important;
+    }
+
+    #hl-reconcile .hl-data-value {
+        color: var(--hl-navy);
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1.5 !important;
+        text-align: right !important;
+        overflow-wrap: anywhere;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        width: auto !important;
+    }
+
+    /* ======================================
+       6. NỘI DUNG GIAO DỊCH THU GỌN
+       ====================================== */
+
+    #hl-reconcile .hl-details {
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+        background: #ffffff;
+        border: 1px solid var(--hl-border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #hl-reconcile .hl-details summary {
+        padding: 11px 14px !important;
+        cursor: pointer;
+        color: var(--hl-blue);
+        font-size: 13px;
+        font-weight: 600;
+        background: #f8fafc;
+    }
+
+    #hl-reconcile .hl-details-content {
+        padding: 12px 14px;
+        border-top: 1px solid var(--hl-border);
+    }
+
+    #hl-reconcile .hl-raw-label {
+        color: var(--hl-muted);
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    #hl-reconcile .hl-raw-content {
+        padding: 9px 11px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #334155;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    #hl-reconcile .hl-raw-content:last-child {
+        margin-bottom: 0;
+    }
+
+    /* ======================================
+       7. KIỂM TRA ĐIỀU KIỆN
+       ====================================== */
+
+    #hl-reconcile .hl-check-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+    }
+
+    #hl-reconcile .hl-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 9px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    #hl-reconcile .hl-check-ok {
+        color: #166534;
+        background: #f0fdf4;
+        border: 1px solid #dcfce7;
+    }
+
+    #hl-reconcile .hl-check-fail {
+        color: #b91c1c;
+        background: #fef2f2;
+        border: 1px solid #fee2e2;
+    }
+
+    #hl-reconcile .hl-check-warn {
+        color: #92400e;
+        background: #fffbeb;
+        border: 1px solid #fef3c7;
+    }
+
+    #hl-reconcile .hl-check-icon {
+        flex-shrink: 0;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* ======================================
+       8. THÔNG BÁO VÀ CẢNH BÁO
+       ====================================== */
+
+    #hl-reconcile .hl-notice {
+        padding: 11px 14px;
+        margin: 0 0 12px !important;
+        border: 1px solid;
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    #hl-reconcile .hl-notice strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 13px;
+    }
+
+    #hl-reconcile .hl-notice-warning {
+        color: #92400e;
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    #hl-reconcile .hl-notice-error {
+        color: #991b1b;
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+
+    #hl-reconcile .hl-notice-success {
+        color: #166534;
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+    }
+
+    #hl-reconcile .hl-notice ul {
+        margin: 4px 0 0 !important;
+        padding-left: 18px !important;
+    }
+
+    #hl-reconcile .hl-notice li {
+        margin: 2px 0 !important;
+        padding: 0 !important;
+        color: inherit !important;
+    }
+
+    /* ======================================
+       9. FORM ĐỐI SOÁT
+       ====================================== */
+
+    #hl-reconcile .hl-form {
+        padding: 14px !important;
+        margin: 0 !important;
+    }
+
+    #hl-reconcile .hl-form-label {
+        display: block !important;
+        float: none !important;
+        width: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 0 7px !important;
+        color: var(--hl-navy) !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    #hl-reconcile .hl-reason {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 78px !important;
+        height: 78px !important;
+        padding: 10px 12px !important;
+        margin: 0 !important;
+        resize: vertical;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
+        background: #ffffff !important;
+        color: #1e293b !important;
+        font-family: inherit !important;
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+        box-shadow: none !important;
+    }
+
+    #hl-reconcile .hl-reason:focus {
+        outline: none !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+    }
+
+    #hl-reconcile .hl-form-help {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 5px 0 12px;
+        color: var(--hl-muted);
+        font-size: 11px;
+    }
+
+    #hl-reconcile .hl-confirmation {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 9px;
+        padding: 11px 12px !important;
+        margin: 0 0 12px !important;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 7px;
+    }
+
+    #hl-reconcile .hl-confirmation input {
+        flex-shrink: 0;
+        width: 17px !important;
+        height: 17px !important;
+        min-height: 0 !important;
+        margin: 2px 0 0 !important;
+        padding: 0 !important;
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+
+    #hl-reconcile .hl-confirmation label {
+        display: block !important;
+        float: none !important;
+        width: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #1e40af !important;
+        font-size: 12px !important;
+        line-height: 1.6 !important;
+        cursor: pointer;
+    }
+
+    #hl-reconcile .hl-confirmation strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 13px;
+    }
+
+    /* ======================================
+       10. QUY TRÌNH XỬ LÝ
+       ====================================== */
+
+    #hl-reconcile .hl-process {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 12px;
+        color: var(--hl-muted);
+        font-size: 11px;
+    }
+
+    #hl-reconcile .hl-process-step {
+        padding: 4px 8px;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 4px;
+    }
+
+    #hl-reconcile .hl-arrow {
+        color: #94a3b8;
+    }
+
+    /* ======================================
+       11. NÚT THAO TÁC
+       ====================================== */
+
+    #hl-reconcile .hl-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 0 0 !important;
+        margin: 0 !important;
+        border-top: 1px solid var(--hl-border);
+    }
+
+    #hl-reconcile .hl-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px !important;
+        width: auto !important;
+        padding: 9px 15px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 6px !important;
+        font-family: inherit !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        line-height: 1.5 !important;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    #hl-reconcile .hl-btn-back {
+        background: #f1f5f9 !important;
+        color: #334155 !important;
+    }
+
+    #hl-reconcile .hl-btn-back:hover {
+        background: #e2e8f0 !important;
+    }
+
+    #hl-reconcile .hl-btn-submit {
+        background: #2563eb !important;
+        color: #ffffff !important;
+    }
+
+    #hl-reconcile .hl-btn-submit:hover {
+        background: #1d4ed8 !important;
+    }
+
+    #hl-reconcile .hl-btn-submit:disabled {
+        background: #94a3b8 !important;
+        color: #ffffff !important;
+        cursor: not-allowed !important;
+        opacity: 0.85;
+    }
+
+    /* ======================================
+       12. RESPONSIVE
+       ====================================== */
+
+    @media (max-width: 900px) {
+
+        #hl-reconcile .hl-check-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 650px) {
+
+        #hl-reconcile {
+            margin: 8px auto !important;
+        }
+
+        #hl-reconcile .hl-header {
+            padding: 13px 14px;
+        }
+
+        #hl-reconcile .hl-header h1 {
+            font-size: 17px !important;
+        }
+
+        #hl-reconcile .hl-summary {
+            grid-template-columns: 1fr;
+            gap: 7px;
+        }
+
+        #hl-reconcile .hl-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+        }
+
+        #hl-reconcile .hl-stat-label {
+            margin: 0;
+        }
+
+        #hl-reconcile .hl-stat-value {
+            font-size: 16px;
+        }
+
+        #hl-reconcile .hl-two-columns {
+            grid-template-columns: 1fr;
+        }
+
+        #hl-reconcile .hl-check-grid {
+            grid-template-columns: 1fr;
+        }
+
+        #hl-reconcile .hl-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        #hl-reconcile .hl-btn {
+            width: 100% !important;
+        }
+
+    }
+</style>
+
+{% endblock %}
+
+
+{% block breadcrumbs %}
+
+<div class="breadcrumbs">
+
+    <a href="{% url 'admin:index' %}">
+        Trang chủ
+    </a>
+
+    &rsaquo;
+
+    <a href="{{ changelist_url }}">
+        Giao dịch SePay
+    </a>
+
+    &rsaquo;
+
+    Đối soát
+
+</div>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div id="hl-reconcile">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ
+         ====================================== -->
+
+    <div class="hl-header">
+
+        <div>
+
+            <h1>Đối soát giao dịch SePay</h1>
+
+            <p>
+                Giao dịch #{{ sepay_transaction.transaction_id }}
+            </p>
+
+        </div>
+
+        <span class="hl-status">
+            {{ sepay_transaction.get_status_display }}
+        </span>
+
+    </div>
+
+
+    <!-- ======================================
+         2. TỔNG QUAN
+         ====================================== -->
+
+    <div class="hl-summary">
+
+        <div class="hl-stat">
+
+            <div class="hl-stat-label">
+                Số tiền nhận
+            </div>
+
+            <div class="hl-stat-value hl-green">
+                {{ sepay_transaction.transfer_amount|floatformat:"-2g" }} đ
+            </div>
+
+        </div>
+
+        <div class="hl-stat">
+
+            <div class="hl-stat-label">
+                Đơn thanh toán
+            </div>
+
+            <div class="hl-stat-value hl-blue">
+
+                {% if payment %}
+                    #{{ payment.pk }}
+                {% else %}
+                    Chưa xác định
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="hl-stat">
+
+            <div class="hl-stat-label">
+                Ngân hàng
+            </div>
+
+            <div class="hl-stat-value">
+                {{ sepay_transaction.gateway }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         3. THÔNG TIN HAI CỘT
+         ====================================== -->
+
+    <div class="hl-two-columns">
+
+        <!-- GIAO DỊCH NGÂN HÀNG -->
+
+        <section class="hl-panel">
+
+            <h2 class="hl-panel-title">
+
+                <span class="hl-number">1</span>
+
+                Giao dịch ngân hàng
+
+            </h2>
+
+            <div class="hl-panel-body">
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Ngân hàng
+                    </span>
+
+                    <span class="hl-data-value">
+                        {{ sepay_transaction.gateway }}
+                    </span>
+
+                </div>
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Tài khoản nhận
+                    </span>
+
+                    <span class="hl-data-value">
+                        {{ sepay_transaction.account_number }}
+                    </span>
+
+                </div>
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Chiều giao dịch
+                    </span>
+
+                    <span class="hl-data-value hl-green">
+                        {{ sepay_transaction.get_transfer_type_display }}
+                    </span>
+
+                </div>
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Số tiền
+                    </span>
+
+                    <span class="hl-data-value hl-green">
+                        {{ sepay_transaction.transfer_amount|floatformat:"-2g" }} đ
+                    </span>
+
+                </div>
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Giờ giao dịch
+                    </span>
+
+                    <span class="hl-data-value">
+                        {{ sepay_transaction.transaction_at|date:"d/m/Y H:i:s" }}
+                    </span>
+
+                </div>
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Giờ tiếp nhận
+                    </span>
+
+                    <span class="hl-data-value">
+                        {{ sepay_transaction.created_at|date:"d/m/Y H:i:s" }}
+                    </span>
+
+                </div>
+
+                <div class="hl-data-row">
+
+                    <span class="hl-data-label">
+                        Mã tham chiếu
+                    </span>
+
+                    <span class="hl-data-value">
+                        {{ sepay_transaction.reference_code|default:"—" }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ĐƠN THANH TOÁN -->
+
+        <section class="hl-panel">
+
+            <h2 class="hl-panel-title">
+
+                <span class="hl-number">2</span>
+
+                Đơn thanh toán
+
+            </h2>
+
+            <div class="hl-panel-body">
+
+                {% if payment %}
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Mã thanh toán
+                        </span>
+
+                        <span class="hl-data-value hl-blue">
+                            #{{ payment.pk }}
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Học viên
+                        </span>
+
+                        <span class="hl-data-value">
+                            {{ payment.student.get_full_name|default:payment.student.username }}
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Tài khoản
+                        </span>
+
+                        <span class="hl-data-value">
+                            {{ payment.student.username }}
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Khóa học
+                        </span>
+
+                        <span class="hl-data-value">
+                            {{ payment.course.title }}
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Học phí
+                        </span>
+
+                        <span class="hl-data-value hl-blue">
+                            {{ payment.amount|floatformat:"0g" }} đ
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Trạng thái
+                        </span>
+
+                        <span class="hl-data-value hl-orange">
+                            {{ payment.get_status_display }}
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Giờ tạo đơn
+                        </span>
+
+                        <span class="hl-data-value">
+                            {{ payment.created_at|date:"d/m/Y H:i:s" }}
+                        </span>
+
+                    </div>
+
+                    <div class="hl-data-row">
+
+                        <span class="hl-data-label">
+                            Lớp học
+                        </span>
+
+                        <span class="hl-data-value">
+
+                            {% if payment.enrollment.class_group %}
+
+                                {{ payment.enrollment.class_group.name }}
+
+                            {% else %}
+
+                                Chưa phân lớp
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="hl-notice hl-notice-error">
+
+                        Không tìm thấy đơn thanh toán
+                        phù hợp với giao dịch.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ======================================
+         4. CHI TIẾT GIAO DỊCH
+         ====================================== -->
+
+    <details class="hl-details" open>
+
+        <summary>
+            Nội dung chuyển khoản và ghi chú xử lý
+        </summary>
+
+        <div class="hl-details-content">
+
+            <div class="hl-raw-label">
+                Nội dung chuyển khoản gốc
+            </div>
+
+            <div class="hl-raw-content">{{ sepay_transaction.transfer_content|default:"Không có" }}</div>
+
+            <div class="hl-raw-label">
+                Mã thanh toán do SePay cung cấp
+            </div>
+
+            <div class="hl-raw-content">{{ sepay_transaction.payment_code|default:"Không có" }}</div>
+
+            <div class="hl-raw-label">
+                Ghi chú xử lý trước đối soát
+            </div>
+
+            <div class="hl-raw-content">{{ sepay_transaction.processing_note|default:"Không có" }}</div>
+
+        </div>
+
+    </details>
+
+
+    <!-- ======================================
+         5. KIỂM TRA ĐIỀU KIỆN
+         ====================================== -->
+
+    <section class="hl-panel">
+
+        <h2 class="hl-panel-title">
+
+            <span class="hl-number">3</span>
+
+            Kiểm tra điều kiện đối soát
+
+        </h2>
+
+        <div class="hl-check-grid">
+
+            <!-- Ngân hàng -->
+
+            {% if gateway_matches %}
+
+                <div class="hl-check hl-check-ok">
+
+                    <span class="hl-check-icon">✓</span>
+
+                    Đúng ngân hàng
+
+                </div>
+
+            {% else %}
+
+                <div class="hl-check hl-check-fail">
+
+                    <span class="hl-check-icon">✕</span>
+
+                    Sai ngân hàng
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Tài khoản -->
+
+            {% if account_matches %}
+
+                <div class="hl-check hl-check-ok">
+
+                    <span class="hl-check-icon">✓</span>
+
+                    Đúng tài khoản
+
+                </div>
+
+            {% else %}
+
+                <div class="hl-check hl-check-fail">
+
+                    <span class="hl-check-icon">✕</span>
+
+                    Sai tài khoản
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Mã thanh toán -->
+
+            {% if payment %}
+
+                <div class="hl-check hl-check-ok">
+
+                    <span class="hl-check-icon">✓</span>
+
+                    Tìm thấy đơn #{{ payment.pk }}
+
+                </div>
+
+            {% else %}
+
+                <div class="hl-check hl-check-fail">
+
+                    <span class="hl-check-icon">✕</span>
+
+                    Không tìm thấy đơn
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Số tiền -->
+
+            {% if amount_matches %}
+
+                <div class="hl-check hl-check-ok">
+
+                    <span class="hl-check-icon">✓</span>
+
+                    Đúng số tiền
+
+                </div>
+
+            {% else %}
+
+                <div class="hl-check hl-check-fail">
+
+                    <span class="hl-check-icon">✕</span>
+
+                    Sai số tiền
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Chống sử dụng trùng -->
+
+            {% if transaction_used %}
+
+                <div class="hl-check hl-check-fail">
+
+                    <span class="hl-check-icon">✕</span>
+
+                    Giao dịch đã sử dụng
+
+                </div>
+
+            {% else %}
+
+                <div class="hl-check hl-check-ok">
+
+                    <span class="hl-check-icon">✓</span>
+
+                    Chưa sử dụng giao dịch
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Thời gian -->
+
+            {% if not payment %}
+
+                <div class="hl-check hl-check-fail">
+
+                    <span class="hl-check-icon">✕</span>
+
+                    Không xác định thời gian
+
+                </div>
+
+            {% elif transaction_before_payment %}
+
+                <div class="hl-check hl-check-warn">
+
+                    <span class="hl-check-icon">⚠</span>
+
+                    Lệch thời gian
+
+                </div>
+
+            {% else %}
+
+                <div class="hl-check hl-check-ok">
+
+                    <span class="hl-check-icon">✓</span>
+
+                    Thời gian hợp lệ
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         6. CẢNH BÁO THỜI GIAN
+         ====================================== -->
+
+    {% if transaction_before_payment %}
+
+        <div class="hl-notice hl-notice-warning">
+
+            <strong>
+                ⚠ Giao dịch phát sinh trước thời gian tạo đơn
+            </strong>
+
+            Chênh lệch: {{ time_difference_seconds }} giây.
+
+            SePay không được tự động xác nhận giao dịch này.
+            Admin phải kiểm tra tiền thực nhận và xác định
+            khoản tiền thuộc đúng đơn thanh toán.
+
+            Dữ liệu thời gian gốc sẽ được giữ nguyên.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         7. KẾT QUẢ KIỂM TRA
+         ====================================== -->
+
+    {% if validation_errors %}
+
+        <div class="hl-notice hl-notice-error">
+
+            <strong>
+                Giao dịch chưa đủ điều kiện đối soát
+            </strong>
+
+            <ul>
+
+                {% for error in validation_errors %}
+
+                    <li>{{ error }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    {% elif can_reconcile %}
+
+        <div class="hl-notice hl-notice-success">
+
+            <strong>
+                ✓ Đủ điều kiện kỹ thuật để đối soát
+            </strong>
+
+            Admin vẫn phải xác minh giao dịch thực tế
+            trên tài khoản ngân hàng trước khi xác nhận.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         8. XÁC NHẬN ĐỐI SOÁT
+         ====================================== -->
+
+    <section class="hl-panel">
+
+        <h2 class="hl-panel-title">
+
+            <span class="hl-number">4</span>
+
+            Xác nhận đối soát
+
+        </h2>
+
+        {% if can_reconcile %}
+
+            <form
+                method="post"
+                id="reconcileForm"
+                class="hl-form"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="action"
+                    value="reconcile"
+                >
+
+                <label
+                    for="reconciliationReason"
+                    class="hl-form-label"
+                >
+
+                    Lý do đối soát
+
+                    <span class="hl-red">*</span>
+
+                </label>
+
+                <textarea
+                    name="reconciliation_reason"
+                    id="reconciliationReason"
+                    class="hl-reason"
+                    maxlength="2000"
+                    required
+                    placeholder="Nhập lý do đối soát và căn cứ xác nhận giao dịch..."
+                >{{ reconciliation_reason }}</textarea>
+
+                <div class="hl-form-help">
+
+                    <span>
+                        Lý do sẽ được lưu vào lịch sử đối soát.
+                    </span>
+
+                    <span id="reasonCounter">
+                        0/2000
+                    </span>
+
+                </div>
+
+                <div class="hl-confirmation">
+
+                    <input
+                        type="checkbox"
+                        name="verified_bank"
+                        id="verifiedBank"
+                        value="yes"
+                        required
+                        {% if verified_bank %}checked{% endif %}
+                    >
+
+                    <label for="verifiedBank">
+
+                        <strong>
+                            Tôi xác nhận đã kiểm tra ngân hàng.
+                        </strong>
+
+                        Đã nhận đủ tiền, đúng đơn thanh toán
+                        và giao dịch chưa được sử dụng
+                        cho khoản học phí khác.
+
+                    </label>
+
+                </div>
+
+
+                <!-- Quy trình xử lý -->
+
+                <div class="hl-process">
+
+                    <span class="hl-process-step">
+                        Liên kết SePay
+                    </span>
+
+                    <span class="hl-arrow">→</span>
+
+                    <span class="hl-process-step">
+                        Xác nhận học phí
+                    </span>
+
+                    <span class="hl-arrow">→</span>
+
+                    <span class="hl-process-step">
+                        Lưu lịch sử
+                    </span>
+
+                    <span class="hl-arrow">→</span>
+
+                    <span class="hl-process-step">
+                        Phân lớp
+                    </span>
+
+                    <span class="hl-arrow">→</span>
+
+                    <span class="hl-process-step">
+                        Thông báo
+                    </span>
+
+                </div>
+
+
+                <!-- Nút thao tác -->
+
+                <div class="hl-actions">
+
+                    <a
+                        href="{{ changelist_url }}"
+                        class="hl-btn hl-btn-back"
+                    >
+
+                        ← Quay lại
+
+                    </a>
+
+                    <button
+                        type="submit"
+                        id="reconcileButton"
+                        class="hl-btn hl-btn-submit"
+                        disabled
+                    >
+
+                        ✓ Xác nhận đối soát và phân lớp
+
+                    </button>
+
+                </div>
+
+                <noscript>
+
+                    <div class="hl-notice hl-notice-warning">
+
+                        Vui lòng bật JavaScript
+                        để sử dụng chức năng xác nhận.
+
+                    </div>
+
+                </noscript>
+
+            </form>
+
+        {% else %}
+
+            <div class="hl-form">
+
+                <div class="hl-notice hl-notice-error">
+
+                    Không thể xác nhận giao dịch này.
+                    Vui lòng kiểm tra các điều kiện phía trên.
+
+                </div>
+
+                <a
+                    href="{{ changelist_url }}"
+                    class="hl-btn hl-btn-back"
+                >
+
+                    ← Quay lại danh sách
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- ==========================================
+     9. JAVASCRIPT
+     ========================================== -->
+
+<script>
+(function () {
+
+    "use strict";
+
+    const form = document.getElementById(
+        "reconcileForm"
+    );
+
+    const reasonInput = document.getElementById(
+        "reconciliationReason"
+    );
+
+    const verifiedBank = document.getElementById(
+        "verifiedBank"
+    );
+
+    const submitButton = document.getElementById(
+        "reconcileButton"
+    );
+
+    const reasonCounter = document.getElementById(
+        "reasonCounter"
+    );
+
+    if (
+        !form ||
+        !reasonInput ||
+        !verifiedBank ||
+        !submitButton
+    ) {
+
+        return;
+
+    }
+
+    let isSubmitting = false;
+
+    const originalButtonText =
+        submitButton.textContent.trim();
+
+
+    // ======================================
+    // CẬP NHẬT TRẠNG THÁI FORM
+    // ======================================
+
+    function updateFormState() {
+
+        const reason = reasonInput.value.trim();
+
+        const validReason =
+            reason.length > 0 &&
+            reasonInput.value.length <= 2000;
+
+        if (reasonCounter) {
+
+            reasonCounter.textContent =
+                reasonInput.value.length + "/2000";
+
+        }
+
+        submitButton.disabled =
+            isSubmitting ||
+            !validReason ||
+            !verifiedBank.checked;
+
+    }
+
+
+    // ======================================
+    // THEO DÕI THAY ĐỔI
+    // ======================================
+
+    reasonInput.addEventListener(
+        "input",
+        updateFormState
+    );
+
+    verifiedBank.addEventListener(
+        "change",
+        updateFormState
+    );
+
+
+    // ======================================
+    // XÁC NHẬN TRƯỚC KHI GỬI
+    // ======================================
+
+    form.addEventListener(
+        "submit",
+        function (event) {
+
+            if (isSubmitting) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            if (
+                !reasonInput.value.trim() ||
+                !verifiedBank.checked ||
+                reasonInput.value.length > 2000
+            ) {
+
+                event.preventDefault();
+
+                updateFormState();
+
+                return;
+
+            }
+
+            const confirmed = window.confirm(
+                "Bạn có chắc chắn đã kiểm tra " +
+                "giao dịch ngân hàng và muốn xác nhận " +
+                "thanh toán, đối soát và phân lớp " +
+                "cho học viên không?"
+            );
+
+            if (!confirmed) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            isSubmitting = true;
+
+            submitButton.disabled = true;
+
+            submitButton.textContent =
+                "Đang xử lý đối soát...";
+
+        }
+    );
+
+
+    // ======================================
+    // KHÔI PHỤC TRẠNG THÁI KHI QUAY LẠI
+    // ======================================
+
+    window.addEventListener(
+        "pageshow",
+        function () {
+
+            isSubmitting = false;
+
+            submitButton.textContent =
+                originalButtonText;
+
+            updateFormState();
+
+        }
+    );
+
+    updateFormState();
+
+})();
+</script>
+
+{% endblock %}
